@@ -329,7 +329,7 @@
         "quote_count": 0,
         "bookmark_count": 0
       },
-      "metrics_date": "2026-11-22"
+      "metrics_date": "2026-11-29"
     },
     {
       "date": "2026-11-12",
@@ -347,7 +347,7 @@
         "quote_count": 0,
         "bookmark_count": 0
       },
-      "metrics_date": "2026-11-22"
+      "metrics_date": "2026-11-29"
     },
     {
       "date": "2026-11-13",
@@ -365,7 +365,7 @@
         "quote_count": 0,
         "bookmark_count": 0
       },
-      "metrics_date": "2026-11-22"
+      "metrics_date": "2026-11-29"
     },
     {
       "date": "2026-11-14",
@@ -383,7 +383,7 @@
         "quote_count": 0,
         "bookmark_count": 0
       },
-      "metrics_date": "2026-11-22"
+      "metrics_date": "2026-11-29"
     },
     {
       "date": "2026-11-15",
@@ -401,7 +401,7 @@
         "quote_count": 0,
         "bookmark_count": 0
       },
-      "metrics_date": "2026-11-22"
+      "metrics_date": "2026-11-29"
     },
     {
       "date": "2026-11-16",
@@ -419,7 +419,7 @@
         "quote_count": 0,
         "bookmark_count": 0
       },
-      "metrics_date": "2026-11-22"
+      "metrics_date": "2026-11-29"
     },
     {
       "date": "2026-11-17",
@@ -430,14 +430,14 @@
       "source": "ai",
       "tweet_id": "2122547243949642113",
       "metrics": {
-        "impression_count": 13,
+        "impression_count": 14,
         "like_count": 0,
         "retweet_count": 0,
         "reply_count": 0,
         "quote_count": 0,
         "bookmark_count": 0
       },
-      "metrics_date": "2026-11-22"
+      "metrics_date": "2026-11-29"
     },
     {
       "date": "2026-11-18",
@@ -455,7 +455,7 @@
         "quote_count": 0,
         "bookmark_count": 0
       },
-      "metrics_date": "2026-11-22"
+      "metrics_date": "2026-11-29"
     },
     {
       "date": "2026-11-19",
@@ -466,14 +466,14 @@
       "source": "ai",
       "tweet_id": "2123255301579407485",
       "metrics": {
-        "impression_count": 19,
+        "impression_count": 22,
         "like_count": 0,
         "retweet_count": 0,
         "reply_count": 0,
         "quote_count": 0,
         "bookmark_count": 0
       },
-      "metrics_date": "2026-11-22"
+      "metrics_date": "2026-11-29"
     },
     {
       "date": "2026-11-20",
@@ -484,14 +484,14 @@
       "source": "ai",
       "tweet_id": "2123614383381131671",
       "metrics": {
-        "impression_count": 14,
+        "impression_count": 20,
         "like_count": 0,
         "retweet_count": 0,
         "reply_count": 0,
         "quote_count": 0,
         "bookmark_count": 0
       },
-      "metrics_date": "2026-11-22"
+      "metrics_date": "2026-11-29"
     },
     {
       "date": "2026-11-21",
@@ -502,14 +502,14 @@
       "source": "ai",
       "tweet_id": "2123977644647547192",
       "metrics": {
-        "impression_count": 10,
+        "impression_count": 16,
         "like_count": 0,
         "retweet_count": 0,
         "reply_count": 0,
         "quote_count": 0,
         "bookmark_count": 0
       },
-      "metrics_date": "2026-11-22"
+      "metrics_date": "2026-11-29"
     },
     {
       "date": "2026-11-22",
@@ -520,14 +520,14 @@
       "source": "ai",
       "tweet_id": "2124325029470990403",
       "metrics": {
-        "impression_count": 1,
+        "impression_count": 17,
         "like_count": 0,
         "retweet_count": 0,
         "reply_count": 0,
         "quote_count": 0,
         "bookmark_count": 0
       },
-      "metrics_date": "2026-11-22"
+      "metrics_date": "2026-11-29"
     },
     {
       "date": "2026-11-23",
@@ -536,7 +536,16 @@
       "image": "images/brand/school3.png",
       "text": "沈黙の数秒で、親の表情が先に動きます。\n\n・「ほら、昨日言ったでしょ」と促す\n・困り顔やため息を見せる\n・「○○だよね?」と答えを決めてしまう\n\n視線はやわらかく、あとは面接官に任せて。\n待てたら、それで十分です。\n#輝く未来教育 #小学校受験 #子育て",
       "source": "ai",
-      "tweet_id": "2124695112798396848"
+      "tweet_id": "2124695112798396848",
+      "metrics": {
+        "impression_count": 12,
+        "like_count": 0,
+        "retweet_count": 0,
+        "reply_count": 0,
+        "quote_count": 0,
+        "bookmark_count": 0
+      },
+      "metrics_date": "2026-11-29"
     },
     {
       "date": "2026-11-24",
@@ -545,7 +554,16 @@
       "image": "images/brand/school6.png",
       "text": "面接練習の時間は、別に作らなくて大丈夫です。\n\n夕食の最初の5分で\n・親も子も順番に「今日うれしかったこと」を一つ\n・話す人の顔を見る\n・最後に小さく拍手\n\n順番を待つ力は、面接でも生きます。\n毎朝7時に面接対策のヒントを発信中です。\n#輝く未来教育 #小学校受験 #小学校受験2028",
       "source": "ai",
-      "tweet_id": "2125106825813196952"
+      "tweet_id": "2125106825813196952",
+      "metrics": {
+        "impression_count": 12,
+        "like_count": 0,
+        "retweet_count": 0,
+        "reply_count": 0,
+        "quote_count": 0,
+        "bookmark_count": 0
+      },
+      "metrics_date": "2026-11-29"
     },
     {
       "date": "2026-11-25",
@@ -554,7 +572,16 @@
       "image": "images/brand/school7.png",
       "text": "教育方針、声に出して言ったことはありますか。\n\n書くと整うのに、話すと長くなりがちです。\n①思いつくまま紙に書く\n②残すのは一つだけ\n③「わが家は〜を大切にしています」に入れる\n④20秒で言えるまで声に出す\n\n耳で確かめると、言葉は整っていきます。\n#輝く未来教育 #小学校受験 #幼児教育",
       "source": "ai",
-      "tweet_id": "2125452798552871361"
+      "tweet_id": "2125452798552871361",
+      "metrics": {
+        "impression_count": 10,
+        "like_count": 0,
+        "retweet_count": 0,
+        "reply_count": 0,
+        "quote_count": 0,
+        "bookmark_count": 0
+      },
+      "metrics_date": "2026-11-29"
     },
     {
       "date": "2026-11-26",
@@ -563,7 +590,16 @@
       "image": "images/brand/school4.png",
       "text": "けんかはしません」と教えていませんか。\n\n「ときどきけんかします。\nでも、あとで『ごめんね』と言います」\n\n仲直りの場面まで話せたら、それで十分伝わります。\n家では「どうやって仲直りしたの?」と聞いてみる。\n\nそのままで大丈夫です。\n#輝く未来教育 #小学校受験 #面接対策",
       "source": "ai",
-      "tweet_id": "2125803807732851120"
+      "tweet_id": "2125803807732851120",
+      "metrics": {
+        "impression_count": 9,
+        "like_count": 0,
+        "retweet_count": 0,
+        "reply_count": 0,
+        "quote_count": 0,
+        "bookmark_count": 0
+      },
+      "metrics_date": "2026-11-29"
     },
     {
       "date": "2026-11-27",
@@ -572,7 +608,16 @@
       "image": "images/school-guide/KMK-GUIDE-186.jpg",
       "text": "立って待つ数秒、手が泳ぎませんか。\n\n・手は体の横にそっとそろえる\n・かかとを軽く閉じる\n・目線は相手の顔へ\n\n形が先、気持ちはあとから。\n#輝く未来教育 #小学校受験 #小学校受験2028\n学校別の出題傾向・対策はこちら → https://www.amazon.co.jp/stores/%E8%BC%9D%E3%81%8F%E6%9C%AA%E6%9D%A5%E6%95%99%E8%82%B2/page/DCACCD1F-110A-4FAA-B54D-5AF16909C386?lp_asin=B0FG2HJ92C&ref_=ast_bln&store_ref=bl_ast_dp_brandlogo_sto",
       "source": "ai",
-      "tweet_id": "2126167364991385814"
+      "tweet_id": "2126167364991385814",
+      "metrics": {
+        "impression_count": 9,
+        "like_count": 0,
+        "retweet_count": 0,
+        "reply_count": 0,
+        "quote_count": 0,
+        "bookmark_count": 0
+      },
+      "metrics_date": "2026-11-29"
     },
     {
       "date": "2026-11-28",
@@ -581,7 +626,16 @@
       "image": "images/brand/school11.png",
       "text": "志望理由は、三文で足ります。\n\n①「説明会で◯◯を拝見しました」=事実\n②「息子は◯◯な子です」=わが子\n③「だからこの学校で伸ばしたいです」=つながり\n\n長くするより、つながりを。\nフォローで毎朝7時にヒントが届きます。\n#輝く未来教育 #小学校受験 #子育て",
       "source": "ai",
-      "tweet_id": "2126524891595686303"
+      "tweet_id": "2126524891595686303",
+      "metrics": {
+        "impression_count": 16,
+        "like_count": 0,
+        "retweet_count": 0,
+        "reply_count": 0,
+        "quote_count": 0,
+        "bookmark_count": 0
+      },
+      "metrics_date": "2026-11-29"
     },
     {
       "date": "2026-11-29",
@@ -590,7 +644,16 @@
       "image": "images/brand/school5.png",
       "text": "持ち物は揃っても、道順はあいまいになりがちです。\n\n前日の夜、紙一枚にまとめて。\n・受付時間と受付場所\n・乗り換えと予備の経路\n・雨天時の案内をもう一度\n・替えのストッキング、絆創膏\n\n当日はスマホより紙が確実。\nあとは早めにおやすみください。\n#輝く未来教育 #小学校受験 #年長",
       "source": "ai",
-      "tweet_id": "2126874231258660973"
+      "tweet_id": "2126874231258660973",
+      "metrics": {
+        "impression_count": 0,
+        "like_count": 0,
+        "retweet_count": 0,
+        "reply_count": 0,
+        "quote_count": 0,
+        "bookmark_count": 0
+      },
+      "metrics_date": "2026-11-29"
     }
   ],
   "fallback_index": 0,
@@ -601,6 +664,10 @@
     },
     {
       "date": "2026-11-22",
+      "count": 0
+    },
+    {
+      "date": "2026-11-29",
       "count": 0
     }
   ]
