@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { evalPriceExpr, normalizePriceExpr, priceExprError } from '@/lib/priceExpr';
+import { ShippingUnknownError, evalPriceExpr, normalizePriceExpr, priceExprError, usesShipping } from '@/lib/priceExpr';
 
 describe('販売価格の計算式', () => {
   it('x（表示価格）を省いた書き方もそのまま使える', () => {
@@ -21,5 +21,19 @@ describe('販売価格の計算式', () => {
     expect(priceExprError('(x+1')).toMatch(/かっこ/);
     expect(priceExprError('x/0')).toMatch(/0 で割る/);
     expect(priceExprError('×1.3+2000')).toBeNull();
+  });
+});
+
+describe('「元」（仕入れ先の値段）と「送料」を使う計算式', () => {
+  it('元×28+送料+3500 を計算する', () => {
+    expect(normalizePriceExpr('元×28+送料+3500')).toBe('c*28+s+3500');
+    expect(normalizePriceExpr('タオバオ原価×28＋送料＋3500')).toBe('c*28+s+3500');
+    expect(evalPriceExpr('元×28+送料+3500', 2100, { c: 100, s: 1600 })).toBe(7900);
+  });
+  it('送料が決められないときは、送料のエラーにする', () => {
+    expect(() => evalPriceExpr('元×28+送料+3500', 2100, { c: 100, s: null })).toThrow(ShippingUnknownError);
+    expect(usesShipping('元×28+送料+3500')).toBe(true);
+    expect(usesShipping('×1.3+2000')).toBe(false);
+    expect(priceExprError('元×28+送料+3500')).toBeNull();
   });
 });

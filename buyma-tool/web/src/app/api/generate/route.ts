@@ -15,6 +15,8 @@ import { autoFixText, checkListing, fixChineseTerms, fitTitle } from '@/lib/list
 import { costUsd } from '@/lib/cost';
 import { supabaseAdmin } from '@/lib/supabase/admin';
 import { CURRENCY_LABELS, normalizeCurrency } from '@/lib/fx';
+import { usesShipping } from '@/lib/priceExpr';
+import { decideShipping, shippingLabel } from '@/lib/shipping';
 
 export const OPTIONS = preflight;
 export const maxDuration = 60;
@@ -101,8 +103,11 @@ export async function POST(req: Request) {
   const cny = costCny ?? basePriceOf(product.price);
   const currency = normalizeCurrency(product.price?.currency || 'CNY');
   const fx = currency ? await fxFor(profile, currency) : null;
+  // 送料の区分（計算式の「送料」）：商品名 → カテゴリ → AI の判断の順で決める
+  const ship = decideShipping(g.title, g.category, gen.shippingSize);
   let breakdown = null;
   let priceError: string | null = null;
+  let priceCalc: { expr: string; c: number; x: number; roundTo: number } | null = null;
   if (!currency) {
     priceError = `通貨（${product.price?.currency ?? '不明'}）に対応していません。価格を確認・修正してください`;
   } else if (cny && fx) {
@@ -113,8 +118,10 @@ export async function POST(req: Request) {
         : addJpy === undefined
           ? base
           : { ...base, profitMode: 'fixed' as const, addJpy: Math.round(addJpy) };
-      breakdown = calculatePrice(cny, fx.rate, s);
+      if (s.profitMode === 'expr') priceCalc = { expr: s.priceExpr, c: cny, x: cny * fx.rate, roundTo: s.roundTo };
+      breakdown = calculatePrice(cny, fx.rate, s, ship.jpy);
     } catch (e) {
+      // 送料が決められなかったとき（ShippingUnknownError）も、その説明をそのまま出す（拡張機能で赤く表示）
       priceError = (e as Error).message;
     }
   } else {
@@ -172,6 +179,9 @@ export async function POST(req: Request) {
       priceJpy: breakdown?.salePriceJpy ?? null,
       breakdown,
       priceError,
+      // 送料の区分（拡張機能で選び直すと、その場で価格を計算し直す）
+      shipping: { jpy: ship.jpy, label: shippingLabel(ship.jpy), by: ship.by, used: !!(priceCalc && usesShipping(priceCalc.expr)) },
+      priceCalc,
       priceWarning: breakdown?.warning || null,
       colors,
       sizes,

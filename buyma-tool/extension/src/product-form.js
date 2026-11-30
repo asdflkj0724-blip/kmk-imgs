@@ -150,9 +150,89 @@
   }
 
   /** 出品データのお知らせを、重さごとに分ける */
+  /**
+   * 販売価格の計算式（サーバーの priceExpr.ts と同じ決まり）。送料を選び直したとき、その場で計算し直すのに使う。
+   * x＝表示価格（円）、元＝仕入れ先の値段そのまま、送料＝選んだ送料（円）。eval は使わない。
+   */
+  function normalizePriceExpr(raw) {
+    let s = String(raw == null ? '' : raw)
+      .normalize('NFKC')
+      .replace(/タオバオ原価|淘宝原価|原価|元値|元/g, 'c')
+      .replace(/送料/g, 's')
+      .replace(/[×xＸX✕]/g, (c) => (c === 'x' || c === 'X' ? 'x' : '*'))
+      .replace(/[÷]/g, '/')
+      .replace(/[−ー―‐]/g, '-')
+      .replace(/,/g, '')
+      .replace(/\s+/g, '')
+      .replace(/表示価格|価格|円/g, (m) => (m === '円' ? '' : 'x'));
+    if (!s) return '';
+    if (/^[0-9.]+$/.test(s)) return 'x+' + s;
+    if (/^[+\-*/]/.test(s)) s = 'x' + s;
+    return s;
+  }
+  function evalPriceExpr(raw, x, vars) {
+    const v = vars || {};
+    const s = normalizePriceExpr(raw);
+    if (!s) throw new Error('計算式が空です');
+    const toks = s.match(/[0-9.]+|[xcs+\-*/()]|./g) || [];
+    let p = 0;
+    const expr = () => {
+      let a = term();
+      while (toks[p] === '+' || toks[p] === '-') {
+        const op = toks[p++];
+        const b = term();
+        a = op === '+' ? a + b : a - b;
+      }
+      return a;
+    };
+    const term = () => {
+      let a = factor();
+      while (toks[p] === '*' || toks[p] === '/') {
+        const op = toks[p++];
+        const b = factor();
+        if (op === '/' && b === 0) throw new Error('0 で割ることはできません');
+        a = op === '*' ? a * b : a / b;
+      }
+      return a;
+    };
+    const factor = () => {
+      const t = toks[p++];
+      if (t == null) throw new Error('式が途中で終わっています');
+      if (/^[0-9.]+$/.test(t)) return Number(t);
+      if (t === 'x') return x;
+      if (t === 'c') {
+        if (!(Number(v.c) > 0)) throw new Error('「元」（仕入れ先の値段）がわかりません');
+        return Number(v.c);
+      }
+      if (t === 's') {
+        if (!(Number(v.s) > 0)) throw new Error('送料を判定できませんでした。送料を選んでください');
+        return Number(v.s);
+      }
+      if (t === '-') return -factor();
+      if (t === '(') {
+        const a = expr();
+        if (toks[p] !== ')') throw new Error('かっこが閉じていません');
+        p++;
+        return a;
+      }
+      throw new Error('式に使えない文字があります（' + t + '）');
+    };
+    const out = expr();
+    if (p !== toks.length || !Number.isFinite(out)) throw new Error('式が正しくありません');
+    return out;
+  }
+  /** サーバーが返した計算の材料（priceCalc）と、選んだ送料から、販売価格（円）を出す */
+  function recalcPrice(calc, shippingJpy) {
+    if (!calc || !calc.expr) return null;
+    const sale = evalPriceExpr(calc.expr, Number(calc.x), { c: Number(calc.c), s: shippingJpy });
+    if (!(sale > 0)) throw new Error('計算式の答えが 0 円以下になりました');
+    const r = Number(calc.roundTo) >= 1 ? Number(calc.roundTo) : 1;
+    return Math.ceil(sale / r) * r;
+  }
+
   function noticeItems(l) {
     const out = [];
-    if (l.priceError) out.push({ level: 'warning', text: '【価格】' + l.priceError });
+    if (l.priceError) out.push({ level: 'error', text: '【価格を判定できませんでした】' + l.priceError });
     if (l.priceWarning) out.push({ level: 'warning', text: '【価格】' + l.priceWarning });
     for (const i of l.issues || []) {
       const tag = i.level === 'error' ? '【要修正】' : i.level === 'info' ? '【参考】' : '【確認】';
@@ -267,7 +347,7 @@
       .filter(Boolean);
   }
 
-  const api = { localCategoryPick, categorySegments, buymaValues, cleanSourceUrl, isBuymaUrl, buymaLength, CURRENCIES, chooseProduct, formFromProduct, productFromForm, ensureItemId, listingText, pickShipping, noticeItems };
+  const api = { normalizePriceExpr, evalPriceExpr, recalcPrice, localCategoryPick, categorySegments, buymaValues, cleanSourceUrl, isBuymaUrl, buymaLength, CURRENCIES, chooseProduct, formFromProduct, productFromForm, ensureItemId, listingText, pickShipping, noticeItems };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   root.BuymaProductForm = api;
 })(typeof globalThis !== 'undefined' ? globalThis : this);

@@ -21,6 +21,7 @@ const generated: Generated = {
   material: 'ウール90%',
   brand: '',
   missing: [],
+  shippingSize: 'unknown',
   category: 'レディース > アウター > コート',
   cautions: [],
 };

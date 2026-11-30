@@ -27,7 +27,8 @@ test('新しいタオバオのページ', async () => {
   assert.equal(p.itemId, '7001');
   assert.equal(p.title, '2024新款 双面羊毛大衣女 中长款');
   assert.equal(p.shopName, 'MAMC旗舰店');
-  assert.equal(p.price.min, 459); // 割引後の価格を優先
+  assert.equal(p.price.min, 459); // 割引後の価格
+  assert.equal(p.price.max, 599); // 割引前の定価（販売価格はこちらで計算する）
   // メイン → 色ごとの画像 → 商品説明の画像（飾り・透明の画像・小さいアイコンは除く）
   assert.deepEqual(p.images, [
     'https://img.alicdn.com/imgextra/i1/111/O1CN01a.jpg',
@@ -55,6 +56,7 @@ test('古い天猫のページ', async () => {
   assert.equal(p.source, 'tmall');
   assert.equal(p.title, '真皮 手提包 女 大容量');
   assert.equal(p.price.min, 999);
+  assert.equal(p.price.max, 1599); // 元の値段の欄の一番高い値段
   assert.deepEqual(p.images, [
     'https://img.alicdn.com/bao/uploaded/i1/p1.jpg',
     'https://img.alicdn.com/bao/uploaded/i2/p2.png',
@@ -83,4 +85,11 @@ test('部品ごとの小さな確認', () => {
   assert.equal(parsePrice('价格面议'), null);
   assert.equal(detectSource('https://detail.tmall.hk/hk/item.htm?id=1'), 'tmall');
   assert.equal(detectSource('https://evil-taobao.com/'), 'unknown');
+});
+
+test('「优惠前」の値段（割引券を使う前の定価）を一番高い値段にする', async () => {
+  const p = await run('taobao_coupon.html', 'https://item.taobao.com/item.htm?id=7003');
+  assert.equal(p.price.min, 239);
+  assert.equal(p.price.max, 299);
+  assert.equal(p.price.beforeDiscount, 299);
 });

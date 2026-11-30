@@ -98,7 +98,7 @@ export function SettingsForm(props: {
           <>
             <label htmlFor="priceExpr">計算式</label>
             <input id="priceExpr" value={s.priceExpr} maxLength={60} onChange={(e) => setS({ ...s, priceExpr: e.target.value })} placeholder="例：×1.3+2000" />
-            <p className="hint">x は表示価格（円）。例：×1.3+2000（1.3倍して2,000円足す）、+3000、(x+500)×1.2。数字・x・＋−×÷・かっこが使えます。</p>
+            <p className="hint">x は表示価格（円）。「元」は仕入れ先の値段そのまま（人民元）、「送料」は商品の種類から自動で決める送料（900／1400／1600／2000円）。例：元×28+送料+3500、×1.3+2000、+3000。数字・x・元・送料・＋−×÷・かっこが使えます。</p>
           </>
         )}
         {s.profitMode === 'fixed' && (

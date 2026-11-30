@@ -1,4 +1,4 @@
-body { width: 420px; margin: 0; padding: 12px; font: 13px/1.5 system-ui, sans-serif; color: #222; background: #fff; }
+body { min-width: 320px; max-width: 520px; margin: 0; padding: 12px; font: 13px/1.5 system-ui, sans-serif; color: #222; background: #fff; }
 header { display: flex; justify-content: space-between; align-items: baseline; }
 h1 { font-size: 15px; margin: 0 0 4px; }
 h2 { font-size: 14px; margin: 14px 0 4px; }
@@ -54,3 +54,8 @@ button.copy { margin: 0; padding: 4px 8px; font-size: 12px; background: #fff; co
 .step { padding: 6px 8px; border-radius: 6px; font-size: 12px; font-weight: 600; }
 .step.todo { background: #fff1f2; color: #9f1239; border: 2px solid #e11d48; }
 .step.ok { background: #e6f6ec; color: #145c2e; border: 2px solid #22a35a; }
+.shipbox { margin: 8px 0; padding: 8px; border: 1px solid #ddd; border-radius: 6px; }
+.shipbox select { width: 100%; }
+.shipbox.bad { border: 3px solid #e11d48; background: #fff1f2; }
+.shipbox .shipmsg { margin: 0 0 6px; color: #b42318; font-weight: bold; }
+.lv-error { font-weight: bold; }
