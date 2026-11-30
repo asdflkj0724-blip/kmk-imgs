@@ -882,34 +882,63 @@ function askImageAccess(urls) {
 
 /** BUYMA の画面で使う配送方法の選択。一覧が空なら、この画面から自動で取り込む */
 async function setupBuymaShipping() {
-  if (!settings.shippingMethods.length) {
-    try {
-      const found = await runInBuyma(readActiveBuymaShipping);
-      if (found && found.length) settings = await api.saveSettings({ shippingMethods: found });
-    } catch (e) {}
-  }
-  // 配送方法：いくつでも選べる。選んだものは覚えて、次の商品からも使う
+  // BUYMA の出品画面の配送方法を毎回読み直して、拡張機能の一覧をそれに合わせる（BUYMA 側で変えた・消したものも反映）
+  try {
+    const found = await runInBuyma(readActiveBuymaShipping);
+    if (found && found.length) {
+      const patch = { shippingMethods: found };
+      // はじめの一回だけ：ゆうパックは使わないので、一覧に出さない（×で消したのと同じ。「元に戻す」で戻せる）
+      if (!settings.shippingHideInit) {
+        patch.shippingHidden = found.filter((n) => /ゆうパック/.test(n));
+        patch.shippingHideInit = true;
+      }
+      settings = await api.saveSettings(patch);
+    }
+  } catch (e) {}
+  renderShippingList();
+}
+
+/** 配送方法の一覧：いくつでも選べる。選んだものは覚えて、次の商品からも使う。×で一覧から消せる */
+function renderShippingList() {
   const box = $('buymaShipping');
-  const list = settings.shippingMethods;
-  if (!list.length) {
-    box.replaceChildren(el('p', { className: 'small muted' }, '（この画面に配送方法の一覧がありません）'));
-    return;
-  }
-  box.replaceChildren(
-    ...list.map((n) => {
-      const cb = el('input', { type: 'checkbox', checked: settings.shippingChosen.includes(n) });
-      cb.addEventListener('change', async () => {
-        const chosen = Array.from(box.querySelectorAll('input[type=checkbox]'))
-          .map((c, k) => (c.checked ? list[k] : null))
-          .filter(Boolean);
-        settings = await api.saveSettings({ shippingChosen: chosen, lastShipping: chosen[0] || '' });
-        setStatus(chosen.length ? `配送方法を${chosen.length}件覚えました。次の商品からも自動で使います` : '配送方法を未選択にしました');
+  const list = settings.shippingMethods.filter((n) => !settings.shippingHidden.includes(n));
+  const hiddenHere = settings.shippingMethods.filter((n) => settings.shippingHidden.includes(n));
+  const rows = list.map((n) => {
+    const cb = el('input', { type: 'checkbox', checked: settings.shippingChosen.includes(n) });
+    cb.dataset.name = n;
+    cb.addEventListener('change', async () => {
+      const chosen = Array.from(box.querySelectorAll('input[type=checkbox]'))
+        .filter((c) => c.checked)
+        .map((c) => c.dataset.name);
+      settings = await api.saveSettings({ shippingChosen: chosen, lastShipping: chosen[0] || '' });
+      setStatus(chosen.length ? `配送方法を${chosen.length}件覚えました。次の商品からも自動で使います` : '配送方法を未選択にしました');
+    });
+    const del = el('button', { type: 'button', className: 'shipdel', title: 'この配送方法を一覧から消す' }, '×');
+    del.addEventListener('click', async () => {
+      settings = await api.saveSettings({
+        shippingHidden: settings.shippingHidden.concat([n]),
+        shippingChosen: settings.shippingChosen.filter((x) => x !== n),
       });
-      const lab = el('label', { className: 'small shipopt' });
-      lab.append(cb, document.createTextNode(' ' + n));
-      return lab;
-    })
-  );
+      renderShippingList();
+      setStatus(`「${n}」を一覧から消しました`);
+    });
+    const lab = el('label', { className: 'small shipopt' });
+    lab.append(cb, document.createTextNode(' ' + n));
+    const row = el('div', { className: 'shiprow' });
+    row.append(lab, del);
+    return row;
+  });
+  if (!rows.length) rows.push(el('p', { className: 'small muted' }, '（この画面に配送方法の一覧がありません）'));
+  if (hiddenHere.length) {
+    const back = el('a', { href: '#', className: 'small' }, `消した配送方法を元に戻す（${hiddenHere.length}件）`);
+    back.addEventListener('click', async (e) => {
+      e.preventDefault();
+      settings = await api.saveSettings({ shippingHidden: [] });
+      renderShippingList();
+    });
+    rows.push(back);
+  }
+  box.replaceChildren(...rows);
 }
 
 async function showBuymaBox() {
@@ -1025,10 +1054,9 @@ async function importShipping() {
   try {
     const found = await runInBuyma(readActiveBuymaShipping);
     if (!found || !found.length) return setStatus('この画面に配送方法の一覧が見つかりませんでした（出品画面で押してください）');
-    const s = await api.getSettings();
-    const merged = s.shippingMethods.concat(found.filter((n) => !s.shippingMethods.includes(n)));
-    settings = await api.saveSettings({ shippingMethods: merged });
-    setStatus(`配送方法を${found.length}件取り込みました。出品データの画面で選べます`);
+    settings = await api.saveSettings({ shippingMethods: found });
+    renderShippingList();
+    setStatus(`配送方法を${found.length}件取り込みました（BUYMA の画面と同じ一覧にしました）`);
   } catch (e) {
     setStatus('配送方法を取り込めませんでした。ページを再読み込みしてから、もう一度お試しください。');
   }

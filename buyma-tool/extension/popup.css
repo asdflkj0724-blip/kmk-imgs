@@ -59,3 +59,6 @@ button.copy { margin: 0; padding: 4px 8px; font-size: 12px; background: #fff; co
 .shipbox.bad { border: 3px solid #e11d48; background: #fff1f2; }
 .shipbox .shipmsg { margin: 0 0 6px; color: #b42318; font-weight: bold; }
 .lv-error { font-weight: bold; }
+.shiprow { display: flex; align-items: flex-start; gap: 4px; }
+.shiprow .shipopt { flex: 1; margin: 2px 0; font-weight: normal; }
+button.shipdel { margin: 0; padding: 0 6px; font-size: 12px; line-height: 18px; background: #fff; color: #999; border: 1px solid #ccc; flex: none; }
