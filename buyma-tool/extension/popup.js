@@ -907,10 +907,12 @@ function renderShippingList() {
     const cb = el('input', { type: 'checkbox', checked: settings.shippingChosen.includes(n) });
     cb.dataset.name = n;
     cb.addEventListener('change', async () => {
-      const chosen = Array.from(box.querySelectorAll('input[type=checkbox]'))
-        .filter((c) => c.checked)
-        .map((c) => c.dataset.name);
+      // 押した1つだけを、保存してある選択に足す／外す（画面の描き直しと重なっても、ほかの選択が消えないように）
+      const fresh = await api.getSettings();
+      const chosen = fresh.shippingChosen.filter((x) => x !== n);
+      if (cb.checked) chosen.push(n);
       settings = await api.saveSettings({ shippingChosen: chosen, lastShipping: chosen[0] || '' });
+      for (const c of box.querySelectorAll('input[type=checkbox]')) c.checked = settings.shippingChosen.includes(c.dataset.name);
       setStatus(chosen.length ? `配送方法を${chosen.length}件覚えました。次の商品からも自動で使います` : '配送方法を未選択にしました');
     });
     const del = el('button', { type: 'button', className: 'shipdel', title: 'この配送方法を一覧から消す' }, '×');
@@ -1086,6 +1088,18 @@ async function saveVariationInfo() {
 }
 
 // ---- タブの切り替え（サイドパネルは開いたままなので、今見ているタブに合わせて中身を変える） ----
+/** 同じページか（BUYMA の「?tab=b」のように、ページの中の操作で URL の後ろだけ変わるときは、同じページとみなす） */
+function samePage(a, b) {
+  try {
+    const x = new URL(a);
+    const y = new URL(b);
+    if (x.origin !== y.origin || x.pathname !== y.pathname) return false;
+    // 商品ページは id で見分ける（タオバオ・天猫）。それ以外の後ろの部分の違いは気にしない
+    return (x.searchParams.get('id') || '') === (y.searchParams.get('id') || '');
+  } catch (e) {
+    return a === b;
+  }
+}
 // 作業中は、作業を始めたタブのまま最後まで進める（ほかの画面を開いても作業は止まらない）
 async function followActiveTab() {
   if (busyNow || imagesBusy) {
@@ -1099,7 +1113,7 @@ async function followActiveTab() {
   } catch (e) {
     return;
   }
-  if (!t || (tab && t.id === tab.id && t.url === tab.url)) return;
+  if (!t || (tab && t.id === tab.id && samePage(t.url, tab.url))) return;
   tab = t;
   product = null;
   listing = null;
