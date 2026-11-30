@@ -6,6 +6,12 @@ importScripts('src/api.js');
 
 const api = BuymaApi.createApi();
 
+// 拡張機能のボタンを押すと、画面の右側（サイドパネル）に開く。
+// ほかのタブや画面に切り替えても閉じないので、作業の途中経過がずっと見える。
+if (chrome.sidePanel && chrome.sidePanel.setPanelBehavior) {
+  chrome.sidePanel.setPanelBehavior({ openPanelOnActionClick: true }).catch(() => {});
+}
+
 function originOf(url) {
   try {
     return new URL(url).origin;

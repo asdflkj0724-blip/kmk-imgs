@@ -33,6 +33,11 @@ export const GeneratedSchema = z.object({
   category: z.string().describe('BUYMA のカテゴリの候補（例：レディースファッション > アウター > コート）'),
   cautions: z.array(z.string()).describe('出品者が判断・確認しないと出品できないことだけ（偽物の疑い、ブランド名の扱い、性別やカテゴリーが決められない など）。情報が無いだけのことは書かない。なければ空'),
   missing: z.array(z.string()).describe('仕入れ元のページに情報がなく、空にした項目の名前だけ（例：素材、サイズの実寸）。文ではなく項目名'),
+  shippingSize: z
+    .enum(['900', '1400', '1600', '2000', 'unknown'])
+    .describe(
+      '送る荷物の大きさ（服の体積・重さ）。900＝薄くて軽い（タンクトップ・キャミソール・半袖Tシャツ）、1400＝カットソー・長袖Tシャツ・シャツ・ワンピース、1600＝パーカー・トレーナー・ニット・パンツ・スカート、2000＝ジャケット・コート・靴。どれとも決められない（バッグ・小物など）なら unknown'
+    ),
 });
 export type Generated = z.infer<typeof GeneratedSchema>;
 

@@ -110,8 +110,11 @@
     return (doc.title || '').replace(/[-–|].*(淘宝|天猫|tmall|taobao).*$/i, '').trim();
   }
 
+  /**
+   * 価格。販売価格は「割引券を使う前の定価（优惠前・原价など。一番高い値段）」で計算するため、
+   * 割引後の値段に加えて、优惠前・原价の値段も探し、一番高い値段を max に入れる。
+   */
   function extractPrice(doc) {
-    // 割引後の価格を優先し、なければ通常価格
     const el = first(doc, [
       cls('highlightPrice--') + ' ' + cls('text--'),
       cls('Price--priceText--'),
@@ -121,7 +124,43 @@
       '#J_StrPrice .tb-rmb-num',
       '.tm-price',
     ]);
-    return el ? parsePrice(text(el)) : null;
+    const main = el ? parsePrice(text(el)) : null;
+    const before = beforeDiscountPrices(doc);
+    if (!main && !before.length) return null;
+    const out = main || { min: Math.min.apply(null, before), max: 0, currency: 'CNY', raw: '' };
+    const top = Math.max.apply(null, [out.max].concat(before));
+    if (top > out.max) {
+      out.max = top;
+      out.beforeDiscount = top;
+      out.raw = (out.raw ? out.raw + ' / ' : '') + '优惠前 ' + top;
+    }
+    return out;
+  }
+
+  /** 割引前の値段（优惠前・原价・券前・划线价）。見つからなければ空 */
+  function beforeDiscountPrices(doc) {
+    const found = [];
+    const add = (raw) => {
+      const p = parsePrice(raw);
+      if (p && p.max > 0 && p.max < 1000000) found.push(p.max);
+    };
+    // 「优惠前 ¥399」のような短い文字の部分
+    const re = /(优惠前|原价|券前|划线价|吊牌价)\s*[:：]?\s*[¥￥]?\s*(\d[\d,]*(?:\.\d+)?)/;
+    for (const node of Array.from(doc.querySelectorAll('span, div, p, em, del, s'))) {
+      if (node.childElementCount > 4) continue;
+      const t = text(node);
+      if (!t || t.length > 40) continue;
+      const m = t.match(re);
+      if (m) add(m[2]);
+    }
+    // 旧レイアウト・天猫：元の値段の欄、線で消された値段
+    for (const sel of ['#J_StrPrice .tb-rmb-num', '.tm-price-panel .tm-price', cls('Price--priceText--'), cls('originPrice'), cls('originalPrice'), cls('subPrice--')]) {
+      for (const node of Array.from(doc.querySelectorAll(sel))) {
+        const t = text(node);
+        if (t && t.length <= 40 && /\d/.test(t) && !/月销|已售|销量|评价|人/.test(t)) add(t);
+      }
+    }
+    return found;
   }
 
   function extractSkus(doc) {

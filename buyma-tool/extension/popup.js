@@ -16,6 +16,8 @@ function el(tag, attrs, text) {
 }
 // ---- 今どうなっているか（作業中・完了・エラー）を、画面の上にはっきり出す ----
 let busyNow = false;
+let imagesBusy = false;
+let tabChangedWhileBusy = false;
 function setStatus(text, kind) {
   const s = $('status');
   const k = kind || (busyNow ? 'busy' : 'info');
@@ -35,6 +37,8 @@ function begin(btn, busyLabel, text) {
 /** 作業が終わった：ボタンを元に戻し、上に「完了」か「エラー」をはっきり出す */
 function finish(btn, ok, text) {
   busyNow = false;
+  // 作業中にタブを切り替えていたら、作業が終わってから切り替え先の画面に合わせる
+  if (tabChangedWhileBusy && !imagesBusy) setTimeout(followActiveTab, 0);
   if (btn.dataset.label) btn.textContent = btn.dataset.label;
   btn.disabled = false;
   setStatus(text, ok ? 'done' : 'error');
@@ -213,6 +217,7 @@ async function translateImagePlan() {
 async function prepareImagePlan() {
   if (!product || !product.images || !product.images.length) return;
   $('prepareImages').disabled = true;
+  imagesBusy = true; // 画像を作っている間にタブを切り替えても、最後まで作る
   try {
     setStatus('BUYMA に入れる画像を作っています…（数秒〜20秒ほど）');
     const { items } = await BuymaImages.planImages(
@@ -230,6 +235,8 @@ async function prepareImagePlan() {
     setStatus('画像を作れませんでした：' + e.message);
   } finally {
     $('prepareImages').disabled = false;
+    imagesBusy = false;
+    if (tabChangedWhileBusy && !busyNow) setTimeout(followActiveTab, 0);
   }
 }
 
@@ -359,6 +366,7 @@ function renderListing(l) {
     })
   );
   updateTitleCount();
+  renderShipping(l);
 
   const b = l.breakdown;
   $('breakdownBox').hidden = !b;
@@ -374,6 +382,55 @@ function renderListing(l) {
     $('breakdown').replaceChildren(...rows);
   }
   $('issues').replaceChildren(...PF.noticeItems(l).map((n) => el('li', { className: 'lv-' + n.level }, n.text)));
+}
+
+/**
+ * 送料の区分（計算式の「送料」）。自動で決めた区分を出し、違っていれば選び直せる（その場で価格を計算し直す）。
+ * 決められなかったときは、赤く「価格を判定できませんでした」と出す。
+ */
+const SHIP_TIERS = [
+  [900, '900円（タンクトップ・半袖Tシャツなど）'],
+  [1400, '1400円（カットソー・ワンピースなど）'],
+  [1600, '1600円（パーカー・トレーナー・パンツ・スカートなど）'],
+  [2000, '2000円（ジャケット・靴など）'],
+];
+function renderShipping(l) {
+  const box = $('shipBox');
+  const sh = l.shipping;
+  box.hidden = !(sh && sh.used);
+  if (box.hidden) return box.replaceChildren();
+  const unknown = !sh.jpy;
+  box.className = unknown ? 'shipbox bad' : 'shipbox';
+  const sel = el('select', { id: 'shipTier' });
+  sel.append(el('option', { value: '' }, unknown ? '― 送料を選んでください ―' : '―'));
+  for (const [jpy, label] of SHIP_TIERS) sel.append(el('option', { value: String(jpy) }, label));
+  sel.value = sh.jpy ? String(sh.jpy) : '';
+  sel.addEventListener('change', () => changeShipping(Number(sel.value) || null));
+  const head = unknown
+    ? el('p', { className: 'shipmsg' }, '⚠ 価格を判定できませんでした（商品の種類から送料を決められませんでした）。下で送料を選ぶと、価格が入ります。')
+    : el('p', { className: 'small' }, `送料：${sh.jpy}円（${sh.by === 'ai' ? 'AI が商品から判断' : '商品名・カテゴリから判断'}）。違っていれば選び直してください。`);
+  box.replaceChildren(head, sel);
+}
+async function changeShipping(jpy) {
+  if (!listing) return;
+  try {
+    const price = PF.recalcPrice(listing.priceCalc, jpy);
+    listing.shipping = { ...listing.shipping, jpy, by: 'manual' };
+    listing.priceJpy = price;
+    listing.priceError = null;
+    if ($('l-priceJpy')) $('l-priceJpy').value = price;
+    renderShipping(listing);
+    $('issues').replaceChildren(...PF.noticeItems(listing).map((n) => el('li', { className: 'lv-' + n.level }, n.text)));
+    await saveState();
+    setStatus(`✓ 送料を${jpy}円にして、価格を ${yen(price)} にしました`, 'done');
+  } catch (e) {
+    listing.shipping = { ...listing.shipping, jpy: null };
+    listing.priceJpy = null;
+    if ($('l-priceJpy')) $('l-priceJpy').value = '';
+    renderShipping(listing);
+    await saveState();
+    setStatus('価格を判定できませんでした：' + e.message, 'error');
+  }
 }
 
 /** 配送方法：設定で登録した名前から選ぶ。最後に選んだものを、変えるまで次の商品にも引き継ぐ */
@@ -448,8 +505,23 @@ async function scrollToLoadImages() {
   window.scrollTo({ top: start, behavior: 'smooth' });
 }
 
+/**
+ * 画面の右側（サイドパネル）で開いているので、タブを切り替えると「このページを読む許可」が自動では付かない。
+ * ボタンを押したときに、そのサイトごとに一度だけ聞く（一度許可すれば、次からは聞かない）。
+ */
+async function ensureSiteAccess(t) {
+  try {
+    const u = new URL(t && t.url);
+    if (u.protocol !== 'https:') return true;
+    return await chrome.permissions.request({ origins: [u.origin + '/*'] });
+  } catch (e) {
+    return true; // 聞けなかったときは、そのまま読んでみる
+  }
+}
+
 async function extract() {
   if (!requireActive()) return;
+  if (!(await ensureSiteAccess(tab))) return setStatus('このサイトを読む許可がないため、読み取れませんでした', 'error');
   begin($('extract'), '読み取り中…（このまま待ってください）', '読み取りを始めました（全部で20秒〜1分ほど）');
   let ok = false;
   let doneText = '';
@@ -497,6 +569,10 @@ async function extract() {
 
 async function fillFromScreenshot() {
   if (!requireActive()) return;
+  // スクリーンショットには「すべてのサイト」の許可が要る（サイドパネルから撮るため）
+  try {
+    if (!(await chrome.permissions.request({ origins: ['<all_urls>'] }))) return setStatus('スクリーンショットの許可がないため、撮れませんでした', 'error');
+  } catch (e) {}
   setStatus('スクリーンショットを読み取り中…（10〜30秒ほど）');
   $('vision').disabled = true;
   try {
@@ -546,8 +622,13 @@ async function generate() {
       setStatus('BUYMA に入れる画像を準備しています…（あとで BUYMA にすぐ入れられるように）');
       await prepareImagesForBuyma(product);
     } catch (e) {}
-    ok = true;
-    doneText = '✓ 出品データができました。次は BUYMA の出品画面を開いて、①カテゴリを手で選び、②拡張機能の「BUYMAに反映」を押してください';
+    if (listing.priceError || !listing.priceJpy) {
+      // 価格だけ決まらなかった：赤で知らせる（出品データそのものはできている）
+      doneText = '⚠ 出品データはできましたが、価格を判定できませんでした。下の赤い枠で送料を選ぶか、価格を手で入れてください';
+    } else {
+      ok = true;
+      doneText = '✓ 出品データができました。次は BUYMA の出品画面を開いて、拡張機能の「BUYMAに反映」を押してください';
+    }
   } catch (e) {
     doneText = e.message;
   } finally {
@@ -863,8 +944,9 @@ async function refreshCategoryGuide() {
   );
 }
 
-function fillBuyma() {
+async function fillBuyma() {
   if (!requireActive()) return;
+  if (!(await ensureSiteAccess(tab))) return setStatus('BUYMA の画面に入れる許可がないため、入れられませんでした', 'error');
   const withImages = $('fillImages').checked;
   // 許可の確認はボタンを押した直後にする必要があるので、先に出品データを読んでから聞く
   chrome.storage.local.get('lastForBuyma').then(({ lastForBuyma }) => {
@@ -924,9 +1006,10 @@ async function doFillBuyma(lastForBuyma, withImages, imagesDenied) {
     if (r.skipped.length) parts.push(`${r.skipped.join('・')} はすでに入っていたので、そのままにしました`);
     if (r.missing.length) parts.push(`${r.missing.join('・')} は見つかりませんでした`);
     if (imagesDenied) parts.push('画像は、許可がなかったので入れていません');
-    ok = true;
+    // 価格が決まっていないときは、赤で知らせる（価格の欄は空のまま）
+    ok = !!values.price;
     doneText =
-      '✓ BUYMA への入力が終わりました。' +
+      (ok ? '✓ BUYMA への入力が終わりました。' : '⚠ 価格を判定できなかったので、価格は入れていません（拡張機能で送料を選ぶか、BUYMA で手で入れてください）。ほかの入力は終わりました。') +
       (parts.join('。') || '入れる項目がありませんでした') +
       '。BUYMA の画面で内容を確かめて（自分で選ぶ欄は右上のお知らせに出ています）、「入力内容を確認する」を押してください';
   } catch (e) {
@@ -938,6 +1021,7 @@ async function doFillBuyma(lastForBuyma, withImages, imagesDenied) {
 
 /** BUYMA の出品画面の、登録済みの配送方法を、名前そのままで設定に取り込む */
 async function importShipping() {
+  if (!(await ensureSiteAccess(tab))) return setStatus('BUYMA の画面を読む許可がないため、取り込めませんでした', 'error');
   try {
     const found = await runInBuyma(readActiveBuymaShipping);
     if (!found || !found.length) return setStatus('この画面に配送方法の一覧が見つかりませんでした（出品画面で押してください）');
@@ -955,6 +1039,7 @@ function inspectActiveVariation() {
   return globalThis.RakuBuymaFill.inspectVariation(document);
 }
 async function saveVariationInfo() {
+  if (!(await ensureSiteAccess(tab))) return setStatus('BUYMA の画面を読む許可がないため、調べられませんでした', 'error');
   $('inspectVariation').disabled = true;
   try {
     setStatus('色・サイズ欄を調べています…（画面のタブが切り替わりますが、何も変えません）');
@@ -972,20 +1057,52 @@ async function saveVariationInfo() {
   }
 }
 
+// ---- タブの切り替え（サイドパネルは開いたままなので、今見ているタブに合わせて中身を変える） ----
+// 作業中は、作業を始めたタブのまま最後まで進める（ほかの画面を開いても作業は止まらない）
+async function followActiveTab() {
+  if (busyNow || imagesBusy) {
+    tabChangedWhileBusy = true;
+    return;
+  }
+  tabChangedWhileBusy = false;
+  let t;
+  try {
+    [t] = await chrome.tabs.query({ active: true, currentWindow: true });
+  } catch (e) {
+    return;
+  }
+  if (!t || (tab && t.id === tab.id && t.url === tab.url)) return;
+  tab = t;
+  product = null;
+  listing = null;
+  for (const id of ['buymaBox', 'confirm', 'listing', 'tools']) $(id).hidden = true;
+  $('extract').hidden = false;
+  await showTabContent();
+}
+async function showTabContent() {
+  if (tab && PF.isBuymaUrl(tab.url)) await showBuymaBox();
+  await loadState();
+  if (product) {
+    renderForm(product);
+    autoPrepareImages();
+  }
+  if (listing) renderListing(listing);
+}
+chrome.tabs.onActivated.addListener(() => followActiveTab());
+chrome.tabs.onUpdated.addListener((id, info) => {
+  if (tab && id === tab.id && info.url) followActiveTab();
+  else if (info.status === 'complete' && (!tab || id !== tab.id)) followActiveTab();
+});
+if (chrome.windows && chrome.windows.onFocusChanged) chrome.windows.onFocusChanged.addListener(() => followActiveTab());
+
 // ---- はじめに ----
 async function init() {
   $('ver').textContent = 'v' + chrome.runtime.getManifest().version;
   $('fCurrency').replaceChildren(...PF.CURRENCIES.map((c) => el('option', { value: c }, c)));
   [tab] = await chrome.tabs.query({ active: true, currentWindow: true });
   settings = await api.getSettings();
-  if (tab && PF.isBuymaUrl(tab.url)) await showBuymaBox();
-  await loadState();
   renderPriceMode();
-  if (product) {
-    renderForm(product);
-    autoPrepareImages();
-  }
-  if (listing) renderListing(listing);
+  await showTabContent();
   loadAccount();
 }
 
@@ -1000,7 +1117,7 @@ function renderPriceMode() {
   $('priceExpr').value = settings.priceExpr || '';
 }
 /** 式に使える文字か（くわしい確かめはサーバーで行い、おかしければ出品データの画面でお知らせする） */
-const EXPR_CHARS = /^[0-9０-９.,，．+\-*/×÷＋－−ー()（）xXｘＸ✕表示価格円\s]+$/;
+const EXPR_CHARS = /^[0-9０-９.,，．+\-*/×÷＋－−ー()（）xXｘＸ✕表示価格円元送料原値タオバ淘宝\s]+$/;
 async function savePriceMode(mode) {
   const raw = $('priceExpr').value.trim();
   if (mode === 'add' && raw && !EXPR_CHARS.test(raw)) {

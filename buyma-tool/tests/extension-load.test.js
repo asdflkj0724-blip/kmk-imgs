@@ -33,7 +33,11 @@ test('拡張機能を読み込める（バックグラウンドが起動し、�
     assert.equal(JSON.stringify(manifest).includes('buyma.com'), false);
     assert.equal(manifest.content_scripts, undefined);
     assert.ok(manifest.permissions.includes('scripting'));
-    assert.deepEqual(manifest.optional_host_permissions, ['https://*/*']);
+    // サイトを読む許可は、ボタンを押したときにサイトごとに聞く（スクショだけ <all_urls>）
+    assert.deepEqual(manifest.optional_host_permissions, ['https://*/*', '<all_urls>']);
+    // 画面の右側（サイドパネル）に開く。ほかのタブに切り替えても閉じない
+    assert.equal(manifest.side_panel.default_path, 'popup.html');
+    assert.equal(manifest.action.default_popup, undefined);
   } finally {
     await ctx.close();
     fs.rmSync(userDir, { recursive: true, force: true });

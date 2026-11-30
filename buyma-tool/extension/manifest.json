@@ -1,14 +1,16 @@
 {
   "manifest_version": 3,
   "name": "ラク出品（開発版）",
-  "version": "0.5.4",
+  "version": "0.6.0",
   "description": "通販サイトの商品ページから、BUYMAの出品画面にそのまま貼れる日本語の出品データと画像ZIPを作ります。BUYMAへの登録はご自身で行います。",
   "permissions": [
     "storage",
     "activeTab",
     "scripting",
     "downloads",
-    "unlimitedStorage"
+    "unlimitedStorage",
+    "sidePanel",
+    "tabs"
   ],
   "host_permissions": [
     "http://localhost:3000/*",
@@ -18,7 +20,8 @@
     "https://*.tbcdn.cn/*"
   ],
   "optional_host_permissions": [
-    "https://*/*"
+    "https://*/*",
+    "<all_urls>"
   ],
   "background": {
     "service_worker": "background.js"
@@ -30,8 +33,10 @@
     ]
   },
   "action": {
-    "default_title": "この商品の情報を取る",
-    "default_popup": "popup.html"
+    "default_title": "ラク出品を開く（画面の右側に出ます）"
+  },
+  "side_panel": {
+    "default_path": "popup.html"
   },
   "options_page": "options.html",
   "content_security_policy": {

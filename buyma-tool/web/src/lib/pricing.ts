@@ -106,7 +106,10 @@ export function basePriceOf(price: { min: number; max: number } | null | undefin
   return v > 0 ? v : null;
 }
 
-export function calculatePrice(costCny: number, fxRate: number, settings: PricingSettings): PriceBreakdown {
+/**
+ * shippingJpy：商品の種類から決めた送料（計算式の「送料」）。わかれば、利益の見込みの国際送料にもこれを使う。
+ */
+export function calculatePrice(costCny: number, fxRate: number, settings: PricingSettings, shippingJpy?: number | null): PriceBreakdown {
   if (!(costCny > 0)) throw new Error('仕入れ値（人民元）が正しくありません');
   if (!(fxRate > 0)) throw new Error('為替レートが正しくありません');
   const errors = validateSettings(settings);
@@ -118,7 +121,8 @@ export function calculatePrice(costCny: number, fxRate: number, settings: Pricin
   const agentFeeJpy = productJpy * s.agentFeeRate;
   const domesticShippingJpy = s.domesticShippingCny * effectiveFxRate;
   const dutyJpy = productJpy * s.dutyRate;
-  const totalCost = productJpy + agentFeeJpy + domesticShippingJpy + dutyJpy + s.internationalShippingJpy + s.otherCostJpy;
+  const intlShipping = shippingJpy && shippingJpy > 0 ? shippingJpy : s.internationalShippingJpy;
+  const totalCost = productJpy + agentFeeJpy + domesticShippingJpy + dutyJpy + intlShipping + s.otherCostJpy;
 
   let sale: number;
   if (s.profitMode === 'fixed') {
@@ -126,7 +130,7 @@ export function calculatePrice(costCny: number, fxRate: number, settings: Pricin
     sale = costCny * fxRate + s.addJpy;
   } else if (s.profitMode === 'expr') {
     // 表示価格を円にしたもの（x）を、指定の式で計算する。自動で上げることはしない
-    sale = evalPriceExpr(s.priceExpr, costCny * fxRate);
+    sale = evalPriceExpr(s.priceExpr, costCny * fxRate, { c: costCny, s: shippingJpy ?? null });
     if (!(sale > 0)) throw new Error('計算式の答えが 0 円以下になりました。式を見直してください');
   } else {
     sale =
@@ -150,7 +154,7 @@ export function calculatePrice(costCny: number, fxRate: number, settings: Pricin
     agentFeeJpy: yen(agentFeeJpy),
     domesticShippingJpy: yen(domesticShippingJpy),
     dutyJpy: yen(dutyJpy),
-    internationalShippingJpy: s.internationalShippingJpy,
+    internationalShippingJpy: intlShipping,
     otherCostJpy: s.otherCostJpy,
     totalCostJpy: yen(totalCost),
     salePriceJpy,
