@@ -64,6 +64,11 @@
     // BUYMA で選ぶ配送方法（いくつでも）。前の版の1つだけの選択は引き継ぐ
     const chosen = Array.isArray(src.shippingChosen) ? src.shippingChosen.map(cleanName) : out.lastShipping ? [out.lastShipping] : [];
     out.shippingChosen = chosen.filter((n, k) => out.shippingMethods.includes(n) && chosen.indexOf(n) === k);
+    // 一覧に出さない配送方法（×で消したもの）。BUYMA の画面に残っていても、拡張機能には出さない
+    const hidden = Array.isArray(src.shippingHidden) ? src.shippingHidden.map(cleanName) : [];
+    out.shippingHidden = hidden.filter((n, k) => n.trim() && n.length <= 200 && hidden.indexOf(n) === k).slice(0, 30);
+    out.shippingHideInit = src.shippingHideInit === true;
+    out.shippingChosen = out.shippingChosen.filter((n) => !out.shippingHidden.includes(n));
     out.noBrandIfUnknown = src.noBrandIfUnknown !== false;
     out.watermarkEnabled = src.watermarkEnabled === true;
     // 読み取りの前に、ページを下まで送って商品説明の画像を読み込む（オフなら、自分でスクロールしてから押す）
