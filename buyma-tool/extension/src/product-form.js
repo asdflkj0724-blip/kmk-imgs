@@ -320,6 +320,8 @@
       brand: l.brand || '',
       category: l.category || '',
       shipping: l.shippingMethod || '',
+      // タグを選ぶときに見る文字（この中に出てくる言葉のタグだけ付ける）
+      tagText: [l.title, l.description, l.material, l.sizeNote, l.category].filter(Boolean).join('\n'),
       // 買付数量（毎回この数を入れる）
       quantity: 10,
       // 色・サイズの表に入れる名前（日本語）
