@@ -12,7 +12,9 @@ test('BUYMA に入れる値：価格は整数、出品メモに仕入れ先と�
     { url: 'https://item.taobao.com/item.htm?id=1', price: { min: 199, max: 239, currency: 'CNY' }, shopName: 'MAMC旗舰店' }
   );
   assert.equal(v.price, '12800');
-  assert.equal(v.shopName, 'MAMC旗舰店');
+  assert.equal(v.shopName, 'MAMC正規販売店'); // ブランド名＋正規販売店（ブランド不明なら店名から）
+  assert.equal(PF.shopLabel('MAMC(エムエーエムシー)', ''), 'MAMC正規販売店');
+  assert.equal(PF.shopLabel('', '小众女装店'), '');
   assert.equal(v.memo, '仕入れ先：https://item.taobao.com/item.htm?id=1\n仕入れ値：199〜239 CNY\n（ラク出品で作成）');
   assert.equal(PF.isBuymaUrl('https://www.buyma.com/my/sell/new/'), true);
   assert.equal(PF.isBuymaUrl('https://buyma.com.evil.example/'), false);

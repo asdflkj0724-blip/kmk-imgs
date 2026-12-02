@@ -289,6 +289,19 @@
     return arr.map((x) => String(x).trim()).filter(Boolean);
   }
 
+  /**
+   * 買付先ショップ名：いつも「ブランド名＋正規販売店」（例：MAMC正規販売店）。
+   * ブランドがわからなければ、仕入れ先の店名から「旗舰店」などを外したもの（英数字のときだけ）を使う。どちらもなければ空。
+   */
+  function shopLabel(brand, shopName) {
+    let b = String(brand || '').replace(/[（(].*?[)）]/g, '').trim();
+    if (!b) {
+      const s = String(shopName || '').replace(/官方旗舰店|旗舰店|官方店|专卖店|专营店|旗艦店|直营店|店$/g, '').trim();
+      if (/^[A-Za-z0-9][A-Za-z0-9 &.'\-]*$/.test(s)) b = s;
+    }
+    return b ? b + '正規販売店' : '';
+  }
+
   function buymaValues(listing, product) {
     const l = listing || {};
     const p = product || {};
@@ -301,7 +314,7 @@
       title: l.title || '',
       description: l.description || '',
       price: Number.isFinite(price) && price > 0 ? String(Math.round(price)) : '',
-      shopName: p.shopName || '',
+      shopName: shopLabel(l.brand, p.shopName),
       memo: memo.join('\n'),
       sizeNote: l.sizeNote || '',
       brand: l.brand || '',
@@ -347,7 +360,7 @@
       .filter(Boolean);
   }
 
-  const api = { normalizePriceExpr, evalPriceExpr, recalcPrice, localCategoryPick, categorySegments, buymaValues, cleanSourceUrl, isBuymaUrl, buymaLength, CURRENCIES, chooseProduct, formFromProduct, productFromForm, ensureItemId, listingText, pickShipping, noticeItems };
+  const api = { shopLabel, normalizePriceExpr, evalPriceExpr, recalcPrice, localCategoryPick, categorySegments, buymaValues, cleanSourceUrl, isBuymaUrl, buymaLength, CURRENCIES, chooseProduct, formFromProduct, productFromForm, ensureItemId, listingText, pickShipping, noticeItems };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   root.BuymaProductForm = api;
 })(typeof globalThis !== 'undefined' ? globalThis : this);
