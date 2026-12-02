@@ -128,6 +128,10 @@
     // 本物の画面では、系統を選んだ少しあとに色名が空に戻ることがある（2色目が1色目を上書きした原因）。それをまねる
     td1.appendChild(makeSelect(COLOR_FAMILIES, first ? '色指定なし' : 'ホワイト（白）系', () => { td2.firstChild.disabled = false; setTimeout(() => { td2.firstChild.value = ''; }, 150); }));
     tr.append(td1, td2);
+    // 本物の画面では、行を足すと前の行の色名が、確定（欄から離れる）していなければ空に戻ることがある。それをまねる
+    const input = td2.firstChild;
+    input.addEventListener('blur', () => { input.dataset.saved = input.value; });
+    for (const old of document.querySelectorAll('#colorRows input.color-name')) old.value = old.dataset.saved || '';
     document.getElementById('colorRows').appendChild(tr);
   }
   addColorRow();

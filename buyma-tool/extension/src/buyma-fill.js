@@ -876,6 +876,27 @@
     return true;
   }
 
+  /** 人が打ったときと同じ流れで名前を入れる（欄を選ぶ → 文字を入れる → 欄から離れる）。BUYMA が覚えるのは離れたとき */
+  function typeName(el, text) {
+    const win = el.ownerDocument.defaultView;
+    try {
+      el.focus();
+    } catch (e) {}
+    el.dispatchEvent(new win.FocusEvent('focusin', { bubbles: true }));
+    const proto = win.HTMLInputElement.prototype;
+    Object.getOwnPropertyDescriptor(proto, 'value').set.call(el, '');
+    el.dispatchEvent(new win.Event('input', { bubbles: true }));
+    Object.getOwnPropertyDescriptor(proto, 'value').set.call(el, String(text));
+    el.dispatchEvent(new win.InputEvent('input', { bubbles: true, inputType: 'insertText', data: String(text) }));
+    el.dispatchEvent(new win.Event('change', { bubbles: true }));
+    el.dispatchEvent(new win.KeyboardEvent('keyup', { bubbles: true, key: String(text).slice(-1) }));
+    try {
+      el.blur();
+    } catch (e) {}
+    el.dispatchEvent(new win.FocusEvent('focusout', { bubbles: true }));
+    el.dispatchEvent(new win.Event('blur', { bubbles: true }));
+  }
+
   /** 行の名前の欄に入れ、消されていないか少し待って確かめる（系統を選んだあとに、BUYMA が名前を空に戻すことがあるため） */
   async function setNameKept(tr, text) {
     const input = () => tr.querySelector('input[type=text]');
@@ -884,13 +905,7 @@
       if (!el) return;
       await waitFor(() => !el.disabled, 1500);
       if (el.disabled) return;
-      if (String(el.value || '').trim() !== text) {
-        if (n === 0) setValue(el, text);
-        else {
-          typeInto(el, text);
-          el.dispatchEvent(new el.ownerDocument.defaultView.Event('blur', { bubbles: true }));
-        }
-      }
+      if (String(el.value || '').trim() !== text) typeName(el, text);
       await new Promise((r) => setTimeout(r, 500));
       const now = input();
       if (now && String(now.value || '').trim() === text) return;
@@ -928,6 +943,22 @@
       const ok = await fillVariationRow(tr, (opts) => opts.find((o) => norm(o.textContent).startsWith(norm(fam))), name);
       if (!ok) break;
       done++;
+    }
+    // 最後に、入れた行の色名が全部残っているか確かめる（あとの行を足したときに、前の行の色名が空に戻ることがある）
+    for (let round = 0; round < 3 && done; round++) {
+      await new Promise((r) => setTimeout(r, 600));
+      const p = (await openVariationTab(doc, '色')) || panel;
+      const rows = Array.from(p.querySelectorAll('tbody tr')).filter((tr) => tr.querySelector('.Select'));
+      let lost = 0;
+      for (let k = 0; k < done; k++) {
+        const tr = rows[start + k];
+        const el = tr && tr.querySelector('input[type=text]');
+        if (el && String(el.value || '').trim() !== todo[k]) {
+          lost++;
+          typeName(el, todo[k]);
+        }
+      }
+      if (!lost) break;
     }
     if (done) report.filled.push(`色（${done}色）`);
     if (done < todo.length) report.notes.push(`色は${todo.length}色のうち${done}色を入れました。残り（${todo.slice(done).join('・')}）はご自身で入れてください。` + (lastRowInfo ? `（くわしく：${lastRowInfo}）` : ''));
