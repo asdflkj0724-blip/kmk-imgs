@@ -1234,6 +1234,22 @@
       if (control && sel.querySelector('.Select-option')) mouse(control, 'mousedown');
     }
     out.brand = clean(rowByTitle(doc, 'ブランド'));
+    // シーズン・タグの欄の作り（自動入力を作るための下調べ。何も選ばない）
+    const season = rowByTitle(doc, 'シーズン');
+    if (season) {
+      out.season = clean(season);
+      const sel = season.querySelector('.Select');
+      if (sel && !selectedLabel(sel)) {
+        const scan = await scanAllOptions(sel);
+        out.seasonScan = { info: scan.info, texts: scan.texts.slice(0, 200) };
+        const control = sel.querySelector('.Select-control');
+        if (control && sel.querySelector('.Select-option')) mouse(control, 'mousedown');
+      }
+    }
+    const tagBox = Array.from(doc.querySelectorAll('label, .bmm-c-checkbox')).find((el) => /日本未入荷|オーバーサイズ/.test(el.textContent || ''));
+    const tagRow = rowByTitle(doc, 'タグ') || (tagBox && (tagBox.closest('.bmm-l-grid') || tagBox.parentElement));
+    out.tags = clean(tagRow).slice(0, 60000);
+    out.tagTexts = tagRow ? Array.from(tagRow.querySelectorAll('label, .bmm-c-checkbox')).map((el) => (el.textContent || '').trim()).filter(Boolean).slice(0, 300) : [];
     // 欄の題名の一覧と、数量・在庫・買付に関係しそうな欄（買付数量を入れるため）
     out.titles = Array.from(doc.querySelectorAll('.bmm-c-summary__ttl')).map((t) => (t.textContent || '').trim());
     out.quantity = Array.from(doc.querySelectorAll('.bmm-c-summary__ttl, th, .bmm-c-custom-text__unit, label'))
