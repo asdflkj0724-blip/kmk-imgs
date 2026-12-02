@@ -175,7 +175,9 @@
             .map((v) => ({
               name: text(first(v, [cls('valueItemText--')]) || v) || v.getAttribute('title') || '',
               image: imageOf(v),
-              disabled: /isDisabled|disabled/i.test(v.className),
+              // タオバオは「今選んでいる色・サイズとの組み合わせ」で選べない印を付けるだけで、
+              // 本当の在庫切れとは限らない。色・サイズは全部 BUYMA に入れたいので、品切れ扱いにしない
+              disabled: false,
             }))
             .filter((v) => v.name);
           return { name, values };
@@ -194,7 +196,7 @@
           .map((li) => ({
             name: text(li.querySelector('span')) || li.getAttribute('title') || text(li),
             image: imageOf(li),
-            disabled: /tb-out-of-stock|disabled/i.test(li.className),
+            disabled: false, // 上と同じ理由で、品切れ扱いにしない
           }))
           .filter((v) => v.name);
         return { name: name.replace(/[:：]$/, ''), values };
