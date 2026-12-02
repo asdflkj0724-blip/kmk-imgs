@@ -903,21 +903,26 @@
     if (!list.length) return;
     const panel = await openVariationTab(doc, '色');
     if (!panel) return report.missing.push('色');
+    // すでに入っている色はそのまま。足りない色だけ、その下の行に足す（前の入力で1色だけ入った画面でも、残りが入るように）
     const filled = Array.from(panel.querySelectorAll('tbody tr')).filter((tr) => tr.querySelector('.Select') && !rowEmpty(tr));
-    if (filled.length) return report.skipped.push('色');
+    const have = filled.map((tr) => norm((tr.querySelector('input[type=text]') || {}).value || ''));
+    const todo = list.filter((c) => !have.includes(norm(c)));
+    if (!todo.length) return report.skipped.push('色');
+    if (filled.length) report.notes.push(`色はすでに${filled.length}色入っていたので、足りない色（${todo.join('・')}）だけ足しました。`);
+    const start = filled.length;
     let done = 0;
     const unsure = [];
-    for (const name of list) {
+    for (const name of todo) {
       const fam = colorFamily(name) || 'マルチカラー';
       if (!colorFamily(name)) unsure.push(name);
       // カテゴリを選んだあとなどに、BUYMA が色の表を描き直すことがあるので、毎回いまの表を探し直す
       const cur = (panel.isConnected ? panel : await openVariationTab(doc, '色')) || panel;
       // done 番目の行に入れる（前の行の色名が消えて空に見えても、上書きしない）
-      let tr = await nextEmptyRow(cur, done);
+      let tr = await nextEmptyRow(cur, start + done);
       if (!tr) {
         await new Promise((r) => setTimeout(r, 800));
         const again = await openVariationTab(doc, '色');
-        if (again) tr = await nextEmptyRow(again, done);
+        if (again) tr = await nextEmptyRow(again, start + done);
       }
       if (!tr) break;
       const ok = await fillVariationRow(tr, (opts) => opts.find((o) => norm(o.textContent).startsWith(norm(fam))), name);
@@ -925,7 +930,7 @@
       done++;
     }
     if (done) report.filled.push(`色（${done}色）`);
-    if (done < list.length) report.notes.push(`色は${list.length}色のうち${done}色を入れました。残り（${list.slice(done).join('・')}）はご自身で入れてください。` + (lastRowInfo ? `（くわしく：${lastRowInfo}）` : ''));
+    if (done < todo.length) report.notes.push(`色は${todo.length}色のうち${done}色を入れました。残り（${todo.slice(done).join('・')}）はご自身で入れてください。` + (lastRowInfo ? `（くわしく：${lastRowInfo}）` : ''));
     if (unsure.length) report.notes.push(`色の系統がわからなかった色（${unsure.join('・')}）は「マルチカラー」にしました。確認してください。`);
   }
 
