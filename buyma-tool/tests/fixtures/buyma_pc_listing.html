@@ -125,7 +125,8 @@
     const td1 = document.createElement('td');
     const td2 = document.createElement('td');
     td2.innerHTML = '<input type="text" class="bmm-c-text-field color-name"' + (first ? ' placeholder="色指定なし" disabled' : '') + '>';
-    td1.appendChild(makeSelect(COLOR_FAMILIES, first ? '色指定なし' : 'ホワイト（白）系', () => { td2.firstChild.disabled = false; }));
+    // 本物の画面では、系統を選んだ少しあとに色名が空に戻ることがある（2色目が1色目を上書きした原因）。それをまねる
+    td1.appendChild(makeSelect(COLOR_FAMILIES, first ? '色指定なし' : 'ホワイト（白）系', () => { td2.firstChild.disabled = false; setTimeout(() => { td2.firstChild.value = ''; }, 150); }));
     tr.append(td1, td2);
     document.getElementById('colorRows').appendChild(tr);
   }

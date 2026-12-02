@@ -828,9 +828,10 @@
 
   let lastRowInfo = '';
   /** 空いている行を探す。なければ「追加」を押して行を増やす */
-  async function nextEmptyRow(panel) {
+  async function nextEmptyRow(panel, index) {
     const rows = () => Array.from(panel.querySelectorAll('tbody tr')).filter((tr) => tr.querySelector('.Select'));
-    let tr = rows().find(rowEmpty);
+    // index があれば、その番目の行（入れ終わった行を、空に見えても使い直さないため）
+    let tr = index != null ? rows()[index] : rows().find(rowEmpty);
     if (tr) return tr;
     const before = rows().length;
     const add = Array.from(panel.querySelectorAll('a, button, [role=button], span, p')).find(
@@ -845,7 +846,7 @@
       press(add);
       await waitFor(() => rows().length > before, 3000);
     }
-    const added = rows().find(rowEmpty) || null;
+    const added = (index != null ? rows()[index] : rows().find(rowEmpty)) || null;
     if (!added) lastRowInfo = `「${(add.textContent || '').trim()}」を押したあとの行：${rows().length}行（押す前 ${before}行）`;
     return added;
   }
@@ -858,8 +859,7 @@
     const fake = already ? [{ textContent: already }] : [];
     if (already && optionWanted(fake)) {
       // すでに目当ての系統が入っている（追加した行の最初の値など）→ 名前だけ入れる
-      const input = tr.querySelector('input[type=text]');
-      if (input && text && !input.disabled && !String(input.value || '').trim()) setValue(input, text);
+      if (text) await setNameKept(tr, text);
       return true;
     }
     const options = await openOptions(sel);
@@ -872,12 +872,29 @@
     }
     press(pick);
     await waitFor(() => selectedLabel(sel) && !/指定なし|選択してください/.test(selectedLabel(sel)), 2500);
-    const input = tr.querySelector('input[type=text]');
-    if (input && text) {
-      await waitFor(() => !input.disabled, 1500);
-      if (!input.disabled && !String(input.value || '').trim()) setValue(input, text);
-    }
+    if (text) await setNameKept(tr, text);
     return true;
+  }
+
+  /** 行の名前の欄に入れ、消されていないか少し待って確かめる（系統を選んだあとに、BUYMA が名前を空に戻すことがあるため） */
+  async function setNameKept(tr, text) {
+    const input = () => tr.querySelector('input[type=text]');
+    for (let n = 0; n < 3; n++) {
+      const el = input();
+      if (!el) return;
+      await waitFor(() => !el.disabled, 1500);
+      if (el.disabled) return;
+      if (String(el.value || '').trim() !== text) {
+        if (n === 0) setValue(el, text);
+        else {
+          typeInto(el, text);
+          el.dispatchEvent(new el.ownerDocument.defaultView.Event('blur', { bubbles: true }));
+        }
+      }
+      await new Promise((r) => setTimeout(r, 500));
+      const now = input();
+      if (now && String(now.value || '').trim() === text) return;
+    }
   }
 
   /** 色：「色の系統」を選び、色名を入れる。足りない行は「追加」で増やす */
@@ -895,11 +912,12 @@
       if (!colorFamily(name)) unsure.push(name);
       // カテゴリを選んだあとなどに、BUYMA が色の表を描き直すことがあるので、毎回いまの表を探し直す
       const cur = (panel.isConnected ? panel : await openVariationTab(doc, '色')) || panel;
-      let tr = await nextEmptyRow(cur);
+      // done 番目の行に入れる（前の行の色名が消えて空に見えても、上書きしない）
+      let tr = await nextEmptyRow(cur, done);
       if (!tr) {
         await new Promise((r) => setTimeout(r, 800));
         const again = await openVariationTab(doc, '色');
-        if (again) tr = await nextEmptyRow(again);
+        if (again) tr = await nextEmptyRow(again, done);
       }
       if (!tr) break;
       const ok = await fillVariationRow(tr, (opts) => opts.find((o) => norm(o.textContent).startsWith(norm(fam))), name);
