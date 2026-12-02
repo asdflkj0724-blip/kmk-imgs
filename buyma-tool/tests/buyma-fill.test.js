@@ -530,9 +530,29 @@ test('シーズンは登録する時期で決める（9〜2月は秋冬、3〜8�
   assert.equal(F.seasonMatches('2027SS', { kind: 'SS', y: 2027 }), true);
 });
 
-test('タグは商品の文字に出てくるものだけ。在庫あり・スピード配送は付けない', () => {
+test('タグ：日本未入荷・追加料金設定ありは必ず。ほかは商品の文字に出てくるものだけ。在庫あり・スピード配送は付けない', () => {
   const F = require('../extension/src/buyma-fill.js');
   const names = ['日本未入荷', '在庫あり', 'スピード配送', 'オーバーサイズ', 'スタッズ', '追加料金設定あり'];
-  assert.deepEqual(F.tagsFor(names, 'ゆったりしたオーバーサイズのジャケット。在庫あり。スピード配送'), ['オーバーサイズ']);
-  assert.deepEqual(F.tagsFor(names, ''), []);
+  assert.deepEqual(F.tagsFor(names, 'ゆったりしたオーバーサイズのジャケット。在庫あり。スピード配送'), ['日本未入荷', 'オーバーサイズ', '追加料金設定あり']);
+  assert.deepEqual(F.tagsFor(names, ''), ['日本未入荷', '追加料金設定あり']);
+});
+
+test('購入期限：選べるいちばん先の日にする', async () => {
+  const { chromium } = require('playwright');
+  const browser = await chromium.launch();
+  try {
+    const page = await browser.newPage();
+    await page.setContent(`<div class="bmm-l-grid"><p class="bmm-c-summary__ttl">購入期限(日本時間)</p><input type="date" id="d" min="2026-12-02" max="2027-03-01" value="2026-12-30"></div>
+      <div class="bmm-l-grid"><p class="bmm-c-summary__ttl">タグ</p><label><input type="checkbox">日本未入荷</label><label><input type="checkbox">在庫あり</label><label><input type="checkbox">追加料金設定あり</label><label><input type="checkbox">スピード配送</label></div>`);
+    await page.addScriptTag({ path: require('path').join(__dirname, '../extension/src/buyma-fill.js') });
+    const r = await page.evaluate(async () => {
+      const rep = await RakuBuymaFill.fillBuymaAll(document, { categoryByPopup: true, colors: [], sizes: [], tagText: '' });
+      return { d: document.getElementById('d').value, tags: Array.from(document.querySelectorAll('label input')).map((i) => i.checked), filled: rep.filled };
+    });
+    assert.equal(r.d, '2027-03-01');
+    assert.deepEqual(r.tags, [true, false, true, false]); // 日本未入荷・追加料金設定ありだけ
+    assert.ok(r.filled.some((f) => /購入期限/.test(f)));
+  } finally {
+    await browser.close();
+  }
 });

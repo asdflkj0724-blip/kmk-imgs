@@ -1166,9 +1166,71 @@
     else report.notes.push(`シーズン「${label}」を選べませんでした。ご自身で選んでください。`);
   }
 
+
+  // ---- 購入期限（販売期間）：選べるいちばん先の日にする ----
+  function rowStarting(doc, prefix) {
+    for (const t of doc.querySelectorAll('.bmm-c-summary__ttl')) {
+      if (headingText(t).startsWith(prefix)) return t.closest('.bmm-l-grid') || t.parentElement;
+    }
+    return null;
+  }
+  async function fillDeadline(doc, report) {
+    const row = rowStarting(doc, '購入期限');
+    if (!row) return;
+    // 1. 日付の欄（いちばん先の日が決まっている）
+    const date = row.querySelector('input[type=date]');
+    if (date) {
+      if (!date.max) return report.notes.push('購入期限のいちばん先の日がわからなかったので、変えていません。ご自身で選んでください。');
+      if (date.value === date.max) return report.skipped.push('購入期限');
+      setValue(date, date.max);
+      return report.filled.push(`購入期限（${date.max}）`);
+    }
+    // 2. 選ぶ欄が1つ（日付の一覧）→ いちばん下（いちばん先）の日
+    const natives = row.querySelectorAll('select');
+    if (natives.length === 1) {
+      const opts = Array.from(natives[0].options).filter((o) => !o.disabled && o.value);
+      const last = opts[opts.length - 1];
+      if (!last) return;
+      if (natives[0].value === last.value) return report.skipped.push('購入期限');
+      natives[0].value = last.value;
+      natives[0].dispatchEvent(new Event('change', { bubbles: true }));
+      return report.filled.push(`購入期限（${last.textContent.trim()}）`);
+    }
+    const sels = row.querySelectorAll('.Select');
+    if (sels.length === 1) {
+      const sel = sels[0];
+      const opts = await openOptions(sel);
+      if (!opts) return report.notes.push('購入期限の一覧を開けませんでした。ご自身で選んでください。');
+      // 一覧はスクロールで増えることがあるので、いちばん下まで送ってから最後の日を選ぶ
+      const menu = sel.querySelector('.Select-menu') || sel.querySelector('.Select-menu-outer');
+      for (let n = 0; menu && n < 100; n++) {
+        const before = menu.scrollTop;
+        menu.scrollTop = menu.scrollHeight;
+        menu.dispatchEvent(new Event('scroll', { bubbles: true }));
+        await new Promise((r) => setTimeout(r, 60));
+        if (menu.scrollTop === before) break;
+      }
+      const all = Array.from(sel.querySelectorAll('.Select-option')).filter((o) => !/is-disabled/.test(o.className || ''));
+      const last = all[all.length - 1];
+      if (!last) return;
+      const label = (last.textContent || '').trim();
+      if (selectedLabel(sel) === label) {
+        const control = sel.querySelector('.Select-control');
+        if (control) mouse(control, 'mousedown');
+        return report.skipped.push('購入期限');
+      }
+      pressDeep(last);
+      await waitFor(() => selectedLabel(sel) === label, 2000);
+      return report.filled.push(`購入期限（${label}）`);
+    }
+    report.notes.push('購入期限の欄の作りがわからなかったので、変えていません。いちばん先の日をご自身で選んでください（「色・サイズ欄を調べて保存」のファイルを送ってもらえれば、自動で入るように直します）。');
+  }
+
   // ---- タグ（商品名・説明文などに出てくる言葉のタグだけチェックする） ----
   /** 自動では付けないタグ（買付なので「在庫あり」「スピード配送」は付けない。商品から判断できないものも付けない） */
-  const TAG_NEVER = /在庫あり|在庫有|スピード配送|即日|即納|追加料金|関税込|送料込|国内発送/;
+  const TAG_NEVER = /在庫あり|在庫有|スピード配送|即日|即納|関税込|送料込|国内発送/;
+  /** 必ず付けるタグ */
+  const TAG_ALWAYS = /^(日本未入荷|追加料金設定あり)$/;
   function tagBoxes(doc) {
     const row = rowByTitle(doc, 'タグ');
     let scope = row;
@@ -1185,6 +1247,7 @@
   function tagsFor(names, text) {
     const t = norm(text);
     return names.filter((n) => {
+      if (TAG_ALWAYS.test(String(n).trim())) return true;
       if (TAG_NEVER.test(n)) return false;
       const key = norm(String(n).replace(/[（(].*?[)）]/g, ''));
       return key.length >= 2 && t.includes(key);
@@ -1192,8 +1255,8 @@
   }
   async function fillTags(doc, text, report) {
     const boxes = tagBoxes(doc);
-    if (!boxes.length || !text) return;
-    const want = tagsFor(boxes.map((b) => b.name), text).slice(0, 10);
+    if (!boxes.length) return;
+    const want = tagsFor(boxes.map((b) => b.name), text || '').slice(0, 12);
     let n = 0;
     for (const b of boxes) {
       if (!want.includes(b.name) || b.input.checked) continue;
@@ -1246,15 +1309,19 @@
       fillQuantity(doc, values.quantity, report);
     } catch (e) {}
     try {
+      await fillDeadline(doc, report);
+    } catch (e) {
+      report.notes.push('購入期限を変えられませんでした。ご自身で選んでください。');
+    }
+    try {
       await fillSeason(doc, report);
     } catch (e) {
       report.notes.push('シーズンを選べませんでした。ご自身で選んでください。');
     }
-    if (catChosen) {
-      try {
-        await fillTags(doc, values.tagText, report);
-      } catch (e) {}
-    }
+    // タグ：出ていれば入れる（カテゴリを選ぶと出てくるときは、選ばれたときにも入れる）
+    try {
+      await fillTags(doc, values.tagText, report);
+    } catch (e) {}
     try {
       await fillBrand(doc, values.brand, report, values.noBrandIfUnknown === true);
     } catch (e) {
@@ -1343,6 +1410,7 @@
       if (control && sel.querySelector('.Select-option')) mouse(control, 'mousedown');
     }
     out.brand = clean(rowByTitle(doc, 'ブランド'));
+    out.deadline = clean(rowStarting(doc, '購入期限'));
     // シーズン・タグの欄の作り（自動入力を作るための下調べ。何も選ばない）
     const season = rowByTitle(doc, 'シーズン');
     if (season) {
