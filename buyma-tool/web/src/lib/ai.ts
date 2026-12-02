@@ -89,7 +89,7 @@ function productPrompt(p: Product): string {
     p.shopName ? `お店: ${p.shopName}` : '',
     knownBrand(p) ? `ブランド（確か）: ${knownBrand(p)}` : '',
     p.price ? `価格: ${p.price.min === p.price.max ? p.price.min : `${p.price.min}〜${p.price.max}`} ${p.price.currency}` : '',
-    ...p.skus.map((g) => `${g.name}: ${g.values.map((v) => v.name + (v.disabled ? '（品切れ）' : '')).join(' / ')}`),
+    ...p.skus.map((g) => `${g.name}: ${g.values.map((v) => v.name).join(' / ')}`),
     ...(p.specs.length ? ['仕様:', ...p.specs.map((s) => `- ${s.name}: ${s.value}`)] : []),
   ];
   return lines.filter(Boolean).join('\n');

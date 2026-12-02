@@ -326,7 +326,8 @@
   async function findOption(sel, want) {
     const opts = await openOptions(sel);
     if (!opts) return null;
-    const look = () => Array.from(sel.querySelectorAll('.Select-option')).find((o) => optionText(o) === want) || null;
+    const test = typeof want === 'function' ? want : (o) => optionText(o) === want;
+    const look = () => Array.from(sel.querySelectorAll('.Select-option')).find((o) => !/is-disabled/.test(o.className || '') && test(o)) || null;
     let hit = look();
     const menu = sel.querySelector('.Select-menu') || sel.querySelector('.Select-menu-outer');
     if (!hit && menu) {
@@ -1027,7 +1028,7 @@
    * カテゴリの欄を見張り、最後の段まで選ばれたら、サイズを自動で入れる（1回だけ）。
    * 見張っている間も、カテゴリの欄の枠（赤→緑）を合わせて変える。
    */
-  function watchCategoryThenSizes(doc, sizes, quantity) {
+  function watchCategoryThenSizes(doc, sizes, quantity, tagText) {
     const row = rowByTitle(doc, 'カテゴリ');
     if (!row) return;
     if (doc.__rakuCatWatch) doc.__rakuCatWatch.disconnect();
@@ -1052,7 +1053,10 @@
       try {
         fillQuantity(doc, quantity, report);
       } catch (e) {}
-      showBanner(doc, ['✓ ラク出品：カテゴリが選ばれたので、サイズを入れました', ...bannerLines(report).filter((l) => !/^内容を確かめて/.test(l)), '内容を確かめてから「入力内容を確認する」を押してください。'], !report.filled.length);
+      try {
+        await fillTags(doc, tagText, report); // タグはカテゴリを選ぶと出てくる
+      } catch (e) {}
+      showBanner(doc, ['✓ ラク出品：カテゴリが選ばれたので、サイズ・タグを入れました', ...bannerLines(report).filter((l) => !/^内容を確かめて/.test(l)), '内容を確かめてから「入力内容を確認する」を押してください。'], !report.filled.length);
     };
     const obs = new MutationObserver((list) => {
       if (list.every((m) => m.target.id === 'rakushuppin-cat-guide' || (m.target.closest && m.target.closest('#rakushuppin-cat-guide')))) return;
@@ -1108,6 +1112,101 @@
     else if (!inputs.size) report.notes.push(`買付数量の欄が見つかりませんでした（${qty}を入れる予定でした）。ご自身で入れてください。`);
   }
 
+
+  // ---- シーズン（登録する時期で決める） ----
+  /** 登録する日のシーズン：9〜2月は秋冬（例：2026年12月 → 2026-27 秋冬）、3〜8月は春夏（例：2027年4月 → 2027 春夏） */
+  function seasonFor(date) {
+    const d = date || new Date();
+    const m = d.getMonth() + 1;
+    const y = d.getFullYear();
+    if (m >= 9) return { kind: 'AW', y };
+    if (m <= 2) return { kind: 'AW', y: y - 1 };
+    return { kind: 'SS', y };
+  }
+  /** BUYMA のシーズンの選択肢の文字が、そのシーズンか（「2026-27AW」「2026-2027秋冬」「2027SS」「2027春夏」などに合わせる） */
+  function seasonMatches(text, s) {
+    const t = String(text || '').normalize('NFKC').replace(/\s+/g, '').toLowerCase();
+    if (!t.includes(String(s.y))) return false;
+    if (s.kind === 'AW') {
+      const next = String(s.y + 1);
+      return /aw|fw|秋冬|fall|winter/.test(t) && (t.includes(next) || t.includes(String(s.y) + '-' + next.slice(2)) || t.includes(String(s.y) + '/' + next.slice(2)));
+    }
+    return /ss|春夏|spring|summer/.test(t) && !/aw|fw|秋冬/.test(t);
+  }
+  function seasonLabel(s) {
+    return s.kind === 'AW' ? `${s.y}-${String(s.y + 1).slice(2)} 秋冬` : `${s.y} 春夏`;
+  }
+  async function fillSeason(doc, report, date) {
+    const row = rowByTitle(doc, 'シーズン');
+    if (!row) return;
+    const s = seasonFor(date);
+    const native = row.querySelector('select');
+    if (native) {
+      if (native.value && native.selectedIndex > 0) return report.skipped.push('シーズン');
+      const opt = Array.from(native.options).find((o) => seasonMatches(o.textContent, s));
+      if (!opt) return report.notes.push(`シーズン（${seasonLabel(s)}）が選択肢に見つかりませんでした。ご自身で選んでください。`);
+      native.value = opt.value;
+      native.dispatchEvent(new Event('change', { bubbles: true }));
+      return report.filled.push(`シーズン（${opt.textContent.trim()}）`);
+    }
+    const sel = row.querySelector('.Select');
+    if (!sel) return;
+    const now = selectedLabel(sel);
+    if (now && !/選択してください|指定なし/.test(now)) return report.skipped.push('シーズン');
+    const hit = await findOption(sel, (o) => seasonMatches(o.textContent, s));
+    if (!hit) {
+      const control = sel.querySelector('.Select-control');
+      if (control && sel.querySelector('.Select-option')) mouse(control, 'mousedown');
+      return report.notes.push(`シーズン（${seasonLabel(s)}）が選択肢に見つかりませんでした。ご自身で選んでください。`);
+    }
+    const label = (hit.textContent || '').trim();
+    pressDeep(hit);
+    await waitFor(() => selectedLabel(sel), 2000);
+    if (selectedLabel(sel)) report.filled.push(`シーズン（${selectedLabel(sel)}）`);
+    else report.notes.push(`シーズン「${label}」を選べませんでした。ご自身で選んでください。`);
+  }
+
+  // ---- タグ（商品名・説明文などに出てくる言葉のタグだけチェックする） ----
+  /** 自動では付けないタグ（買付なので「在庫あり」「スピード配送」は付けない。商品から判断できないものも付けない） */
+  const TAG_NEVER = /在庫あり|在庫有|スピード配送|即日|即納|追加料金|関税込|送料込|国内発送/;
+  function tagBoxes(doc) {
+    const row = rowByTitle(doc, 'タグ');
+    let scope = row;
+    if (!scope) {
+      const hint = Array.from(doc.querySelectorAll('label')).find((el) => /日本未入荷|オーバーサイズ/.test(el.textContent || ''));
+      scope = hint && (hint.closest('.bmm-l-grid') || hint.parentElement);
+    }
+    if (!scope) return [];
+    return Array.from(scope.querySelectorAll('label'))
+      .map((label) => ({ label, input: label.querySelector('input[type=checkbox]') || (label.htmlFor && doc.getElementById(label.htmlFor)), name: (label.textContent || '').trim() }))
+      .filter((t) => t.input && t.name && !/ブランド指定なし/.test(t.name));
+  }
+  /** 商品の文字に出てくるタグの名前（かっこの中は見ない） */
+  function tagsFor(names, text) {
+    const t = norm(text);
+    return names.filter((n) => {
+      if (TAG_NEVER.test(n)) return false;
+      const key = norm(String(n).replace(/[（(].*?[)）]/g, ''));
+      return key.length >= 2 && t.includes(key);
+    });
+  }
+  async function fillTags(doc, text, report) {
+    const boxes = tagBoxes(doc);
+    if (!boxes.length || !text) return;
+    const want = tagsFor(boxes.map((b) => b.name), text).slice(0, 10);
+    let n = 0;
+    for (const b of boxes) {
+      if (!want.includes(b.name) || b.input.checked) continue;
+      b.label.click();
+      if (!(await waitFor(() => b.input.checked, 600))) {
+        b.input.click();
+        await waitFor(() => b.input.checked, 600);
+      }
+      if (b.input.checked) n++;
+    }
+    if (n) report.filled.push(`タグ（${want.filter((w) => boxes.find((b) => b.name === w && b.input.checked)).join('・')}）`);
+  }
+
   /** 全部入れる：文字の欄 → カテゴリ → ブランド → 配送方法 → 画像 */
   async function fillBuymaAll(doc, values) {
     const report = { filled: [], skipped: [], missing: [], notes: [] };
@@ -1138,14 +1237,24 @@
       } catch (e) {
         report.notes.push('サイズを入れられませんでした。ご自身で選んでください。');
       }
-    } else if (values.sizes && values.sizes.length) {
+    } else if ((values.sizes && values.sizes.length) || values.tagText) {
       // カテゴリがまだ：選ばれた瞬間にサイズを自動で入れるよう、カテゴリの欄を見張っておく
-      watchCategoryThenSizes(doc, values.sizes, values.quantity);
+      watchCategoryThenSizes(doc, values.sizes, values.quantity, values.tagText);
       report.notes.push('カテゴリを赤い枠で選ぶと、サイズは自動で入ります（もう一度押さなくて大丈夫です）。');
     }
     try {
       fillQuantity(doc, values.quantity, report);
     } catch (e) {}
+    try {
+      await fillSeason(doc, report);
+    } catch (e) {
+      report.notes.push('シーズンを選べませんでした。ご自身で選んでください。');
+    }
+    if (catChosen) {
+      try {
+        await fillTags(doc, values.tagText, report);
+      } catch (e) {}
+    }
     try {
       await fillBrand(doc, values.brand, report, values.noBrandIfUnknown === true);
     } catch (e) {
@@ -1234,6 +1343,22 @@
       if (control && sel.querySelector('.Select-option')) mouse(control, 'mousedown');
     }
     out.brand = clean(rowByTitle(doc, 'ブランド'));
+    // シーズン・タグの欄の作り（自動入力を作るための下調べ。何も選ばない）
+    const season = rowByTitle(doc, 'シーズン');
+    if (season) {
+      out.season = clean(season);
+      const sel = season.querySelector('.Select');
+      if (sel && !selectedLabel(sel)) {
+        const scan = await scanAllOptions(sel);
+        out.seasonScan = { info: scan.info, texts: scan.texts.slice(0, 200) };
+        const control = sel.querySelector('.Select-control');
+        if (control && sel.querySelector('.Select-option')) mouse(control, 'mousedown');
+      }
+    }
+    const tagBox = Array.from(doc.querySelectorAll('label, .bmm-c-checkbox')).find((el) => /日本未入荷|オーバーサイズ/.test(el.textContent || ''));
+    const tagRow = rowByTitle(doc, 'タグ') || (tagBox && (tagBox.closest('.bmm-l-grid') || tagBox.parentElement));
+    out.tags = clean(tagRow).slice(0, 60000);
+    out.tagTexts = tagRow ? Array.from(tagRow.querySelectorAll('label, .bmm-c-checkbox')).map((el) => (el.textContent || '').trim()).filter(Boolean).slice(0, 300) : [];
     // 欄の題名の一覧と、数量・在庫・買付に関係しそうな欄（買付数量を入れるため）
     out.titles = Array.from(doc.querySelectorAll('.bmm-c-summary__ttl')).map((t) => (t.textContent || '').trim());
     out.quantity = Array.from(doc.querySelectorAll('.bmm-c-summary__ttl, th, .bmm-c-custom-text__unit, label'))
@@ -1243,7 +1368,7 @@
     return out;
   }
 
-  const api = { fillBuyma, fillBuymaAll, readShippingOptions, matchShipping, bestOption, categoryLevel, categoryPick, showBanner, inspectVariation, colorFamily, categoryPickInfo, markCategory, TEXT_FIELDS };
+  const api = { seasonFor, seasonMatches, tagsFor, fillBuyma, fillBuymaAll, readShippingOptions, matchShipping, bestOption, categoryLevel, categoryPick, showBanner, inspectVariation, colorFamily, categoryPickInfo, markCategory, TEXT_FIELDS };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   root.RakuBuymaFill = api;
 })(typeof globalThis !== 'undefined' ? globalThis : this);

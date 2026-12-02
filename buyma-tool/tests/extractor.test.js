@@ -40,7 +40,7 @@ test('新しいタオバオのページ', async () => {
   ]);
   assert.equal(p.skus.length, 2);
   assert.equal(p.skus[0].name, '颜色分类');
-  assert.deepEqual(p.skus[0].values.map((v) => [v.name, v.disabled]), [['驼色', false], ['黑色', true]]);
+  assert.deepEqual(p.skus[0].values.map((v) => [v.name, v.disabled]), [['驼色', false], ['黑色', false]]);
   assert.equal(p.skus[0].values[0].image, 'https://img.alicdn.com/c1.jpg');
   assert.deepEqual(p.skus[1].values.map((v) => v.name), ['S', 'M']);
   assert.deepEqual(p.specs, [
@@ -64,7 +64,7 @@ test('古い天猫のページ', async () => {
   ]);
   assert.equal(p.skus[0].name, '颜色分类');
   assert.equal(p.skus[0].values[0].image, 'https://img.alicdn.com/s1.jpg');
-  assert.equal(p.skus[0].values[1].disabled, true);
+  assert.equal(p.skus[0].values[1].disabled, false); // 選べない印があっても品切れ扱いにしない（色・サイズは全部入れる）
   assert.deepEqual(p.specs, [
     { name: '品牌', value: '某品牌' },
     { name: '材质', value: '牛皮' },

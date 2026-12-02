@@ -490,7 +490,7 @@ test('カテゴリをあとから手で選ぶと、その瞬間にサイズが�
         await wait(300);
       }
     });
-    await page.waitForFunction(() => /サイズを入れました/.test(document.getElementById('rakushuppin-banner').textContent), null, { timeout: 15000 });
+    await page.waitForFunction(() => /サイズ・タグを入れました/.test(document.getElementById('rakushuppin-banner').textContent), null, { timeout: 15000 });
     const sizes = await page.evaluate(() => Array.from(document.querySelectorAll('#sizeRows tr input')).map((i) => i.value));
     assert.deepEqual(sizes, ['S', 'M', '均码']);
   } finally {
@@ -515,4 +515,24 @@ test('買付数量：「数量」の列や欄に、毎回10を入れる（入っ
   } finally {
     await browser.close();
   }
+});
+
+test('シーズンは登録する時期で決める（9〜2月は秋冬、3〜8月は春夏）', () => {
+  const F = require('../extension/src/buyma-fill.js');
+  assert.deepEqual(F.seasonFor(new Date(2026, 11, 2)), { kind: 'AW', y: 2026 });
+  assert.deepEqual(F.seasonFor(new Date(2027, 0, 15)), { kind: 'AW', y: 2026 });
+  assert.deepEqual(F.seasonFor(new Date(2027, 3, 1)), { kind: 'SS', y: 2027 });
+  const aw = { kind: 'AW', y: 2026 };
+  assert.equal(F.seasonMatches('2026-27AW', aw), true);
+  assert.equal(F.seasonMatches('2026-2027 秋冬', aw), true);
+  assert.equal(F.seasonMatches('2025-26AW', aw), false);
+  assert.equal(F.seasonMatches('2026SS', aw), false);
+  assert.equal(F.seasonMatches('2027SS', { kind: 'SS', y: 2027 }), true);
+});
+
+test('タグは商品の文字に出てくるものだけ。在庫あり・スピード配送は付けない', () => {
+  const F = require('../extension/src/buyma-fill.js');
+  const names = ['日本未入荷', '在庫あり', 'スピード配送', 'オーバーサイズ', 'スタッズ', '追加料金設定あり'];
+  assert.deepEqual(F.tagsFor(names, 'ゆったりしたオーバーサイズのジャケット。在庫あり。スピード配送'), ['オーバーサイズ']);
+  assert.deepEqual(F.tagsFor(names, ''), []);
 });
