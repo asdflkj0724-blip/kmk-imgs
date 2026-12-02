@@ -598,3 +598,20 @@ test('購入期限：BUYMA と同じ作りのカレンダー（月送りの矢�
     await browser.close();
   }
 });
+
+test('色：すでに1色入っている画面でもう一度押すと、足りない色だけ下の行に足す（上書きしない）', async () => {
+  const { browser, page } = await openPcPage();
+  try {
+    const got = await page.evaluate(async () => {
+      const F = RakuBuymaFill;
+      await F.fillBuymaAll(document, { categoryByPopup: true, colors: ['ベージュ'], sizes: [] });
+      await new Promise((r) => setTimeout(r, 400));
+      await F.fillBuymaAll(document, { categoryByPopup: true, colors: ['ベージュ', 'ブラウン'], sizes: [] });
+      await new Promise((r) => setTimeout(r, 400));
+      return Array.from(document.querySelectorAll('#colorRows tr')).map((tr) => [tr.querySelector('.Select-value-label').textContent, tr.querySelector('input').value]);
+    });
+    assert.deepEqual(got, [['ベージュ系', 'ベージュ'], ['ブラウン（茶色）系', 'ブラウン']]);
+  } finally {
+    await browser.close();
+  }
+});
