@@ -1174,63 +1174,115 @@
     }
     return null;
   }
+  /** 日付を BUYMA の書き方（2026/12/16）にする */
+  function ymd(d) {
+    const p = (n) => String(n).padStart(2, '0');
+    return `${d.getFullYear()}/${p(d.getMonth() + 1)}/${p(d.getDate())}`;
+  }
+  /** 開いているカレンダー（「日月火水木金土」と日付が並ぶ、いちばん小さいかたまり） */
+  function findCalendar(doc) {
+    const cands = Array.from(doc.querySelectorAll('div, table, section')).filter((el) => {
+      if (el.textContent.length > 3000 || !el.getClientRects().length) return false;
+      const t = norm(el.textContent);
+      return t.includes('日月火水木金土') && /\d{4}年?\d{1,2}月/.test(t) && dayCells(el).length >= 28;
+    });
+    return cands.sort((a, b) => a.textContent.length - b.textContent.length)[0] || null;
+  }
+  function dayCells(cal) {
+    return Array.from(cal.querySelectorAll('td, button, a, span, div, li')).filter((el) => el.childElementCount === 0 && /^\d{1,2}$/.test((el.textContent || '').trim()));
+  }
+  function calendarMonth(cal) {
+    const m = norm(cal.textContent).match(/(\d{4})年?(\d{1,2})月/);
+    return m ? m[1] + '-' + m[2] : '';
+  }
+  /** 選べない日か（グレー・押せない印） */
+  function dayDisabled(el) {
+    for (let e = el, n = 0; e && n < 3; e = e.parentElement, n++) {
+      const c = String(e.className && e.className.baseVal !== undefined ? e.className.baseVal : e.className || '');
+      if (/disabled|unselectable|is-out|outside|blocked/i.test(c) || e.getAttribute('aria-disabled') === 'true' || e.disabled) return true;
+    }
+    const st = el.ownerDocument.defaultView.getComputedStyle(el);
+    const rgb = (st.color.match(/\d+/g) || []).map(Number);
+    if (rgb.length >= 3 && (rgb[0] + rgb[1] + rgb[2]) / 3 > 170) return true; // 薄い灰色の日
+    if (Number(st.opacity) < 0.6 || st.pointerEvents === 'none') return true;
+    return false;
+  }
+  /** カレンダーの中の「その月の日」だけ（前の月・次の月の日を除く。1日から月末まで） */
+  function monthDays(cal) {
+    const cells = dayCells(cal);
+    const nums = cells.map((c) => Number(c.textContent.trim()));
+    const first = nums.indexOf(1);
+    if (first < 0) return [];
+    let end = nums.length;
+    for (let i = first + 1; i < nums.length; i++) if (nums[i] === 1) { end = i; break; }
+    return cells.slice(first, end);
+  }
+  function nextButton(cal) {
+    const all = Array.from(cal.querySelectorAll('button, a, span, i, div'));
+    return (
+      all.find((el) => /next|次/i.test(String(el.className || '') + ' ' + (el.getAttribute('aria-label') || '') + ' ' + (el.title || ''))) ||
+      all.find((el) => /^[>＞›»]$/.test((el.textContent || '').trim())) ||
+      null
+    );
+  }
   async function fillDeadline(doc, report) {
     const row = rowStarting(doc, '購入期限');
     if (!row) return;
+    const input = row.querySelector('input:not([type=hidden]):not([type=checkbox])');
+    if (!input) return;
     // 1. 日付の欄（いちばん先の日が決まっている）
-    const date = row.querySelector('input[type=date]');
-    if (date) {
-      if (!date.max) return report.notes.push('購入期限のいちばん先の日がわからなかったので、変えていません。ご自身で選んでください。');
-      if (date.value === date.max) return report.skipped.push('購入期限');
-      setValue(date, date.max);
-      return report.filled.push(`購入期限（${date.max}）`);
+    if (input.type === 'date') {
+      if (!input.max) return report.notes.push('購入期限のいちばん先の日がわからなかったので、変えていません。ご自身で選んでください。');
+      if (input.value === input.max) return report.skipped.push('購入期限');
+      setValue(input, input.max);
+      return report.filled.push(`購入期限（${input.max}）`);
     }
-    // 2. 選ぶ欄が1つ（日付の一覧）→ いちばん下（いちばん先）の日
-    const natives = row.querySelectorAll('select');
-    if (natives.length === 1) {
-      const opts = Array.from(natives[0].options).filter((o) => !o.disabled && o.value);
-      const last = opts[opts.length - 1];
-      if (!last) return;
-      if (natives[0].value === last.value) return report.skipped.push('購入期限');
-      natives[0].value = last.value;
-      natives[0].dispatchEvent(new Event('change', { bubbles: true }));
-      return report.filled.push(`購入期限（${last.textContent.trim()}）`);
-    }
-    const sels = row.querySelectorAll('.Select');
-    if (sels.length === 1) {
-      const sel = sels[0];
-      const opts = await openOptions(sel);
-      if (!opts) return report.notes.push('購入期限の一覧を開けませんでした。ご自身で選んでください。');
-      // 一覧はスクロールで増えることがあるので、いちばん下まで送ってから最後の日を選ぶ
-      const menu = sel.querySelector('.Select-menu') || sel.querySelector('.Select-menu-outer');
-      for (let n = 0; menu && n < 100; n++) {
-        const before = menu.scrollTop;
-        menu.scrollTop = menu.scrollHeight;
-        menu.dispatchEvent(new Event('scroll', { bubbles: true }));
-        await new Promise((r) => setTimeout(r, 60));
-        if (menu.scrollTop === before) break;
+    // 2. カレンダーで選ぶ欄：欄を押してカレンダーを開き、月を先へ送れるだけ送って、選べる最後の日を押す
+    const before = input.value;
+    press(input);
+    input.focus();
+    const cal = await waitFor(() => findCalendar(doc), 1500);
+    if (cal) {
+      for (let n = 0; n < 6; n++) {
+        const btn = nextButton(cal);
+        if (!btn || dayDisabled(btn)) break;
+        const m = calendarMonth(cal);
+        press(btn);
+        const moved = await waitFor(() => calendarMonth(findCalendar(doc) || cal) !== m, 800);
+        if (!moved) break;
       }
-      const all = Array.from(sel.querySelectorAll('.Select-option')).filter((o) => !/is-disabled/.test(o.className || ''));
-      const last = all[all.length - 1];
-      if (!last) return;
-      const label = (last.textContent || '').trim();
-      if (selectedLabel(sel) === label) {
-        const control = sel.querySelector('.Select-control');
-        if (control) mouse(control, 'mousedown');
-        return report.skipped.push('購入期限');
+      const now = findCalendar(doc) || cal;
+      let days = monthDays(now).filter((d) => !dayDisabled(d));
+      if (!days.length) {
+        // 先の月に選べる日がない：1つ前の月に戻る
+        const prev = Array.from(now.querySelectorAll('button, a, span, i, div')).find((el) => /prev|前/i.test(String(el.className || '') + ' ' + (el.getAttribute('aria-label') || '')));
+        if (prev) {
+          press(prev);
+          await new Promise((r) => setTimeout(r, 300));
+          days = monthDays(findCalendar(doc) || now).filter((d) => !dayDisabled(d));
+        }
       }
-      pressDeep(last);
-      await waitFor(() => selectedLabel(sel) === label, 2000);
-      return report.filled.push(`購入期限（${label}）`);
+      const last = days[days.length - 1];
+      if (last) {
+        press(last);
+        await waitFor(() => input.value !== before, 1000);
+        if (input.value && input.value !== before) return report.filled.push(`購入期限（${input.value}）`);
+        if (input.value === before) return report.skipped.push('購入期限');
+      }
     }
-    report.notes.push('購入期限の欄の作りがわからなかったので、変えていません。いちばん先の日をご自身で選んでください（「色・サイズ欄を調べて保存」のファイルを送ってもらえれば、自動で入るように直します）。');
+    // 3. カレンダーが使えないとき：BUYMA の決まり（最大90日）に合わせて、今日から89日後を書き入れる
+    const target = new Date();
+    target.setDate(target.getDate() + 89);
+    setValue(input, ymd(target));
+    report.filled.push(`購入期限（${ymd(target)}）`);
+    report.notes.push(`購入期限は ${ymd(target)} にしました。BUYMA の画面で、いちばん先の日になっているか確かめてください。`);
   }
 
   // ---- タグ（商品名・説明文などに出てくる言葉のタグだけチェックする） ----
   /** 自動では付けないタグ（買付なので「在庫あり」「スピード配送」は付けない。商品から判断できないものも付けない） */
-  const TAG_NEVER = /在庫あり|在庫有|スピード配送|即日|即納|関税込|送料込|国内発送/;
+  const TAG_NEVER = /在庫あり|在庫有|スピード配送|即日|即納|追加料金|関税込|送料込|国内発送/;
   /** 必ず付けるタグ */
-  const TAG_ALWAYS = /^(日本未入荷|追加料金設定あり)$/;
+  const TAG_ALWAYS = /^日本未入荷$/;
   function tagBoxes(doc) {
     const row = rowByTitle(doc, 'タグ');
     let scope = row;
@@ -1411,6 +1463,14 @@
     }
     out.brand = clean(rowByTitle(doc, 'ブランド'));
     out.deadline = clean(rowStarting(doc, '購入期限'));
+    // 購入期限のカレンダーの作り（開いて見るだけ。日付は押さない）
+    const dl = rowStarting(doc, '購入期限');
+    const dlInput = dl && dl.querySelector('input:not([type=hidden])');
+    if (dlInput) {
+      press(dlInput);
+      const cal = await waitFor(() => findCalendar(doc), 1500);
+      out.deadlineCalendar = cal ? clean(cal).slice(0, 30000) : '（カレンダーが見つかりませんでした）';
+    }
     // シーズン・タグの欄の作り（自動入力を作るための下調べ。何も選ばない）
     const season = rowByTitle(doc, 'シーズン');
     if (season) {

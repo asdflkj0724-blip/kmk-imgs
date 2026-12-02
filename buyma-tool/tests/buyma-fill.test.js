@@ -530,11 +530,11 @@ test('シーズンは登録する時期で決める（9〜2月は秋冬、3〜8�
   assert.equal(F.seasonMatches('2027SS', { kind: 'SS', y: 2027 }), true);
 });
 
-test('タグ：日本未入荷・追加料金設定ありは必ず。ほかは商品の文字に出てくるものだけ。在庫あり・スピード配送は付けない', () => {
+test('タグ：日本未入荷は必ず。ほかは商品の文字に出てくるものだけ。在庫あり・スピード配送は付けない', () => {
   const F = require('../extension/src/buyma-fill.js');
   const names = ['日本未入荷', '在庫あり', 'スピード配送', 'オーバーサイズ', 'スタッズ', '追加料金設定あり'];
-  assert.deepEqual(F.tagsFor(names, 'ゆったりしたオーバーサイズのジャケット。在庫あり。スピード配送'), ['日本未入荷', 'オーバーサイズ', '追加料金設定あり']);
-  assert.deepEqual(F.tagsFor(names, ''), ['日本未入荷', '追加料金設定あり']);
+  assert.deepEqual(F.tagsFor(names, 'ゆったりしたオーバーサイズのジャケット。在庫あり。スピード配送'), ['日本未入荷', 'オーバーサイズ']);
+  assert.deepEqual(F.tagsFor(names, ''), ['日本未入荷']); // 追加料金設定ありは付けない
 });
 
 test('購入期限：選べるいちばん先の日にする', async () => {
@@ -550,8 +550,42 @@ test('購入期限：選べるいちばん先の日にする', async () => {
       return { d: document.getElementById('d').value, tags: Array.from(document.querySelectorAll('label input')).map((i) => i.checked), filled: rep.filled };
     });
     assert.equal(r.d, '2027-03-01');
-    assert.deepEqual(r.tags, [true, false, true, false]); // 日本未入荷・追加料金設定ありだけ
+    assert.deepEqual(r.tags, [true, false, false, false]); // 日本未入荷だけ
     assert.ok(r.filled.some((f) => /購入期限/.test(f)));
+  } finally {
+    await browser.close();
+  }
+});
+
+test('購入期限：カレンダーの月を先へ送り、選べる最後の日を押す', async () => {
+  const { chromium } = require('playwright');
+  const browser = await chromium.launch();
+  try {
+    const page = await browser.newPage();
+    await page.setContent(`<div class="bmm-l-grid"><p class="bmm-c-summary__ttl">購入期限(日本時間)</p><input type="text" id="d" value="2026/12/16"><div id="cal" style="display:none"></div></div>
+<script>
+  // 2026/12/2 から 2027/3/1 まで選べるカレンダー（最大90日）
+  let y = 2026, m = 12;
+  const min = new Date(2026, 11, 2), max = new Date(2027, 2, 1);
+  const cal = document.getElementById('cal');
+  function draw() {
+    const first = new Date(y, m - 1, 1), dim = new Date(y, m, 0).getDate();
+    let h = '<div class="head"><b>' + y + ' ' + m + '月</b>' + (new Date(y, m, 1) <= max ? '<span class="next-btn">›</span>' : '') + '</div><div>日 月 火 水 木 金 土</div><div class="days">';
+    for (let i = 0; i < first.getDay(); i++) h += '<span class="day" style="color:#ccc">' + (30 - first.getDay() + i + 1) + '</span>';
+    for (let d = 1; d <= dim; d++) { const dt = new Date(y, m - 1, d); const off = dt < min || dt > max; h += '<span class="day' + (off ? ' is-disabled' : '') + '" data-d="' + d + '">' + d + '</span>'; }
+    for (let d = 1; d <= 3; d++) h += '<span class="day" style="color:#ccc">' + d + '</span>';
+    cal.innerHTML = h + '</div>';
+    const nb = cal.querySelector('.next-btn'); if (nb) nb.onclick = () => { m++; if (m > 12) { m = 1; y++; } draw(); };
+    cal.querySelectorAll('.day[data-d]:not(.is-disabled)').forEach((el) => el.onclick = () => { document.getElementById('d').value = y + '/' + String(m).padStart(2, '0') + '/' + String(el.dataset.d).padStart(2, '0'); cal.style.display = 'none'; });
+  }
+  document.getElementById('d').onclick = () => { draw(); cal.style.display = 'block'; };
+</script>`);
+    await page.addScriptTag({ path: require('path').join(__dirname, '../extension/src/buyma-fill.js') });
+    const v = await page.evaluate(async () => {
+      await RakuBuymaFill.fillBuymaAll(document, { categoryByPopup: true, colors: [], sizes: [], tagText: '' });
+      return document.getElementById('d').value;
+    });
+    assert.equal(v, '2027/03/01');
   } finally {
     await browser.close();
   }
