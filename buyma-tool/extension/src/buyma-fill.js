@@ -841,9 +841,9 @@
       return null;
     }
     pressDeep(add);
-    if (!(await waitFor(() => rows().length > before, 1500))) {
+    if (!(await waitFor(() => rows().length > before, 3000))) {
       press(add);
-      await waitFor(() => rows().length > before, 1500);
+      await waitFor(() => rows().length > before, 3000);
     }
     const added = rows().find(rowEmpty) || null;
     if (!added) lastRowInfo = `「${(add.textContent || '').trim()}」を押したあとの行：${rows().length}行（押す前 ${before}行）`;
@@ -893,7 +893,14 @@
     for (const name of list) {
       const fam = colorFamily(name) || 'マルチカラー';
       if (!colorFamily(name)) unsure.push(name);
-      const tr = await nextEmptyRow(panel);
+      // カテゴリを選んだあとなどに、BUYMA が色の表を描き直すことがあるので、毎回いまの表を探し直す
+      const cur = (panel.isConnected ? panel : await openVariationTab(doc, '色')) || panel;
+      let tr = await nextEmptyRow(cur);
+      if (!tr) {
+        await new Promise((r) => setTimeout(r, 800));
+        const again = await openVariationTab(doc, '色');
+        if (again) tr = await nextEmptyRow(again);
+      }
       if (!tr) break;
       const ok = await fillVariationRow(tr, (opts) => opts.find((o) => norm(o.textContent).startsWith(norm(fam))), name);
       if (!ok) break;
@@ -1218,6 +1225,13 @@
     return cells.slice(first, end);
   }
   function nextButton(cal) {
+    for (let scope = cal, n = 0; scope && n < 4; scope = scope.parentElement, n++) {
+      const b = nextButtonIn(scope);
+      if (b) return b;
+    }
+    return null;
+  }
+  function nextButtonIn(cal) {
     const all = Array.from(cal.querySelectorAll('button, a, span, i, div'));
     return (
       all.find((el) => /next|次/i.test(String(el.className || '') + ' ' + (el.getAttribute('aria-label') || '') + ' ' + (el.title || ''))) ||
@@ -1225,7 +1239,15 @@
       null
     );
   }
-  async function fillDeadline(doc, report) {
+  /** 購入期限：3か月後の同じ日の前日（例：12月2日 → 3月1日）。その月にその日がなければ、その月の最後の日 */
+  function deadlineFor(today) {
+    const d = today ? new Date(today) : new Date();
+    const t = new Date(d.getFullYear(), d.getMonth() + 3, d.getDate());
+    if (t.getDate() !== d.getDate()) return new Date(d.getFullYear(), d.getMonth() + 4, 0);
+    t.setDate(t.getDate() - 1);
+    return t;
+  }
+  async function fillDeadline(doc, report, today) {
     const row = rowStarting(doc, '購入期限');
     if (!row) return;
     const input = row.querySelector('input:not([type=hidden]):not([type=checkbox])');
@@ -1237,45 +1259,44 @@
       setValue(input, input.max);
       return report.filled.push(`購入期限（${input.max}）`);
     }
-    // 2. カレンダーで選ぶ欄：欄を押してカレンダーを開き、月を先へ送れるだけ送って、選べる最後の日を押す
+    // 2. カレンダーで選ぶ欄：欄を押してカレンダーを開き、目当ての月まで送って、その日を押す
+    const target = deadlineFor(today);
+    const want = ymd(target);
+    if (input.value === want) return report.skipped.push('購入期限');
     const before = input.value;
     press(input);
     input.focus();
     const cal = await waitFor(() => findCalendar(doc), 1500);
     if (cal) {
+      const wantMonth = `${target.getFullYear()}-${target.getMonth() + 1}`;
       for (let n = 0; n < 6; n++) {
-        const btn = nextButton(cal);
-        if (!btn || dayDisabled(btn)) break;
-        const m = calendarMonth(cal);
+        const now = findCalendar(doc) || cal;
+        const m = calendarMonth(now);
+        if (m === wantMonth) break;
+        const btn = nextButton(now);
+        if (!btn) break;
         press(btn);
-        const moved = await waitFor(() => calendarMonth(findCalendar(doc) || cal) !== m, 800);
-        if (!moved) break;
+        if (!(await waitFor(() => calendarMonth(findCalendar(doc) || now) !== m, 800))) break;
       }
       const now = findCalendar(doc) || cal;
-      let days = monthDays(now).filter((d) => !dayDisabled(d));
-      if (!days.length) {
-        // 先の月に選べる日がない：1つ前の月に戻る
-        const prev = Array.from(now.querySelectorAll('button, a, span, i, div')).find((el) => /prev|前/i.test(String(el.className || '') + ' ' + (el.getAttribute('aria-label') || '')));
-        if (prev) {
-          press(prev);
-          await new Promise((r) => setTimeout(r, 300));
-          days = monthDays(findCalendar(doc) || now).filter((d) => !dayDisabled(d));
-        }
+      const label = `${target.getFullYear()}年${target.getMonth() + 1}月${target.getDate()}日`;
+      const days = monthDays(now);
+      let day = days.find((d) => (d.getAttribute('aria-label') || '').includes(label)) || (calendarMonth(now) === wantMonth ? days.find((d) => Number(d.textContent.trim()) === target.getDate()) : null);
+      if (day && dayDisabled(day)) {
+        // その日が選べない：その日より前で選べるいちばん先の日
+        const ok = days.filter((d) => !dayDisabled(d) && Number(d.textContent.trim()) <= target.getDate());
+        day = ok[ok.length - 1] || null;
       }
-      const last = days[days.length - 1];
-      if (last) {
-        press(last);
+      if (day) {
+        press(day);
         await waitFor(() => input.value !== before, 1000);
         if (input.value && input.value !== before) return report.filled.push(`購入期限（${input.value}）`);
-        if (input.value === before) return report.skipped.push('購入期限');
       }
     }
-    // 3. カレンダーが使えないとき：BUYMA の決まり（最大90日）に合わせて、今日から89日後を書き入れる
-    const target = new Date();
-    target.setDate(target.getDate() + 89);
-    setValue(input, ymd(target));
-    report.filled.push(`購入期限（${ymd(target)}）`);
-    report.notes.push(`購入期限は ${ymd(target)} にしました。BUYMA の画面で、いちばん先の日になっているか確かめてください。`);
+    // 3. カレンダーで選べなかったとき：日付を書き入れて、確かめるよう知らせる
+    setValue(input, want);
+    report.filled.push(`購入期限（${want}）`);
+    report.notes.push(`購入期限を ${want} と書き入れました。BUYMA の画面で、その日になっているか確かめてください。`);
   }
 
   // ---- タグ（商品名・説明文などに出てくる言葉のタグだけチェックする） ----
@@ -1361,7 +1382,7 @@
       fillQuantity(doc, values.quantity, report);
     } catch (e) {}
     try {
-      await fillDeadline(doc, report);
+      await fillDeadline(doc, report, values.today);
     } catch (e) {
       report.notes.push('購入期限を変えられませんでした。ご自身で選んでください。');
     }
@@ -1496,7 +1517,7 @@
     return out;
   }
 
-  const api = { seasonFor, seasonMatches, tagsFor, fillBuyma, fillBuymaAll, readShippingOptions, matchShipping, bestOption, categoryLevel, categoryPick, showBanner, inspectVariation, colorFamily, categoryPickInfo, markCategory, TEXT_FIELDS };
+  const api = { deadlineFor, seasonFor, seasonMatches, tagsFor, fillBuyma, fillBuymaAll, readShippingOptions, matchShipping, bestOption, categoryLevel, categoryPick, showBanner, inspectVariation, colorFamily, categoryPickInfo, markCategory, TEXT_FIELDS };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   root.RakuBuymaFill = api;
 })(typeof globalThis !== 'undefined' ? globalThis : this);
