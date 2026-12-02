@@ -557,35 +557,43 @@ test('購入期限：選べるいちばん先の日にする', async () => {
   }
 });
 
-test('購入期限：カレンダーの月を先へ送り、選べる最後の日を押す', async () => {
+test('購入期限：3か月後の同じ日の前日', () => {
+  const F = require('../extension/src/buyma-fill.js');
+  const f = (d) => { const t = F.deadlineFor(d); return `${t.getFullYear()}/${t.getMonth() + 1}/${t.getDate()}`; };
+  assert.equal(f('2026-12-02T09:00:00'), '2027/3/1');
+  assert.equal(f('2026-12-01T09:00:00'), '2027/2/28');
+  assert.equal(f('2026-11-30T09:00:00'), '2027/2/28'); // 2月30日はないので、その月の最後の日
+  assert.equal(f('2027-01-15T09:00:00'), '2027/4/14');
+});
+
+test('購入期限：BUYMA と同じ作りのカレンダー（月送りの矢印が外側）で、3か月後の前日を押す', async () => {
   const { chromium } = require('playwright');
   const browser = await chromium.launch();
   try {
     const page = await browser.newPage();
-    await page.setContent(`<div class="bmm-l-grid"><p class="bmm-c-summary__ttl">購入期限(日本時間)</p><input type="text" id="d" value="2026/12/16"><div id="cal" style="display:none"></div></div>
+    await page.setContent(`<div class="bmm-l-grid"><p class="bmm-c-summary__ttl">購入期限(日本時間)</p><input type="text" class="sell-term" id="d" value="2026/12/16"><div id="pop"></div></div>
 <script>
-  // 2026/12/2 から 2027/3/1 まで選べるカレンダー（最大90日）
   let y = 2026, m = 12;
-  const min = new Date(2026, 11, 2), max = new Date(2027, 2, 1);
-  const cal = document.getElementById('cal');
+  const min = new Date(2026, 11, 2), max = new Date(2027, 2, 2);
+  const pop = document.getElementById('pop');
   function draw() {
     const first = new Date(y, m - 1, 1), dim = new Date(y, m, 0).getDate();
-    let h = '<div class="head"><b>' + y + ' ' + m + '月</b>' + (new Date(y, m, 1) <= max ? '<span class="next-btn">›</span>' : '') + '</div><div>日 月 火 水 木 金 土</div><div class="days">';
-    for (let i = 0; i < first.getDay(); i++) h += '<span class="day" style="color:#ccc">' + (30 - first.getDay() + i + 1) + '</span>';
-    for (let d = 1; d <= dim; d++) { const dt = new Date(y, m - 1, d); const off = dt < min || dt > max; h += '<span class="day' + (off ? ' is-disabled' : '') + '" data-d="' + d + '">' + d + '</span>'; }
-    for (let d = 1; d <= 3; d++) h += '<span class="day" style="color:#ccc">' + d + '</span>';
-    cal.innerHTML = h + '</div>';
-    const nb = cal.querySelector('.next-btn'); if (nb) nb.onclick = () => { m++; if (m > 12) { m = 1; y++; } draw(); };
-    cal.querySelectorAll('.day[data-d]:not(.is-disabled)').forEach((el) => el.onclick = () => { document.getElementById('d').value = y + '/' + String(m).padStart(2, '0') + '/' + String(el.dataset.d).padStart(2, '0'); cal.style.display = 'none'; });
+    let h = '<div class="react-datepicker"><button type="button" class="react-datepicker__navigation react-datepicker__navigation--next" aria-label="Next Month"><span>Next Month</span></button><div class="react-datepicker__month-container"><div class="react-datepicker__current-month">' + y + ' ' + m + '月</div><div>日</div><div>月</div><div>火</div><div>水</div><div>木</div><div>金</div><div>土</div><div class="react-datepicker__month">';
+    for (let i = 0; i < first.getDay(); i++) h += '<div class="react-datepicker__day react-datepicker__day--disabled react-datepicker__day--outside-month" aria-disabled="true">' + (28 + i) + '</div>';
+    for (let d = 1; d <= dim; d++) { const dt = new Date(y, m - 1, d); const off = dt < min || dt > max; h += '<div class="react-datepicker__day' + (off ? ' react-datepicker__day--disabled' : '') + '" aria-disabled="' + off + '" aria-label="' + (off ? 'Not available ' : 'Choose ') + y + '年' + m + '月' + d + '日" data-d="' + d + '">' + d + '</div>'; }
+    for (let d = 1; d <= 3; d++) h += '<div class="react-datepicker__day react-datepicker__day--outside-month">' + d + '</div>';
+    pop.innerHTML = h + '</div></div></div>';
+    pop.querySelector('.react-datepicker__navigation--next').onclick = () => { m++; if (m > 12) { m = 1; y++; } draw(); };
+    pop.querySelectorAll('[data-d]').forEach((el) => el.onclick = () => { if (el.getAttribute('aria-disabled') === 'true') return; document.getElementById('d').value = y + '/' + String(m).padStart(2, '0') + '/' + String(el.dataset.d).padStart(2, '0'); pop.innerHTML = ''; });
   }
-  document.getElementById('d').onclick = () => { draw(); cal.style.display = 'block'; };
+  document.getElementById('d').onclick = () => draw();
 </script>`);
     await page.addScriptTag({ path: require('path').join(__dirname, '../extension/src/buyma-fill.js') });
     const v = await page.evaluate(async () => {
-      await RakuBuymaFill.fillBuymaAll(document, { categoryByPopup: true, colors: [], sizes: [], tagText: '' });
+      await RakuBuymaFill.fillBuymaAll(document, { categoryByPopup: true, colors: [], sizes: [], tagText: '', today: '2026-12-02T09:00:00' });
       return document.getElementById('d').value;
     });
-    assert.equal(v, '2027/03/01');
+    assert.equal(v, '2027/03/01'); // 選べるのは3/2まででも、3か月後の前日（3/1）にする
   } finally {
     await browser.close();
   }
