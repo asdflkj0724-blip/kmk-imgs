@@ -124,3 +124,27 @@ test('写真：縮める大きさ（拡大しない）とファイル名', () =>
   assert.equal(Img.bytesToBase64(new Uint8Array([104, 105])), 'aGk=');
 });
 
+
+test('管理番号：商品名と説明の最後に付ける。次の番号の案', () => {
+  const it = I.forListing({ title: 'ニット セーター', description: '一度だけ着ました。', manageNo: 'A012' });
+  assert.equal(it.title, 'ニット セーター A012');
+  assert.equal(it.description, '一度だけ着ました。\n\n管理番号：A012');
+  const again = I.forListing(it);
+  assert.equal(again.title, 'ニット セーター A012', '二重に付けない');
+  assert.equal(again.description, it.description);
+  assert.equal(I.forListing({ title: 'X', description: 'Y' }).title, 'X', '管理番号がなければそのまま');
+  assert.equal(I.toRow({ manageNo: 'A1' }).manage_no, 'A1');
+  assert.equal(I.fromRow({ manage_no: 'B9' }).manageNo, 'B9');
+  assert.equal(I.nextManageNo(['A001', 'A007', '', 'B002', 'メモ']), 'A008');
+  assert.equal(I.nextManageNo(['9']), '10');
+  assert.equal(I.nextManageNo(['No.099']), 'No.100');
+  assert.equal(I.nextManageNo([]), '001');
+  // 文字数は、管理番号を入れて数える
+  const issues = M.check({ title: 'あ'.repeat(38), description: '説明', price: 1000, manageNo: 'A001', condition: '新品、未使用', category: ['本'] }, { imageCount: 1 });
+  assert.ok(issues.some((x) => x.field === 'title' && /管理番号を入れて43文字/.test(x.message)));
+  // まとめてコピーには、管理番号を付けた商品名と説明が入る（管理番号だけの項目は出さない）
+  const all = I.copyText({ title: 'T', description: 'D', manageNo: 'A1' }, M.FIELDS);
+  assert.match(all, /【商品名】\nT A1/);
+  assert.match(all, /管理番号：A1/);
+  assert.doesNotMatch(all, /【管理番号】/);
+});

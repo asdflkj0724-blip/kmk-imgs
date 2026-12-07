@@ -366,7 +366,8 @@ async function fillSellPage(item, imgs, btn) {
     const [res] = await chrome.scripting.executeScript({
       target: { tabId: tab.id },
       func: (g, values, imgs2, ov) => globalThis[g].fill(document, values, imgs2, ov),
-      args: [ad.pageGlobal, item, images, overrides],
+      // 管理番号を付けた形で入れる
+      args: [ad.pageGlobal, I.forListing(item), images, overrides],
     });
     const r = (res && res.result) || { filled: [], skipped: [], manual: [] };
     const lines = (r.notes || []).map((n) => '⚠ ' + n);
@@ -395,6 +396,8 @@ async function downloadImages(item, imgs) {
 // ---------------------------------------------------------------- 登録（持ち主）
 
 async function openRegister(item, images, note, existing) {
+  // 新しく登録するときは、次の管理番号を案として入れておく（自由に変えられる）
+  if (!existing && !item.manageNo) item = Object.assign({}, item, { manageNo: I.nextManageNo(state.items.map((x) => x.manageNo)) });
   $('registerIntro').hidden = true;
   const box = $('registerForm');
   box.hidden = false;

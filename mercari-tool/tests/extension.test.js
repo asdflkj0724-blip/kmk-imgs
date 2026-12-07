@@ -26,7 +26,7 @@ function mockSupabase(ctx, role, log, maxItems = 300) {
     if (u.pathname === '/rest/v1/items')
       return json(r, 200, [
         { id: 'i1', library_id: LIB, title: 'ウール ニット セーター グレー', description: '一度だけ着用しました。', category: ['レディース', 'トップス', 'ニット/セーター'], brand: 'UNIQLO', condition: '目立った傷や汚れなし', shipping_payer: '送料込み(出品者負担)', shipping_method: 'らくらくメルカリ便', ship_from: '東京都', days_to_ship: '1~2日で発送', price: 3000, image_paths: [], updated_at: '2026-12-07T00:00:00Z' },
-        { id: 'i2', library_id: LIB, title: 'デニム ジャケット', description: '説明', category: [], price: 4500, image_paths: [] },
+        { id: 'i2', library_id: LIB, title: 'デニム ジャケット', description: '説明', category: [], price: 4500, image_paths: [], manage_no: 'A007' },
       ]);
     if (u.pathname === '/rest/v1/library_members')
       return json(r, 200, [{ user_id: 'u-owner', role: 'owner', created_at: '2026-12-01T00:00:00Z' }, { user_id: 'u-staff', role: 'staff', created_at: '2026-12-05T00:00:00Z' }]);
@@ -161,6 +161,8 @@ test('持ち主には「登録」「スタッフ」の管理と、保存・削�
     await p.locator('.card', { hasText: 'デニム' }).click();
     await p.waitForSelector('#detail #f_title');
     assert.equal(await p.locator('#detail button', { hasText: '変更を保存する' }).count(), 1);
+    assert.equal(await p.inputValue('#f_manageNo'), 'A007');
+    assert.match(await p.textContent('label[for=f_title] .count'), /14／40文字（管理番号を含む）/);
     assert.equal(await p.locator('#detail button', { hasText: 'この商品を削除する' }).count(), 1);
     assert.match(await p.textContent('#detail .issues'), /カテゴリーが入っていません/);
     await p.click('[data-tab=register]');
@@ -191,6 +193,7 @@ test('持ち主には「登録」「スタッフ」の管理と、保存・削�
     await p.click('#registerAsNew');
     await p.waitForSelector('#registerForm #f_title');
     assert.equal(await p.inputValue('#registerForm #f_title'), 'レザー バッグ ブラウン');
+    assert.equal(await p.inputValue('#registerForm #f_manageNo'), 'A008', '新しく登録するときは、次の管理番号を案として入れる');
     assert.match(await p.textContent('#registerForm'), /前に登録した商品は、そのまま残ります/);
     assert.equal(await p.locator('#registerForm button', { hasText: 'この商品を削除する' }).count(), 0, '新しい登録なので、前の商品を消すボタンは出さない');
     assert.deepEqual(errors, []);

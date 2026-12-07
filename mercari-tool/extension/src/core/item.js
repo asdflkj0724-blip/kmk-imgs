@@ -20,6 +20,7 @@
     imagePaths: 'image_paths',
     sourceUrl: 'source_url',
     note: 'note',
+    manageNo: 'manage_no',
     platform: 'platform',
   };
 
@@ -66,6 +67,7 @@
       imagePaths: Array.isArray(x.imagePaths || x.image_paths) ? (x.imagePaths || x.image_paths).slice(0, 20) : [],
       sourceUrl: str(x.sourceUrl ?? x.source_url, 500).trim(),
       note: str(x.note, 1000).trim(),
+      manageNo: str(x.manageNo ?? x.manage_no, 20).trim(),
       updatedAt: x.updatedAt || x.updated_at || null,
     };
   }
@@ -82,10 +84,40 @@
     return row;
   }
 
-  /** 「全部まとめてコピー」の文章 */
-  function copyText(item, fields) {
+  /**
+   * 出品するときの形：管理番号があれば、商品名の最後に「 A001」、説明の最後に「管理番号：A001」を付ける
+   * （もう付いていれば、もう一度は付けない）
+   */
+  function forListing(item) {
     const it = normalize(item);
+    const no = it.manageNo;
+    if (!no) return it;
+    if (!it.title.endsWith(no)) it.title = it.title ? `${it.title} ${no}` : no;
+    if (!it.description.includes(no)) it.description = it.description ? `${it.description}\n\n管理番号：${no}` : `管理番号：${no}`;
+    return it;
+  }
+
+  /**
+   * 次の管理番号の案。今までの番号のうち、最後が数字のもので一番大きいものに1を足す（桁数はそろえる）
+   * 例：['A001', 'A007', 'B002'] → 'A008'。まだなければ '001'
+   */
+  function nextManageNo(list) {
+    let best = null;
+    for (const v of list || []) {
+      const m = String(v || '').trim().match(/^(.*?)(\d+)$/);
+      if (!m) continue;
+      const n = Number(m[2]);
+      if (!best || n > best.n) best = { prefix: m[1], n, width: m[2].length };
+    }
+    if (!best) return '001';
+    return best.prefix + String(best.n + 1).padStart(best.width, '0');
+  }
+
+  /** 「全部まとめてコピー」の文章（管理番号を付けた形） */
+  function copyText(item, fields) {
+    const it = forListing(item);
     return fields
+      .filter((f) => !f.noCopyAll)
       .map((f) => {
         const v = displayValue(it, f.key);
         return v ? `【${f.label}】\n${v}` : '';
@@ -120,7 +152,7 @@
     return words.every((w) => hay.includes(w));
   }
 
-  const api = { COLUMNS, normalize, fromRow, toRow, toPrice, toCategory, copyText, displayValue, appendTemplate, matches };
+  const api = { COLUMNS, normalize, fromRow, toRow, toPrice, toCategory, forListing, nextManageNo, copyText, displayValue, appendTemplate, matches };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   root.FrimaItem = api;
 })(typeof globalThis !== 'undefined' ? globalThis : this);

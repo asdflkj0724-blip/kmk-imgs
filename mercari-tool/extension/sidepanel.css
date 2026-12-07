@@ -71,3 +71,4 @@ a { color: var(--accent); }
 .choice { padding: 10px 12px; border: 1px solid var(--line); border-radius: 8px; background: #fafafa; }
 .choice p { margin: 4px 0; }
 .choice .warn { color: var(--warn); font-weight: 600; }
+.hint { margin: 2px 0 0; }

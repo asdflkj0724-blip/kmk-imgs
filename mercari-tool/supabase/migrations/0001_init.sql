@@ -58,6 +58,8 @@ create table public.items (
   price integer check (price is null or (price >= 0 and price <= 99999999)),
   image_paths text[] not null default '{}',
   source_url text not null default '',
+  -- 管理番号（持ち主が付ける。出品するとき、商品名と説明の最後に付く）
+  manage_no text not null default '' check (char_length(manage_no) <= 20),
   note text not null default '',
   extra jsonb not null default '{}'::jsonb,
   archived boolean not null default false,

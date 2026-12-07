@@ -54,8 +54,10 @@
       el.addEventListener('change', changed);
       inputs[f.key] = el;
       const count = f.max ? h('span', { class: 'count' }) : null;
-      const copyBtn = h('button', { class: 'mini', type: 'button', onclick: () => opts.onCopy(I.displayValue(read(), f.key), f.label) }, 'コピー');
-      return [h('div', { class: 'fieldhead' }, h('label', { for: id }, f.label, count ? ' ' : '', count || ''), copyBtn), el];
+      // 商品名・説明のコピーは、管理番号を付けた形
+      const copyBtn = h('button', { class: 'mini', type: 'button', onclick: () => opts.onCopy(I.displayValue(I.forListing(read()), f.key), f.label) }, 'コピー');
+      const hint = f.hint ? h('p', { class: 'small muted hint' }, f.hint) : '';
+      return [h('div', { class: 'fieldhead' }, h('label', { for: id }, f.label, count ? ' ' : '', count || ''), copyBtn), el, hint];
     }
 
     function counts() {
@@ -64,8 +66,11 @@
         const el = inputs[f.key];
         const c = el.parentElement && box.querySelector(`label[for="f_${f.key}"] .count`);
         if (!c) continue;
-        const n = Array.from(el.value).length;
-        c.textContent = `${n}／${f.max}文字`;
+        // 商品名・説明は、管理番号を付けた形で数える
+        const listed = I.forListing(read());
+        const withNo = (f.key === 'title' || f.key === 'description') && !!listed.manageNo;
+        const n = Array.from(withNo ? listed[f.key] : el.value).length;
+        c.textContent = `${n}／${f.max}文字${withNo ? '（管理番号を含む）' : ''}`;
         c.classList.toggle('over', n > f.max);
       }
     }

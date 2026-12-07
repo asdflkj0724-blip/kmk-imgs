@@ -49,6 +49,7 @@
     { key: 'shipFrom', label: '発送元の地域', kind: 'select', options: PREFECTURES },
     { key: 'daysToShip', label: '発送までの日数', kind: 'select', options: DAYS_TO_SHIP },
     { key: 'price', label: '販売価格', kind: 'number' },
+    { key: 'manageNo', label: '管理番号', kind: 'text', max: 20, hint: '商品名と説明の最後に付きます（例：A001）。持ち主が決めます', noCopyAll: true },
   ];
 
   function parse(url) {
@@ -100,17 +101,21 @@
   /**
    * 出品前チェック。level：error＝このままでは出品できない／warning＝確認してほしい／info＝おすすめ
    */
-  function check(item, opts) {
+  function check(raw, opts) {
     opts = opts || {};
+    // 文字数は、管理番号を付けた形で数える
+    const FI = root.FrimaItem || (typeof require === 'function' ? require('../../core/item.js') : null);
+    const item = FI && raw ? FI.forListing(raw) : raw;
+    const withNo = !!(raw && raw.manageNo);
     const issues = [];
     const add = (level, field, message) => issues.push({ level, field, message });
     const len = (s) => Array.from(s || '').length;
 
     if (!item.title) add('error', 'title', '商品名が空です。');
-    else if (len(item.title) > LIMITS.titleMax) add('error', 'title', `商品名が${len(item.title)}文字です（${LIMITS.titleMax}文字まで）。`);
+    else if (len(item.title) > LIMITS.titleMax) add('error', 'title', `商品名が${withNo ? '管理番号を入れて' : ''}${len(item.title)}文字です（${LIMITS.titleMax}文字まで）。`);
     if (!item.description) add('error', 'description', '商品の説明が空です。');
     else if (len(item.description) > LIMITS.descriptionMax)
-      add('error', 'description', `商品の説明が${len(item.description)}文字です（${LIMITS.descriptionMax}文字まで）。`);
+      add('error', 'description', `商品の説明が${withNo ? '管理番号を入れて' : ''}${len(item.description)}文字です（${LIMITS.descriptionMax}文字まで）。`);
     if (item.price === null || item.price === undefined) add('error', 'price', '販売価格が入っていません。');
     else if (item.price < LIMITS.priceMin || item.price > LIMITS.priceMax)
       add('error', 'price', `販売価格は${LIMITS.priceMin}円〜${LIMITS.priceMax.toLocaleString('ja-JP')}円にしてください。`);
