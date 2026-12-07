@@ -111,7 +111,20 @@
     }
     const deleteTemplate = (id) => db.remove('templates', { id: `eq.${id}` });
 
+    // ---- 月額 ----
+    /** 自分が今使えるか（my_access がない＝月額の仕組みを入れていないときは null） */
+    async function access() {
+      try {
+        const rows = await db.rpc('my_access');
+        return (Array.isArray(rows) ? rows[0] : rows) || null;
+      } catch (e) {
+        if (e && (e.status === 404 || (e.body && e.body.code === 'PGRST202'))) return null;
+        throw e;
+      }
+    }
+
     return {
+      access,
       myLibraries,
       listItems,
       saveItem,

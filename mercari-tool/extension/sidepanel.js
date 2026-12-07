@@ -23,6 +23,7 @@ const state = {
   platform: 'mercari',
   tab: null, // 今開いているタブ { id, url }
   editor: null,
+  access: null, // 月額の状態（my_access の結果）
 };
 
 const adapter = () => FrimaPlatforms[state.platform] || FrimaPlatforms.mercari;
@@ -52,6 +53,8 @@ async function busy(btn, label, fn) {
     console.error(e);
     setStatus(e && e.message ? e.message : String(e), 'err');
     if (e && e.status === 401 && !(await supa.getSession())) showLogin();
+    // 使っている途中でお試しや支払いの期間が終わったとき
+    else if (state.access && e && (e.status === 403 || /ご利用期間/.test(e.message || ''))) loadAccess().catch(() => {});
   } finally {
     if (btn) {
       btn.disabled = false;
@@ -155,7 +158,60 @@ async function showMain() {
   $('login').hidden = true;
   $('main').hidden = false;
   $('account').textContent = state.session.email || 'ログイン中';
+  if (!(await loadAccess())) return;
   await Promise.all([loadLibraries(), loadTemplates()]);
+}
+
+// ---------------------------------------------------------------- 月額
+
+/** 自分の月額の状態を読み、画面に出す。使えるなら true */
+async function loadAccess() {
+  state.access = await lib.access();
+  const info = state.access ? FrimaBilling.describe(state.access) : null;
+  const ok = !info || info.ok; // 月額の仕組みを入れていないときは、そのまま使える
+  const canPay = !!CFG.paymentLinkUrl;
+  const canManage = !!(info && info.canManage && CFG.customerPortalUrl);
+  $('plan').hidden = !info || !info.ok;
+  if (info && info.ok) {
+    $('plan').className = 'plan small ' + info.kind;
+    $('planLabel').textContent = info.label;
+    $('planPay').hidden = !(info.kind === 'trial' && canPay);
+    $('planManage').hidden = !canManage;
+  }
+  $('paywall').hidden = ok;
+  $('workspace').hidden = !ok;
+  if (!ok) {
+    $('paywallTitle').textContent = info.label;
+    $('pay').disabled = !canPay;
+    $('pay').textContent = canPay ? 'お支払い（月額）に進む' : 'お支払いの準備中です（作者にお問い合わせください）';
+    $('manage').hidden = !canManage;
+  }
+  return ok;
+}
+
+function openPayment(e) {
+  if (e) e.preventDefault();
+  const url = FrimaBilling.paymentUrl(CFG.paymentLinkUrl, state.session);
+  if (!url) return setStatus('お支払いの準備中です。作者にお問い合わせください。', 'err');
+  chrome.tabs.create({ url });
+  setStatus('お支払いの画面を開きました。済んだら「お支払いが済んだので、確かめる」を押してください（反映まで少しかかることがあります）。', 'ok');
+}
+
+function openPortal(e) {
+  if (e) e.preventDefault();
+  const url = FrimaBilling.portalUrl(CFG.customerPortalUrl, state.session);
+  if (url) chrome.tabs.create({ url });
+}
+
+async function recheck() {
+  await busy($('recheck'), '確かめています…', async () => {
+    if (await loadAccess()) {
+      setStatus('お支払いを確かめました。ありがとうございます。', 'ok');
+      await Promise.all([loadLibraries(), loadTemplates()]);
+    } else {
+      setStatus('まだお支払いが確かめられません。少し待ってから、もう一度押してください。', 'err');
+    }
+  });
 }
 
 async function loadLibraries() {
@@ -658,6 +714,19 @@ $('createInvite').addEventListener('click', createInvite);
 $('join').addEventListener('click', join);
 $('leave').addEventListener('click', leave);
 $('addTemplate').addEventListener('click', addTemplate);
+$('pay').addEventListener('click', openPayment);
+$('planPay').addEventListener('click', openPayment);
+$('manage').addEventListener('click', openPortal);
+$('planManage').addEventListener('click', openPortal);
+$('recheck').addEventListener('click', recheck);
+
+// パネルに戻ってきたとき（支払いのあとなど）、月額の状態を読み直す
+document.addEventListener('visibilitychange', async () => {
+  if (document.visibilityState !== 'visible' || !state.access || $('main').hidden) return;
+  const wasOk = !$('workspace').hidden;
+  const ok = await loadAccess().catch(() => wasOk);
+  if (ok && !wasOk) await busy(null, '', () => Promise.all([loadLibraries(), loadTemplates()]));
+});
 
 chrome.tabs.onActivated.addListener(() => refreshContext());
 chrome.tabs.onUpdated.addListener((id, info) => {

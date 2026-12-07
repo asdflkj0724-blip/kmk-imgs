@@ -36,6 +36,26 @@
   <!-- ログイン後 -->
   <section id="main" hidden>
     <p class="small account"><span id="account"></span> <a href="#" id="logout">ログアウト</a></p>
+
+    <!-- 月額：今の状態（お試し中・ご利用中） -->
+    <div id="plan" class="plan small" hidden>
+      <span id="planLabel"></span>
+      <span class="plan-links">
+        <a href="#" id="planPay" hidden>お支払いに進む</a>
+        <a href="#" id="planManage" hidden>お支払いの管理・解約</a>
+      </span>
+    </div>
+
+    <!-- 月額：使えないとき -->
+    <div id="paywall" class="paywall" hidden>
+      <h2 id="paywallTitle">ご利用期間が終わっています</h2>
+      <p class="small">このツールは月額でご利用いただけます。持ち主も友達も、それぞれご自身でお支払いください（友達の分を持ち主が払う必要はありません）。登録したデータは消えていません。お支払いが済むと、すぐにまた使えます。</p>
+      <button id="pay">お支払い（月額）に進む</button>
+      <button id="recheck" class="ghost">お支払いが済んだので、確かめる</button>
+      <p class="small center"><a href="#" id="manage" hidden>お支払いの管理・解約（カードの変更など）</a></p>
+    </div>
+
+    <div id="workspace">
     <label for="library" class="small">使うライブラリ</label>
     <select id="library"></select>
 
@@ -89,12 +109,14 @@
       <textarea id="tplBody" rows="4" maxlength="2000"></textarea>
       <button id="addTemplate" class="ghost">定型文を追加</button>
     </div>
+    </div><!-- /workspace -->
   </section>
 
   <script src="src/config.js"></script>
   <script src="src/core/item.js"></script>
   <script src="src/core/supa.js"></script>
   <script src="src/core/library.js"></script>
+  <script src="src/core/billing.js"></script>
   <script src="src/core/images.js"></script>
   <script src="src/platforms/mercari/adapter.js"></script>
   <script src="src/platforms/shops/adapter.js"></script>

@@ -1,7 +1,7 @@
 # 使い始めるまでの手順（月0円）
 
-上から順に進めてください。費用はかかりません（Chromeウェブストアに載せる場合だけ、最初に1回5ドル）。
-持ち主（あなた）が1回だけ行う作業です。友達は「4. 友達に配る」の方法で入れるだけです。
+上から順に進めてください。月々の固定費はかかりません（Chromeウェブストアに載せる場合だけ、最初に1回5ドル。支払いを受けたときだけ Stripe の手数料 3.6%）。
+作者（あなた）が1回だけ行う作業です。お客さん・友達は「5. 配る」の方法で入れるだけです。
 
 ---
 
@@ -11,8 +11,10 @@
    - Region（地域）：**Northeast Asia (Tokyo)**
    - Plan：**Free**
    - データベースのパスワードは控えておく（ふだんは使いません）
-2. 左のメニューの **SQL Editor** を開き、`mercari-tool/supabase/migrations/0001_init.sql` の中身を全部貼って「Run」
-   - 「Success」と出ればOK。表・決まり（誰が何を見られるか）・写真の置き場が一度にできます
+2. 左のメニューの **SQL Editor** を開き、`mercari-tool/supabase/migrations/` の中のファイルを**番号の順に1つずつ**、中身を全部貼って「Run」
+   - `0001_init.sql`：表・決まり（誰が何を見られるか）・写真の置き場
+   - `0002_billing.sql`：月額（3日間の無料お試し・支払いの状態・使えるかどうかの判定）
+   - それぞれ「Success」と出ればOK
 3. **Project Settings → API**（または「Connect」ボタン）で、次の2つを控える
    - Project URL（例 `https://abcdefgh.supabase.co`）
    - anon キー（または publishable キー）。公開してよいキーです
@@ -73,7 +75,7 @@ supabaseAnonKey: 'eyJhbGciOi...（anon キー）',
 
 ---
 
-## 5. 友達に配る（どちらか）
+## 5. 配る（どちらか）
 
 ### A. フォルダを渡す（無料）
 1. `mercari-tool/extension` フォルダを ZIP にして友達に渡す
@@ -100,6 +102,59 @@ supabaseAnonKey: 'eyJhbGciOi...（anon キー）',
 
 ---
 
+## 7. 月額の支払いを受け取る（Stripe）
+
+固定費は0円です（支払いを受けたときだけ手数料 3.6%）。最初は「テストモード」で試し、うまくいったら本番に切り替えます。
+
+1. https://stripe.com でアカウントを作る（本番で受け取るには、本人確認と口座の登録が必要）
+2. **商品カタログ → 商品を追加**：名前「フリマコピー 月額」、料金は**継続**・**月次**、金額を決める
+3. **支払いリンク**を作る（その商品を選ぶ）
+   - 「支払い後」の画面：「確認ページを表示する」で、例「お支払いありがとうございます。拡張機能に戻って『お支払いが済んだので、確かめる』を押してください」
+   - できた URL（`https://buy.stripe.com/...`）を控える
+   - ※ 無料お試しは拡張機能の側で3日間付けているので、Stripe の「無料トライアル」は付けないでください（付けると、お試しが二重になります）
+4. **設定 → Billing → カスタマーポータル** を有効にする（カードの変更・解約をお客さん自身でできる画面）
+   - 「解約」をオンにする。できたログイン用 URL（`https://billing.stripe.com/p/login/...`）を控える
+5. 支払いの知らせを受け取る部分を Supabase に置く（パソコンに Supabase CLI を入れて、`mercari-tool` フォルダで）
+   ```bash
+   supabase login
+   supabase link --project-ref 〈1-3 の URL の abcdefgh の部分〉
+   supabase functions deploy stripe-webhook --no-verify-jwt
+   ```
+   - `--no-verify-jwt` は必要です（Stripe はログインせずに送ってくるため。代わりに Stripe の署名で確かめています）
+6. Stripe の **開発者 → Webhook → エンドポイントを追加**
+   - URL：`https://〈abcdefgh〉.supabase.co/functions/v1/stripe-webhook`
+   - 送るイベント：`checkout.session.completed`、`customer.subscription.created`、`customer.subscription.updated`、`customer.subscription.deleted`
+   - できた「署名シークレット」（`whsec_...`）を控える
+7. Supabase に秘密の値を入れる（Stripe の **開発者 → APIキー** のシークレットキー `sk_...` と、6 の `whsec_...`）
+   ```bash
+   supabase secrets set STRIPE_SECRET_KEY=sk_... STRIPE_WEBHOOK_SECRET=whsec_...
+   ```
+   - この2つは**拡張機能には絶対に書かない**でください（Supabase の中だけに置きます）
+8. `extension/src/config.js` に、3 と 4 の URL を入れる（どちらも公開してよい値です）
+   ```js
+   paymentLinkUrl: 'https://buy.stripe.com/...',
+   customerPortalUrl: 'https://billing.stripe.com/p/login/...',
+   ```
+9. 試す：テストモードで、拡張機能の「お支払いに進む」→ カード番号 `4242 4242 4242 4242`（期限は未来の日付・ほかは何でも）で払う → 拡張機能に戻ると「ご利用中」になる
+   - ならないとき：Stripe の Webhook の画面で、送った知らせが「成功」になっているか。Supabase の **Edge Functions → stripe-webhook → Logs**
+10. 本番に切り替えたら、2〜8 を本番モードでもう一度行う（テストモードの値は本番では使えません）
+
+### 作者（あなた）自身を無料で使えるようにする
+SQL Editor で次を実行します（メールアドレスは自分のもの）。
+```sql
+update public.billing set status = 'free'
+where user_id = (select id from auth.users where email = 'あなたのメールアドレス');
+```
+戻すときは `status = 'none'` にします。
+
+### しくみ（参考）
+- 拡張機能は、支払いリンクに**ログインしている人の ID**（`client_reference_id`）を付けて開きます。Stripe から「支払いが済んだ」と届くと、その人の支払いの状態が「ご利用中」になります
+- 毎月の更新・支払いの失敗・解約も Stripe から届き、自動で反映されます（更新の知らせが遅れても止まらないよう、1日だけ猶予があります）
+- 持ち主も友達も、それぞれ自分で払います。友達が使えるかどうかは友達自身の支払いだけで決まります
+- 使えない間も、登録したデータは消えません
+
+---
+
 ## うまくいかないとき
 
 | 症状 | 確かめること |
@@ -108,4 +163,6 @@ supabaseAnonKey: 'eyJhbGciOi...（anon キー）',
 | コードのメールが届かない | 2 の SMTP の設定。迷惑メールフォルダ。短い時間に何度も送ると少し待つ必要があります |
 | メールにコードがなくリンクだけ | 2-4 のテンプレートに `{{ .Token }}` を入れる |
 | 「この操作をする権限がありません」 | 友達は商品の変更・削除はできません（持ち主だけ） |
+| 払ったのに「ご利用期間が終わっています」のまま | 少し待って「お支払いが済んだので、確かめる」。だめなら 7-9 の確かめ方。別のメールアドレスで払っていても、拡張機能から開いた支払いリンクなら本人に結び付きます |
+| 「お支払いの準備中です」と出る | 7-8 の config.js の paymentLinkUrl |
 | 出品画面で欄が入らない | メルカリの画面が変わった可能性。入らなかった項目はお知らせに出ます。作者に連絡してください（設定画面の「目印の上書き」で直せることがあります） |

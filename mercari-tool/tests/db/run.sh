@@ -12,6 +12,7 @@ trap 'run "$BIN/pg_ctl -D $DATA/db -m immediate stop >/dev/null" || true; rm -rf
 PSQL=(psql -h "$DATA" -p 54329 -U postgres -v ON_ERROR_STOP=1 -q -X)
 "${PSQL[@]}" -c 'create database t' >/dev/null
 "${PSQL[@]}" -d t -f "$HERE/supabase-stub.sql" >/dev/null
-"${PSQL[@]}" -d t -f "$HERE/../../supabase/migrations/0001_init.sql" >/dev/null
+for f in "$HERE"/../../supabase/migrations/*.sql; do "${PSQL[@]}" -d t -f "$f" >/dev/null; done
 "${PSQL[@]}" -d t -f "$HERE/rls.test.sql"
+"${PSQL[@]}" -d t -f "$HERE/billing.test.sql"
 echo "DB テスト：すべて成功"
