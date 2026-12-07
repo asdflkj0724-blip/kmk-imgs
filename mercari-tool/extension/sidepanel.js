@@ -341,7 +341,6 @@ async function fillSellPage(item, imgs, btn) {
     if (r.manual.length) lines.push('手で選んでください：\n' + r.manual.map((m) => '・' + m).join('\n'));
     lines.push('内容を確かめて、『出品する』はご自身で押してください。');
     setStatus(lines.join('\n'), r.filled.length ? 'ok' : 'err');
-    if (r.filled.length && item.id) lib.recordCopy(item).catch((e) => console.warn('履歴を残せませんでした', e));
   });
 }
 
@@ -361,7 +360,7 @@ async function downloadImages(item, imgs) {
 
 // ---------------------------------------------------------------- 登録（持ち主）
 
-async function openRegister(item, images, note) {
+async function openRegister(item, images, note, existing) {
   $('registerIntro').hidden = true;
   const box = $('registerForm');
   box.hidden = false;
@@ -375,20 +374,30 @@ async function openRegister(item, images, note) {
   state.editor = FrimaEditor.createEditor({
     container: form,
     adapter: adapter(),
-    mode: 'new',
+    mode: existing ? 'edit' : 'new',
     item,
     images,
     templates: state.templates,
     onCopy: copyText,
     onError: (m) => setStatus(m, 'err'),
-    onChange: (it) => saveDraft('new', it),
+    onChange: existing ? null : (it) => saveDraft('new', it),
     onFill: (it, imgs, btn) => fillSellPage(it, imgs, btn),
+    onDelete: async () => {
+      if (!existing || !confirm(`「${existing.title}」を削除します。友達も使えなくなります。よろしいですか？`)) return;
+      await busy(null, '', async () => {
+        await lib.deleteItem(existing);
+        setStatus('削除しました', 'ok');
+        closeRegister();
+        await loadItems();
+      });
+    },
     onDownload: (imgs) => downloadImages(item, imgs),
     onSave: (it, imgs, btn) =>
       busy(btn, '登録しています…', async () => {
+        if (existing) it.id = existing.id;
         await lib.saveItem(state.library.library_id, it, imgs, (i, n) => (btn.textContent = `写真を送っています（${i}/${n}）…`));
         await settings.storage.remove(draftKey('new'));
-        setStatus('ライブラリに登録しました。友達も使えるようになりました。', 'ok');
+        setStatus(existing ? '新しい内容に置き換えました。' : 'ライブラリに登録しました。友達も使えるようになりました。', 'ok');
         closeRegister();
         await loadItems();
       }),
@@ -433,17 +442,17 @@ async function readPage() {
       }
     }
     const missed = r.images.length - images.length;
+    const item = I.normalize(r.item);
+    // 同じ商品ページをもう一度読み取ったときは、登録済みの内容を新しくする（同じ商品が2つにならないように）
+    const existing = item.sourceUrl && state.items.find((x) => x.sourceUrl === item.sourceUrl);
+    const got = `ページから読み取りました（写真${images.length}枚${missed ? `、取り込めなかった写真${missed}枚` : ''}）。`;
     await openRegister(
-      I.normalize(r.item),
+      Object.assign(item, existing ? { id: existing.id } : {}),
       images,
-      `ページから読み取りました（写真${images.length}枚${missed ? `、取り込めなかった写真${missed}枚` : ''}）。内容を確かめてから登録してください。`
+      existing ? got + 'この商品は登録済みです。「変更を保存する」で新しい内容に置き換えます。' : got + '内容を確かめてから登録してください。',
+      existing || null
     );
   });
-}
-
-async function newBlank() {
-  const d = await loadDraft('new');
-  await openRegister(d && d.item ? d.item : {}, [], d && d.item ? '前回の入力の続きです（写真は入れ直してください）。' : '');
 }
 
 // ---------------------------------------------------------------- 友達
@@ -451,7 +460,7 @@ async function newBlank() {
 async function loadFriends() {
   if (!state.library || !isOwner()) return;
   const id = state.library.library_id;
-  const [invites, members, history] = await Promise.all([lib.invites(id), lib.members(id), lib.copyHistory(id)]);
+  const [invites, members] = await Promise.all([lib.invites(id), lib.members(id)]);
   const inv = $('invites');
   inv.textContent = '';
   for (const x of invites)
@@ -490,16 +499,11 @@ async function loadFriends() {
         )
       )
     );
-  const names = Object.fromEntries(members.map((m) => [m.userId, m.name || m.email]));
-  const his = $('history');
-  his.textContent = '';
-  if (!history.length) his.append(h('p', { class: 'small muted' }, 'まだありません'));
-  for (const e of history) his.append(h('div', { class: 'line' }, h('span', null, `${names[e.user_id] || '（抜けた人）'}：${e.item_title}`), h('span', { class: 'muted' }, when(e.created_at))));
 }
 
 async function createInvite() {
   await busy($('createInvite'), '作っています…', async () => {
-    const code = await lib.createInvite(Number($('inviteUses').value));
+    const code = await lib.createInvite(1);
     await copyText(code, '招待コード');
     setStatus(`招待コード ${code} を作り、コピーしました。友達に伝えてください。`, 'ok');
     loadFriends();
@@ -642,7 +646,6 @@ $('library').addEventListener('change', async (e) => {
 $('search').addEventListener('input', renderList);
 for (const b of document.querySelectorAll('#tabs button')) b.addEventListener('click', () => selectTab(b.dataset.tab));
 $('readPage').addEventListener('click', readPage);
-$('newBlank').addEventListener('click', newBlank);
 $('createInvite').addEventListener('click', createInvite);
 $('join').addEventListener('click', join);
 $('leave').addEventListener('click', leave);

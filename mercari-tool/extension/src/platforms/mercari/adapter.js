@@ -101,8 +101,6 @@
       add('warning', 'description', `「${hit.join('」「')}」という言葉があります。メルカリでは手元にない商品は出品できません。手元にある商品か確かめてください。`);
     if (opts.imageCount === 0) add('warning', 'images', '写真がありません。出品画面で写真を足してください。');
     if (opts.imageCount > LIMITS.imagesMax) add('warning', 'images', `写真は${LIMITS.imagesMax}枚までです。上から${LIMITS.imagesMax}枚を使います。`);
-    if (opts.forCopy)
-      add('info', 'images', '同じ写真・同じ文章の出品が並ぶと目立ちます。写真はご自身で撮った実物に差し替え、文章も少し変えるのがおすすめです。');
     return issues;
   }
 

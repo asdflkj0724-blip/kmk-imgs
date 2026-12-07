@@ -52,7 +52,7 @@ exception when raise_exception then
   if sqlerrm like '%できてしまった%' then raise; end if;
 end $$;
 
--- ---- B：招待コードで参加して、見る・履歴を残す。変更はできない
+-- ---- B：招待コードで参加して、見る。変更はできない
 set request.jwt.claim.sub = '00000000-0000-0000-0000-00000000000b';
 select public.join_library(lower(v)) from ctx where k = 'code';
 do $$ begin
@@ -74,24 +74,12 @@ do $$ begin
   raise exception 'B が写真を追加できてしまった';
 exception when insufficient_privilege then null;
 end $$;
-insert into public.copy_events (library_id, item_id, item_title, user_id)
-  select library_id, id, title, auth.uid() from public.items;
-do $$ begin
-  assert (select count(*) from public.copy_events) = 1, 'B は自分の履歴を残せる';
-end $$;
-do $$ begin
-  insert into public.copy_events (library_id, user_id)
-    select v::uuid, '00000000-0000-0000-0000-00000000000c' from ctx where k = 'libA';
-  raise exception 'B が他人の名前で履歴を残せてしまった';
-exception when insufficient_privilege then null;
-end $$;
 
--- ---- D：もう1人の友達。友達どうしはメールも履歴も見えない
+-- ---- D：もう1人の友達。友達どうしはメールが見えない
 set request.jwt.claim.sub = '00000000-0000-0000-0000-00000000000d';
 select public.join_library(v) from ctx where k = 'codeD';
 do $$ begin
   assert (select count(*) from public.profiles) = 2, 'D に見えるのは自分と持ち主だけ（B は見えない）';
-  assert (select count(*) from public.copy_events) = 0, 'D には B の履歴が見えない';
   assert (select count(*) from public.items) = 1, 'D も出品データを見られる';
 end $$;
 
@@ -104,10 +92,9 @@ exception when raise_exception then
   if sqlerrm like '%できてしまった%' then raise; end if;
 end $$;
 
--- ---- A：友達とコピーの履歴が見え、友達を外せる
+-- ---- A：友達が見え、友達を外せる
 set request.jwt.claim.sub = '00000000-0000-0000-0000-00000000000a';
 do $$ begin
-  assert (select count(*) from public.copy_events) = 1, 'A は友達のコピー履歴を見られる';
   assert (select count(*) from public.library_members) = 3, 'A はメンバー（自分＋B＋D）を見られる';
   assert (select count(*) from public.profiles) = 3, 'A は B と D のメールを見られる';
 end $$;

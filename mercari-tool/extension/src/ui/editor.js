@@ -82,7 +82,7 @@
 
     function renderIssues() {
       issuesEl.textContent = '';
-      const list = ad.check(read(), { imageCount: chosenImages().length, forCopy: mode === 'copy' });
+      const list = ad.check(read(), { imageCount: chosenImages().length });
       for (const i of list) issuesEl.append(h('li', { class: i.level }, i.message));
       return list;
     }
@@ -189,7 +189,7 @@
     const children = [];
     if (mode === 'copy')
       children.push(
-        h('p', { class: 'small muted' }, 'ここで変えた内容は、あなたの端末にだけ残ります（持ち主のデータは変わりません）。')
+        h('p', { class: 'small muted' }, 'そのまま入力できます。変えたいところは自由に直せます（直した内容はあなたの端末にだけ残り、持ち主のデータは変わりません）。')
       );
     for (const f of ad.FIELDS) {
       children.push(...fieldInput(f));

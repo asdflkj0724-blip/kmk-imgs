@@ -103,24 +103,6 @@
     }
     const revokeInvite = (id) => db.update('invites', { id: `eq.${id}` }, { revoked: true });
 
-    // ---- コピー出品の履歴 ----
-    async function recordCopy(item) {
-      const session = await supa.getSession();
-      await db.insert('copy_events', [
-        { library_id: item.libraryId, item_id: item.id, item_title: item.title.slice(0, 200), user_id: session.userId, platform: item.platform || 'mercari' },
-      ]);
-    }
-
-    async function copyHistory(libraryId) {
-      const rows = await db.select('copy_events', {
-        select: 'id,item_id,item_title,user_id,platform,created_at',
-        library_id: `eq.${libraryId}`,
-        order: 'created_at.desc',
-        limit: 200,
-      });
-      return rows || [];
-    }
-
     // ---- 定型文 ----
     const templates = () => db.select('templates', { select: 'id,name,body', order: 'created_at' });
     async function addTemplate(name, body) {
@@ -142,8 +124,6 @@
       removeMember,
       invites,
       revokeInvite,
-      recordCopy,
-      copyHistory,
       templates,
       addTemplate,
       deleteTemplate,

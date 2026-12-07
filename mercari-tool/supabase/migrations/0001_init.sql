@@ -5,7 +5,7 @@
 -- - ログインした人には、自分専用の「ライブラリ」（出品データの置き場）が1つずつ自動でできる
 -- - ライブラリの持ち主（owner）は出品データを登録・修正・削除できる
 -- - 招待コードで入った友達（friend）は、そのライブラリの出品データを見てコピー出品できる（変更はできない）
--- - 誰がいつコピー出品したかの履歴は、持ち主と本人だけが見られる
+-- - 誰が何をコピー出品したかは記録しない
 -- - 写真は Storage の item-images（非公開）に「ライブラリID/商品ID/番号.jpg」で置く
 
 create extension if not exists pgcrypto;
@@ -72,17 +72,6 @@ create table public.items (
   updated_at timestamptz not null default now()
 );
 create index items_library_idx on public.items (library_id, archived, updated_at desc);
-
-create table public.copy_events (
-  id bigint generated always as identity primary key,
-  library_id uuid not null references public.libraries (id) on delete cascade,
-  item_id uuid references public.items (id) on delete set null,
-  item_title text not null default '',
-  user_id uuid not null references public.profiles (id) on delete cascade,
-  platform text not null default 'mercari',
-  created_at timestamptz not null default now()
-);
-create index copy_events_library_idx on public.copy_events (library_id, created_at desc);
 
 -- 定型文（説明文に足す文章）。自分だけが使う
 create table public.templates (
@@ -216,7 +205,6 @@ alter table public.libraries enable row level security;
 alter table public.library_members enable row level security;
 alter table public.invites enable row level security;
 alter table public.items enable row level security;
-alter table public.copy_events enable row level security;
 alter table public.templates enable row level security;
 
 create policy profiles_select on public.profiles for select
@@ -244,11 +232,6 @@ create policy items_insert on public.items for insert
 create policy items_update on public.items for update
   using (public.is_owner(library_id)) with check (public.is_owner(library_id));
 create policy items_delete on public.items for delete using (public.is_owner(library_id));
-
-create policy copy_events_select on public.copy_events for select
-  using (user_id = auth.uid() or public.is_owner(library_id));
-create policy copy_events_insert on public.copy_events for insert
-  with check (user_id = auth.uid() and public.is_member(library_id));
 
 create policy templates_all on public.templates for all
   using (user_id = auth.uid()) with check (user_id = auth.uid());

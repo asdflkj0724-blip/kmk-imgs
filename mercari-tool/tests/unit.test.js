@@ -75,7 +75,6 @@ test('出品前チェック：文字数・価格・手元にない商品の言�
   assert.deepEqual(levels(Object.assign({}, base, { description: '海外からお取り寄せになります' })), ['warning:description']);
   assert.deepEqual(levels(Object.assign({}, base, { condition: '' , category: [] })), ['warning:condition', 'warning:category']);
   assert.deepEqual(levels(base, { imageCount: 0 }), ['warning:images']);
-  assert.deepEqual(levels(base, { imageCount: 2, forCopy: true }), ['info:images'], 'コピー出品では写真の差し替えをすすめる');
 });
 
 test('設定：接続先 URL の形、目印の上書き', async () => {

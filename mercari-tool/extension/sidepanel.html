@@ -57,9 +57,8 @@
 
     <div id="tab-register" class="tab" hidden>
       <div id="registerIntro">
-        <p class="small">自分のメルカリの出品ページを開いて「このページを読み取る」を押すと、内容と写真を取り込みます。手で入力することもできます。</p>
+        <p class="small">メルカリに出品中の自分の商品ページを開いて「このページを読み取る」を押すと、内容と写真を取り込みます。同じ商品をもう一度読み取ると、登録済みの内容を新しくします。</p>
         <button id="readPage">このページを読み取る</button>
-        <button id="newBlank" class="ghost">手で入力する</button>
       </div>
       <div id="registerForm" hidden></div>
     </div>
@@ -67,20 +66,11 @@
     <div id="tab-friends" class="tab" hidden>
       <div id="ownerFriends">
         <h2>友達を招待する</h2>
-        <p class="small">招待コードを作って友達に伝えてください（7日間有効）。友達はこのライブラリの商品を見て、コピー出品できます（変更・削除はできません）。</p>
-        <div class="row">
-          <select id="inviteUses" aria-label="使える人数">
-            <option value="1">1人用</option>
-            <option value="5">5人まで</option>
-          </select>
-          <button id="createInvite">招待コードを作る</button>
-        </div>
+        <p class="small">招待コードを作って友達に伝えてください（1人用・7日間有効）。友達はこのライブラリの商品を見て、コピー出品できます（あなたのデータの変更・削除はできません）。</p>
+        <button id="createInvite">招待コードを作る</button>
         <div id="invites" class="list"></div>
         <h2>参加している友達</h2>
         <div id="members" class="list"></div>
-        <h2>コピー出品の履歴</h2>
-        <p class="small muted">誰がいつ、どの商品を出品画面に入れたか（あなただけが見られます）</p>
-        <div id="history" class="list"></div>
       </div>
       <h2>招待コードで参加する</h2>
       <div class="row">

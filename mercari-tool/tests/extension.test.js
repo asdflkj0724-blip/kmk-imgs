@@ -99,7 +99,7 @@ test('拡張機能を読み込み、ログイン → 商品を選ぶ → 確認�
     assert.equal(await p.inputValue('#f_title'), 'ウール ニット セーター グレー');
     assert.equal(await p.inputValue('#f_category'), 'レディース > トップス > ニット/セーター');
     assert.equal(await p.inputValue('#f_condition'), '目立った傷や汚れなし');
-    assert.match(await p.textContent('#detail'), /写真はご自身で撮った実物に差し替え/);
+    assert.match(await p.textContent('#detail'), /そのまま入力できます。変えたいところは自由に直せます/);
     assert.equal(await p.locator('#detail button', { hasText: '変更を保存する' }).count(), 0, '友達には保存ボタンを出さない');
     const fill = p.locator('#detail button', { hasText: '出品画面に入力' });
     assert.equal(await fill.isDisabled(), true, '出品画面を開いていないときは押せない');
@@ -151,11 +151,9 @@ test('持ち主には「登録」「友達」の管理と、保存・削除ボ�
     assert.equal(await p.locator('#detail button', { hasText: 'この商品を削除する' }).count(), 1);
     assert.match(await p.textContent('#detail .issues'), /カテゴリーが入っていません/);
     await p.click('[data-tab=register]');
-    await p.click('#newBlank');
-    await p.waitForSelector('#registerForm #f_title');
-    assert.equal(await p.locator('#registerForm button', { hasText: 'ライブラリに登録する' }).count(), 1);
+    assert.equal(await p.locator('#newBlank').count(), 0, '登録はメルカリの出品ページからの読み取りだけ');
+    assert.equal(await p.locator('#history').count(), 0, 'コピー出品の履歴は残さない');
     // 出品ページを開かずに「読み取る」と、やさしい説明が出る
-    await p.click('#registerForm .back');
     await p.click('#readPage');
     await p.waitForSelector('#status.err');
     assert.match(await p.textContent('#status'), /自分の出品ページ/);
