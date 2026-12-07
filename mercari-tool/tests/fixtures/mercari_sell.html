@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="ja"><head><meta charset="utf-8"><title>商品の情報を入力 - メルカリ（テスト用の見本）</title></head>
+<body>
+<!-- テスト用：メルカリの出品画面を、見出しと入力欄の並びだけ手で再現したもの（本物の HTML ではない） -->
+<main>
+  <section>
+    <h2>出品画像 <span>最大20枚</span></h2>
+    <div><label>画像を選択する<input type="file" accept="image/*" multiple style="display:none" id="photos"></label></div>
+  </section>
+  <section>
+    <h2>商品の詳細</h2>
+    <div><div><span>カテゴリー</span><span>必須</span></div><a href="#" id="catLink">カテゴリーを選択する</a></div>
+    <div><div><span>ブランド</span><span>任意</span></div><a href="#" id="brandLink">ブランドを選択する</a></div>
+    <div><div><span>商品の状態</span><span>必須</span></div>
+      <select id="cond"><option value="">選択してください</option><option value="1">新品、未使用</option><option value="2">未使用に近い</option><option value="3">目立った傷や汚れなし</option><option value="4">やや傷や汚れあり</option><option value="5">傷や汚れあり</option><option value="6">全体的に状態が悪い</option></select>
+    </div>
+  </section>
+  <section>
+    <h2>商品名と説明</h2>
+    <div><label for="t">商品名<span>必須</span></label><input id="t" type="text" maxlength="40"></div>
+    <div><label for="d">商品の説明<span>任意</span></label><textarea id="d">前から書いてあった説明</textarea></div>
+  </section>
+  <section>
+    <h2>配送について</h2>
+    <div><div><span>配送料の負担</span><span>必須</span></div>
+      <select id="payer"><option value="">選択してください</option><option value="2">送料込み(出品者負担)</option><option value="1">着払い(購入者負担)</option></select></div>
+    <div><div><span>配送の方法</span><span>必須</span></div><a href="#" id="shipLink">配送の方法を選択する</a></div>
+    <div><div><span>発送元の地域</span><span>必須</span></div>
+      <select id="area"><option value="">選択してください</option><option value="13">東京都</option><option value="14">神奈川県</option><option value="27">大阪府</option></select></div>
+    <div><div><span>発送までの日数</span><span>必須</span></div>
+      <select id="days"><option value="">選択してください</option><option value="1">1~2日で発送</option><option value="2">2~3日で発送</option><option value="3">4~7日で発送</option></select></div>
+  </section>
+  <section>
+    <h2>販売価格</h2>
+    <div><label for="p">販売価格</label><span>¥</span><input id="p" type="text" inputmode="numeric"></div>
+  </section>
+  <button type="button" id="submit">出品する</button>
+  <button type="button" id="draft">下書きに保存</button>
+</main>
+<script>
+  window.__clicked = null;
+  window.__events = [];
+  document.getElementById('submit').addEventListener('click', () => (window.__clicked = 'submit'));
+  document.getElementById('draft').addEventListener('click', () => (window.__clicked = 'draft'));
+  for (const a of document.querySelectorAll('a')) a.addEventListener('click', () => (window.__clicked = a.id));
+  for (const id of ['t', 'd', 'p', 'cond', 'payer', 'area', 'days', 'photos'])
+    document.getElementById(id).addEventListener('change', () => window.__events.push(id));
+</script>
+</body></html>

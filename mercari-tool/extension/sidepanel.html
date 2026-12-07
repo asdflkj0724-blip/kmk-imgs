@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <title>フリマコピー</title>
+  <link rel="stylesheet" href="sidepanel.css">
+</head>
+<body>
+  <header>
+    <h1><span id="appName">フリマコピー</span> <span id="ver" class="small muted"></span></h1>
+    <a href="#" id="openOptions" class="small">設定</a>
+  </header>
+
+  <!-- 販売先の切り替え（メルカリShops は準備中） -->
+  <nav id="platforms" class="seg" aria-label="販売先"></nav>
+  <p id="platformNote" class="small muted" hidden></p>
+
+  <p id="status" class="status" role="status" hidden></p>
+
+  <!-- ログイン -->
+  <section id="login" hidden>
+    <h2>ログイン</h2>
+    <p class="small">はじめての方も、ここからそのまま登録できます。</p>
+    <button id="google" class="ghost">Googleでログイン</button>
+    <p class="small muted center">または</p>
+    <label for="email">メールアドレス</label>
+    <input type="email" id="email" autocomplete="email" placeholder="you@example.com">
+    <button id="sendCode">ログイン用のコードを送る</button>
+    <div id="codeBox" hidden>
+      <label for="code">メールに届いた6桁のコード</label>
+      <input type="text" id="code" inputmode="numeric" autocomplete="one-time-code" maxlength="10">
+      <button id="verify">ログイン</button>
+    </div>
+  </section>
+
+  <!-- ログイン後 -->
+  <section id="main" hidden>
+    <p class="small account"><span id="account"></span> <a href="#" id="logout">ログアウト</a></p>
+    <label for="library" class="small">使うライブラリ</label>
+    <select id="library"></select>
+
+    <!-- 今開いているページに合わせた案内 -->
+    <div id="context" class="context" hidden></div>
+
+    <nav id="tabs" class="tabs" role="tablist">
+      <button role="tab" data-tab="items" aria-selected="true">商品</button>
+      <button role="tab" data-tab="register">登録</button>
+      <button role="tab" data-tab="friends">友達</button>
+      <button role="tab" data-tab="templates">定型文</button>
+    </nav>
+
+    <div id="tab-items" class="tab">
+      <input type="search" id="search" placeholder="商品名・ブランドなどで探す" aria-label="商品を探す">
+      <div id="itemList" class="list"></div>
+      <div id="detail" hidden></div>
+    </div>
+
+    <div id="tab-register" class="tab" hidden>
+      <div id="registerIntro">
+        <p class="small">自分のメルカリの出品ページを開いて「このページを読み取る」を押すと、内容と写真を取り込みます。手で入力することもできます。</p>
+        <button id="readPage">このページを読み取る</button>
+        <button id="newBlank" class="ghost">手で入力する</button>
+      </div>
+      <div id="registerForm" hidden></div>
+    </div>
+
+    <div id="tab-friends" class="tab" hidden>
+      <div id="ownerFriends">
+        <h2>友達を招待する</h2>
+        <p class="small">招待コードを作って友達に伝えてください（7日間有効）。友達はこのライブラリの商品を見て、コピー出品できます（変更・削除はできません）。</p>
+        <div class="row">
+          <select id="inviteUses" aria-label="使える人数">
+            <option value="1">1人用</option>
+            <option value="5">5人まで</option>
+          </select>
+          <button id="createInvite">招待コードを作る</button>
+        </div>
+        <div id="invites" class="list"></div>
+        <h2>参加している友達</h2>
+        <div id="members" class="list"></div>
+        <h2>コピー出品の履歴</h2>
+        <p class="small muted">誰がいつ、どの商品を出品画面に入れたか（あなただけが見られます）</p>
+        <div id="history" class="list"></div>
+      </div>
+      <h2>招待コードで参加する</h2>
+      <div class="row">
+        <input type="text" id="joinCode" maxlength="12" placeholder="例：AB12CD34" aria-label="招待コード">
+        <button id="join">参加する</button>
+      </div>
+      <button id="leave" class="ghost danger" hidden>このライブラリから抜ける</button>
+    </div>
+
+    <div id="tab-templates" class="tab" hidden>
+      <p class="small">説明文の最後に足す文章を登録できます（例：発送についてのお知らせ）。自分だけが使えます。</p>
+      <div id="templateList" class="list"></div>
+      <label for="tplName">名前</label>
+      <input type="text" id="tplName" maxlength="40" placeholder="例：発送について">
+      <label for="tplBody">文章</label>
+      <textarea id="tplBody" rows="4" maxlength="2000"></textarea>
+      <button id="addTemplate" class="ghost">定型文を追加</button>
+    </div>
+  </section>
+
+  <script src="src/config.js"></script>
+  <script src="src/core/item.js"></script>
+  <script src="src/core/supa.js"></script>
+  <script src="src/core/library.js"></script>
+  <script src="src/core/images.js"></script>
+  <script src="src/platforms/mercari/adapter.js"></script>
+  <script src="src/platforms/shops/adapter.js"></script>
+  <script src="src/ui/settings.js"></script>
+  <script src="src/ui/editor.js"></script>
+  <script src="sidepanel.js"></script>
+</body>
+</html>

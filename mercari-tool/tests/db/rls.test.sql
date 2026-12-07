@@ -1,0 +1,126 @@
+-- データベースの決まりのテスト
+-- A＝持ち主、B＝招待された友達、C＝関係ない人
+\set ON_ERROR_STOP 1
+insert into auth.users (id, email) values
+  ('00000000-0000-0000-0000-00000000000a', 'a@example.com'),
+  ('00000000-0000-0000-0000-00000000000b', 'b@example.com'),
+  ('00000000-0000-0000-0000-00000000000c', 'c@example.com'),
+  ('00000000-0000-0000-0000-00000000000d', 'd@example.com');
+
+-- 登録すると、自分のライブラリと持ち主の参加ができる
+do $$ begin
+  assert (select count(*) from public.libraries) = 4, 'ライブラリが1人1つずつできる';
+  assert (select count(*) from public.library_members where role = 'owner') = 4, '持ち主として参加';
+end $$;
+
+create temp table ctx (k text primary key, v text);
+grant all on ctx to authenticated;
+
+-- ---- A：出品データを登録して、招待コードを作る
+set role authenticated;
+set request.jwt.claim.sub = '00000000-0000-0000-0000-00000000000a';
+insert into ctx values ('libA', (select id::text from public.libraries));
+insert into public.items (library_id, created_by, title, price)
+  select v::uuid, auth.uid(), 'ニット セーター', 3000 from ctx where k = 'libA';
+insert into ctx values ('code', public.create_invite(1));
+insert into ctx values ('codeD', public.create_invite(1));
+insert into storage.objects (bucket_id, name)
+  select 'item-images', v || '/x/1.jpg' from ctx where k = 'libA';
+do $$ begin
+  assert (select count(*) from public.libraries) = 1, 'A には自分のライブラリだけ見える';
+  assert length((select v from ctx where k = 'code')) = 8, '招待コードは8文字';
+end $$;
+
+-- ---- C：関係ない人は何も見えない・入れない
+set request.jwt.claim.sub = '00000000-0000-0000-0000-00000000000c';
+do $$ begin
+  assert (select count(*) from public.items) = 0, 'C には A の出品データが見えない';
+  assert (select count(*) from storage.objects) = 0, 'C には A の写真が見えない';
+  assert (select count(*) from public.invites) = 0, 'C には招待コードが見えない';
+  assert (select count(*) from public.profiles) = 1, 'C には自分のプロフィールだけ';
+end $$;
+do $$ begin
+  insert into public.items (library_id, created_by, title)
+    select v::uuid, auth.uid(), '勝手に追加' from ctx where k = 'libA';
+  raise exception 'C が A のライブラリに追加できてしまった';
+exception when insufficient_privilege then null;
+end $$;
+do $$ begin
+  perform public.join_library('WRONG123');
+  raise exception '間違ったコードで参加できてしまった';
+exception when raise_exception then
+  if sqlerrm like '%できてしまった%' then raise; end if;
+end $$;
+
+-- ---- B：招待コードで参加して、見る・履歴を残す。変更はできない
+set request.jwt.claim.sub = '00000000-0000-0000-0000-00000000000b';
+select public.join_library(lower(v)) from ctx where k = 'code';
+do $$ begin
+  assert (select count(*) from public.items) = 1, 'B は A の出品データを見られる';
+  assert (select count(*) from storage.objects) = 1, 'B は A の写真を見られる';
+  assert (select count(*) from public.my_libraries()) = 2, 'B は自分と A のライブラリに参加';
+  assert (select owner_email from public.my_libraries() where role = 'friend') = 'a@example.com', '持ち主のメールが見える';
+end $$;
+update public.items set title = '書き換え';
+do $$ begin
+  assert (select title from public.items) = 'ニット セーター', 'B は出品データを変えられない';
+end $$;
+delete from public.items;
+do $$ begin
+  assert (select count(*) from public.items) = 1, 'B は出品データを消せない';
+end $$;
+do $$ begin
+  insert into storage.objects (bucket_id, name) select 'item-images', v || '/x/2.jpg' from ctx where k = 'libA';
+  raise exception 'B が写真を追加できてしまった';
+exception when insufficient_privilege then null;
+end $$;
+insert into public.copy_events (library_id, item_id, item_title, user_id)
+  select library_id, id, title, auth.uid() from public.items;
+do $$ begin
+  assert (select count(*) from public.copy_events) = 1, 'B は自分の履歴を残せる';
+end $$;
+do $$ begin
+  insert into public.copy_events (library_id, user_id)
+    select v::uuid, '00000000-0000-0000-0000-00000000000c' from ctx where k = 'libA';
+  raise exception 'B が他人の名前で履歴を残せてしまった';
+exception when insufficient_privilege then null;
+end $$;
+
+-- ---- D：もう1人の友達。友達どうしはメールも履歴も見えない
+set request.jwt.claim.sub = '00000000-0000-0000-0000-00000000000d';
+select public.join_library(v) from ctx where k = 'codeD';
+do $$ begin
+  assert (select count(*) from public.profiles) = 2, 'D に見えるのは自分と持ち主だけ（B は見えない）';
+  assert (select count(*) from public.copy_events) = 0, 'D には B の履歴が見えない';
+  assert (select count(*) from public.items) = 1, 'D も出品データを見られる';
+end $$;
+
+-- ---- C：使い終わった招待コード（1回限り）では入れない
+set request.jwt.claim.sub = '00000000-0000-0000-0000-00000000000c';
+do $$ begin
+  perform public.join_library((select v from ctx where k = 'code'));
+  raise exception '使い終わったコードで参加できてしまった';
+exception when raise_exception then
+  if sqlerrm like '%できてしまった%' then raise; end if;
+end $$;
+
+-- ---- A：友達とコピーの履歴が見え、友達を外せる
+set request.jwt.claim.sub = '00000000-0000-0000-0000-00000000000a';
+do $$ begin
+  assert (select count(*) from public.copy_events) = 1, 'A は友達のコピー履歴を見られる';
+  assert (select count(*) from public.library_members) = 3, 'A はメンバー（自分＋B＋D）を見られる';
+  assert (select count(*) from public.profiles) = 3, 'A は B と D のメールを見られる';
+end $$;
+delete from public.library_members where role = 'owner';
+do $$ begin
+  assert (select count(*) from public.library_members where role = 'owner') = 1, '持ち主は外せない';
+end $$;
+delete from public.library_members where user_id = '00000000-0000-0000-0000-00000000000b';
+
+-- ---- B：外されたら見えない
+set request.jwt.claim.sub = '00000000-0000-0000-0000-00000000000b';
+do $$ begin
+  assert (select count(*) from public.items) = 0, '外された B には見えない';
+  assert (select count(*) from storage.objects) = 0, '外された B には写真も見えない';
+end $$;
+reset role;

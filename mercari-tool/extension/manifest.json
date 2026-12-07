@@ -1,0 +1,18 @@
+{
+  "manifest_version": 3,
+  "name": "フリマコピー（開発版）",
+  "version": "0.1.0",
+  "description": "自分の出品データを、招待した友達と共有し、メルカリの出品画面にボタン1つで入れます。最後の『出品する』はご自身で押します。",
+  "permissions": ["storage", "activeTab", "scripting", "sidePanel", "tabs", "identity", "downloads"],
+  "host_permissions": ["https://jp.mercari.com/*", "https://static.mercdn.net/*"],
+  "background": {
+    "service_worker": "background.js"
+  },
+  "action": {
+    "default_title": "フリマコピーを開く（画面の右側に出ます）"
+  },
+  "side_panel": {
+    "default_path": "sidepanel.html"
+  },
+  "options_page": "options.html"
+}

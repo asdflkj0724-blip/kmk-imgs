@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <title>フリマコピー 設定</title>
+  <link rel="stylesheet" href="sidepanel.css">
+  <style>body { max-width: 640px; margin: 0 auto; padding: 24px; } code { background: #f3f3f3; padding: 1px 4px; border-radius: 4px; word-break: break-all; }</style>
+</head>
+<body>
+  <h1>フリマコピー 設定</h1>
+  <p id="status" class="status" role="status" hidden></p>
+
+  <h2>接続先（Supabase）</h2>
+  <p class="small">持ち主が配った拡張機能には、はじめから入っています。入っていないときだけ、持ち主から聞いた値を入れてください。</p>
+  <label for="url">Project URL</label>
+  <input type="text" id="url" placeholder="https://xxxxxxxx.supabase.co">
+  <label for="key">anon key（公開してよいキー）</label>
+  <input type="text" id="key" placeholder="eyJhbGciOi...">
+  <button id="save">保存する</button>
+
+  <h2>Googleログインの準備（持ち主だけ）</h2>
+  <p class="small">Supabase の Authentication → URL Configuration の「Redirect URLs」に、次の URL を足してください。</p>
+  <p><code id="redirect"></code></p>
+
+  <h2>目印の上書き（上級者向け）</h2>
+  <p class="small">メルカリの画面が変わって入力できなくなったときに、作者から渡された JSON を貼ると直せることがあります。ふだんは空のままにしてください。</p>
+  <textarea id="overrides" rows="6" placeholder='{"sell":{"title":{"selectors":["input[name=\"name\"]"]}}}'></textarea>
+  <button id="saveOverrides" class="ghost">上書きを保存する</button>
+
+  <script src="src/config.js"></script>
+  <script src="src/ui/settings.js"></script>
+  <script src="options.js"></script>
+</body>
+</html>
