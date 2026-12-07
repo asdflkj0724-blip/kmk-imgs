@@ -26,8 +26,6 @@ const state = {
 };
 
 const adapter = () => FrimaPlatforms[state.platform] || FrimaPlatforms.mercari;
-/** 招待できるスタッフの数（データベースの max_friends と同じ） */
-const MAX_FRIENDS = 3;
 const isOwner = () => !!state.library && state.library.role === 'owner';
 
 // ---------------------------------------------------------------- 画面の道具
@@ -170,6 +168,10 @@ async function loadLibraries() {
     sel.append(h('option', { value: l.library_id }, name));
   }
   if (state.library) sel.value = state.library.library_id;
+  // お店で1つのライブラリを使うので、ふだんは選ぶ欄を出さない
+  sel.hidden = state.libraries.length <= 1;
+  document.querySelector('label[for=library]').hidden = sel.hidden;
+  $('account').textContent = (state.session.email || 'ログイン中') + (state.library ? (isOwner() ? '（持ち主）' : '（スタッフ）') : '');
   await onLibraryChanged();
 }
 
@@ -177,9 +179,8 @@ async function onLibraryChanged() {
   $('detail').hidden = true;
   $('itemList').hidden = false;
   document.querySelector('[data-tab=register]').hidden = !isOwner();
-  $('ownerFriends').hidden = !isOwner();
-  $('leave').hidden = isOwner() || !state.library;
-  if (!isOwner() && currentTab() === 'register') selectTab('items');
+  document.querySelector('[data-tab=friends]').hidden = !isOwner();
+  if (!isOwner() && ['register', 'friends'].includes(currentTab())) selectTab('items');
   await loadItems();
   if (currentTab() === 'friends') loadFriends();
 }
@@ -494,80 +495,13 @@ async function readPage() {
 
 async function loadFriends() {
   if (!state.library || !isOwner()) return;
-  const id = state.library.library_id;
-  const [invites, members] = await Promise.all([lib.invites(id), lib.members(id)]);
-  const inv = $('invites');
-  inv.textContent = '';
-  for (const x of invites)
-    inv.append(
-      h(
-        'div',
-        { class: 'line' },
-        h('span', null, h('b', null, x.code), ` ${x.uses}/${x.max_uses}人・${when(x.expires_at)}まで`),
-        h('span', null,
-          h('button', { class: 'mini', type: 'button', onclick: () => copyText(x.code, '招待コード') }, 'コピー'),
-          h('button', { class: 'mini', type: 'button', onclick: () => busy(null, '', async () => (await lib.revokeInvite(x.id), loadFriends())) }, '取り消す')
-        )
-      )
-    );
+  const members = await lib.members(state.library.library_id);
+  const staff = members.filter((m) => m.role === 'staff');
   const mem = $('members');
   mem.textContent = '';
-  const friends = members.filter((m) => m.role === 'friend');
-  $('friendCount').textContent = `（${friends.length}／${MAX_FRIENDS}人）`;
-  $('createInvite').disabled = friends.length >= MAX_FRIENDS;
-  $('createInvite').title = friends.length >= MAX_FRIENDS ? 'スタッフは3人までです。新しく招待するには1人外してください' : '';
-  if (!friends.length) mem.append(h('p', { class: 'small muted' }, 'まだ誰も参加していません'));
-  for (const m of friends)
-    mem.append(
-      h(
-        'div',
-        { class: 'line' },
-        h('span', null, m.name || m.email),
-        h(
-          'button',
-          {
-            class: 'mini',
-            type: 'button',
-            onclick: () => {
-              if (!confirm(`${m.email} さんを外します。よろしいですか？`)) return;
-              busy(null, '', async () => (await lib.removeMember(id, m.userId), setStatus('外しました', 'ok'), loadFriends()));
-            },
-          },
-          '外す'
-        )
-      )
-    );
-}
-
-async function createInvite() {
-  await busy($('createInvite'), '作っています…', async () => {
-    const code = await lib.createInvite(1);
-    await copyText(code, '招待コード');
-    setStatus(`招待コード ${code} を作り、コピーしました。スタッフに伝えてください。`, 'ok');
-    loadFriends();
-  });
-}
-
-async function join() {
-  await busy($('join'), '参加しています…', async () => {
-    const libId = await lib.joinLibrary($('joinCode').value);
-    $('joinCode').value = '';
-    await settings.save({ libraryId: libId });
-    await loadLibraries();
-    setStatus('参加しました。「商品」タブから選んでコピー出品できます。', 'ok');
-    selectTab('items');
-  });
-}
-
-async function leave() {
-  if (!state.library || isOwner()) return;
-  if (!confirm('このライブラリから抜けます。もう一度入るには招待コードが必要です。よろしいですか？')) return;
-  await busy($('leave'), '抜けています…', async () => {
-    await lib.removeMember(state.library.library_id, state.session.userId);
-    await settings.save({ libraryId: '' });
-    await loadLibraries();
-    setStatus('抜けました', 'ok');
-  });
+  $('friendCount').textContent = `（${staff.length}人）`;
+  if (!staff.length) mem.append(h('p', { class: 'small muted' }, 'まだ登録されていません（下の「足す」を見てください）'));
+  for (const m of staff) mem.append(h('div', { class: 'line' }, h('span', null, m.name || m.email), h('span', { class: 'muted' }, when(m.joinedAt) + 'から')));
 }
 
 // ---------------------------------------------------------------- 定型文
@@ -715,9 +649,6 @@ $('library').addEventListener('change', async (e) => {
 $('search').addEventListener('input', renderList);
 for (const b of document.querySelectorAll('#tabs button')) b.addEventListener('click', () => selectTab(b.dataset.tab));
 $('readPage').addEventListener('click', readPage);
-$('createInvite').addEventListener('click', createInvite);
-$('join').addEventListener('click', join);
-$('leave').addEventListener('click', leave);
 $('addTemplate').addEventListener('click', addTemplate);
 
 chrome.tabs.onActivated.addListener(() => refreshContext());

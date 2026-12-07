@@ -26,7 +26,7 @@
   <!-- ログイン -->
   <section id="login" hidden>
     <h2>ログイン</h2>
-    <p class="small">はじめての方も、ここからそのまま登録できます。</p>
+    <p class="small">スタッフの方は、持ち主に登録してもらったメールアドレスでログインしてください。</p>
     <button id="google" class="ghost">Googleでログイン</button>
     <p class="small muted center">または</p>
     <label for="email">メールアドレス</label>
@@ -75,20 +75,15 @@
     </div>
 
     <div id="tab-friends" class="tab" hidden>
-      <div id="ownerFriends">
-        <h2>スタッフを招待する</h2>
-        <p class="small">招待コードを作ってスタッフに伝えてください（コード1つで1人・7日間有効。スタッフは3人まで）。スタッフはこのライブラリの商品を見て、コピー出品できます（あなたのデータの変更・削除はできません）。</p>
-        <button id="createInvite">招待コードを作る</button>
-        <div id="invites" class="list"></div>
-        <h2>参加しているスタッフ <span id="friendCount" class="small muted"></span></h2>
-        <div id="members" class="list"></div>
-      </div>
-      <h2>招待コードで参加する</h2>
-      <div class="row">
-        <input type="text" id="joinCode" maxlength="12" placeholder="例：AB12CD34" aria-label="招待コード">
-        <button id="join">参加する</button>
-      </div>
-      <button id="leave" class="ghost danger" hidden>このライブラリから抜ける</button>
+      <h2>スタッフ <span id="friendCount" class="small muted"></span></h2>
+      <div id="members" class="list"></div>
+      <h2>スタッフを足す・外す</h2>
+      <p class="small">スタッフの登録は、Supabase の管理画面で行います（招待コードはありません）。</p>
+      <ol class="small">
+        <li><b>足す</b>：Supabase の「Authentication → Users → Add user → Create new user」で、スタッフのメールアドレスを入れ、「Auto Confirm User」に印を付けて作る。スタッフはこの拡張機能で、そのメールアドレスにログインするだけで、商品が見られます</li>
+        <li><b>外す</b>：同じ画面で、そのスタッフの「Delete user」。すぐに何も見えなくなります</li>
+      </ol>
+      <p class="small muted">スタッフは商品を見てコピー出品するだけで、変えたり消したりはできません。スタッフどうしは、お互いのメールアドレスが見えません。</p>
     </div>
 
     <div id="tab-templates" class="tab" hidden>

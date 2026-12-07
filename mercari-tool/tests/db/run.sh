@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# データベースの決まり（RLS・招待）のテスト。PostgreSQL 16 が必要（Supabase は使わない）
+# データベースの決まり（RLS・持ち主とスタッフ・登録数の上限）のテスト。PostgreSQL 16 が必要（Supabase は使わない）
 set -euo pipefail
 HERE="$(cd "$(dirname "$0")" && pwd)"
 BIN="${PG_BIN:-/usr/lib/postgresql/16/bin}"
@@ -14,5 +14,4 @@ PSQL=(psql -h "$DATA" -p 54329 -U postgres -v ON_ERROR_STOP=1 -q -X)
 "${PSQL[@]}" -d t -f "$HERE/supabase-stub.sql" >/dev/null
 for f in "$HERE"/../../supabase/migrations/*.sql; do "${PSQL[@]}" -d t -f "$f" >/dev/null; done
 "${PSQL[@]}" -d t -f "$HERE/rls.test.sql"
-"${PSQL[@]}" -d t -f "$HERE/limit.test.sql"
 echo "DB テスト：すべて成功"

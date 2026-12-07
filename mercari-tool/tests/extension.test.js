@@ -10,7 +10,7 @@ const EXT = path.join(__dirname, '../extension');
 const SUPA = 'https://test-project.supabase.co';
 const LIB = '11111111-1111-1111-1111-111111111111';
 
-function mockSupabase(ctx, role, log, maxItems = 500) {
+function mockSupabase(ctx, role, log, maxItems = 300) {
   const json = (r, status, body) => r.fulfill({ status, contentType: 'application/json', headers: { 'access-control-allow-origin': '*' }, body: JSON.stringify(body) });
   return ctx.route(`${SUPA}/**`, async (r) => {
     const req = r.request();
@@ -28,6 +28,10 @@ function mockSupabase(ctx, role, log, maxItems = 500) {
         { id: 'i1', library_id: LIB, title: 'ウール ニット セーター グレー', description: '一度だけ着用しました。', category: ['レディース', 'トップス', 'ニット/セーター'], brand: 'UNIQLO', condition: '目立った傷や汚れなし', shipping_payer: '送料込み(出品者負担)', shipping_method: 'らくらくメルカリ便', ship_from: '東京都', days_to_ship: '1~2日で発送', price: 3000, image_paths: [], updated_at: '2026-12-07T00:00:00Z' },
         { id: 'i2', library_id: LIB, title: 'デニム ジャケット', description: '説明', category: [], price: 4500, image_paths: [] },
       ]);
+    if (u.pathname === '/rest/v1/library_members')
+      return json(r, 200, [{ user_id: 'u-owner', role: 'owner', created_at: '2026-12-01T00:00:00Z' }, { user_id: 'u-staff', role: 'staff', created_at: '2026-12-05T00:00:00Z' }]);
+    if (u.pathname === '/rest/v1/profiles')
+      return json(r, 200, [{ id: 'u-owner', email: 'owner@example.com' }, { id: 'u-staff', email: 'staff1@example.com' }]);
     if (u.pathname === '/rest/v1/templates') return json(r, 200, [{ id: 't1', name: '発送について', body: '2日以内に発送します。' }]);
     return json(r, 404, { message: 'not mocked' });
   });
@@ -64,7 +68,7 @@ test('拡張機能を読み込み、ログイン → 商品を選ぶ → 確認�
   const { ctx, id, close } = await launch();
   const log = [];
   try {
-    await mockSupabase(ctx, 'friend', log);
+    await mockSupabase(ctx, 'staff', log);
     const errors = [];
     const opt = await ctx.newPage();
     opt.on('pageerror', (e) => errors.push('options: ' + e.message));
@@ -90,9 +94,12 @@ test('拡張機能を読み込み、ログイン → 商品を選ぶ → 確認�
     await p.click('#verify');
     await p.waitForSelector('#main:not([hidden]) .card');
     assert.equal(await p.locator('.card').count(), 2);
-    assert.match(await p.textContent('#tab-items [data-count]'), /登録した商品：2件 ／ 上限 500件/);
-    assert.match(await p.textContent('#tab-items [data-count]'), /あと 498件 登録できます/);
-    assert.match(await p.textContent('#library'), /owner@example.com さんのライブラリ/);
+    assert.match(await p.textContent('#tab-items [data-count]'), /登録した商品：2件 ／ 上限 300件/);
+    assert.match(await p.textContent('#tab-items [data-count]'), /あと 298件 登録できます/);
+    assert.match(await p.textContent('#account'), /friend@example.com（スタッフ）/);
+    assert.equal(await p.locator('#library').isHidden(), true, 'ライブラリは1つなので選ぶ欄は出さない');
+    assert.equal(await p.locator('[data-tab=friends]').isHidden(), true, 'スタッフには「スタッフ」タブを出さない');
+    assert.equal(await p.locator('#joinCode').count(), 0, '招待コードはない');
     assert.equal(await p.locator('[data-tab=register]').isHidden(), true, 'スタッフには「登録」タブを出さない');
 
     await p.fill('#search', 'デニム');
@@ -147,7 +154,7 @@ test('持ち主には「登録」「スタッフ」の管理と、保存・削�
     );
     await p.goto(`chrome-extension://${id}/sidepanel.html`);
     await p.waitForSelector('#main:not([hidden]) .card');
-    assert.match(await p.textContent('#library'), /マイライブラリ（自分）/);
+    assert.match(await p.textContent('#account'), /（持ち主）/);
     assert.match(await p.getAttribute('#tab-items [data-count]', 'class'), /full/, '上限に達したら目立たせる');
     assert.match(await p.textContent('#tab-items [data-count]'), /上限に達しました/);
     assert.equal(await p.locator('[data-tab=register]').isVisible(), true);
@@ -159,6 +166,15 @@ test('持ち主には「登録」「スタッフ」の管理と、保存・削�
     await p.click('[data-tab=register]');
     assert.equal(await p.locator('#newBlank').count(), 0, '登録はメルカリの出品ページからの読み取りだけ');
     assert.equal(await p.locator('#history').count(), 0, 'コピー出品の履歴は残さない');
+    // 「スタッフ」タブ：登録されているスタッフと、足し方・外し方（招待コードはない）
+    await p.click('[data-tab=friends]');
+    await p.waitForSelector('#members .line');
+    assert.match(await p.textContent('#members'), /staff1@example.com/);
+    assert.doesNotMatch(await p.textContent('#members'), /owner@example.com/, '持ち主は一覧に出さない');
+    assert.match(await p.textContent('#friendCount'), /1人/);
+    assert.match(await p.textContent('#tab-friends'), /Add user/);
+    assert.equal(await p.locator('#createInvite').count(), 0);
+    await p.click('[data-tab=register]');
     // 出品ページを開かずに「読み取る」と、やさしい説明が出る
     await p.click('#readPage');
     await p.waitForSelector('#status.err');

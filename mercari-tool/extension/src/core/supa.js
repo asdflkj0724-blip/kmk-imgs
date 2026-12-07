@@ -2,7 +2,7 @@
  * Supabase とつなぐ道具（ログイン・データ・写真）。外部ライブラリは使わず fetch だけで書く。
  * - ログイン：メールに届く6桁のコード、または Google
  * - ログイン情報は chrome.storage.local に保存し、期限が近づくと自動で更新する
- * - データの読み書きは、データベースの決まり（RLS）で守られている（持ち主・招待されたスタッフだけ）
+ * - データの読み書きは、データベースの決まり（RLS）で守られている（持ち主・登録されたスタッフだけ）
  */
 (function (root) {
   'use strict';
@@ -31,7 +31,7 @@
     if (/Token has expired or is invalid|otp_expired/i.test(raw)) return 'コードが正しくないか、期限が切れています。もう一度コードを送ってください。';
     if (/rate limit|too many|security purposes/i.test(raw)) return '短い時間に何度も送ったため、少し待ってからお試しください。';
     if (/invalid.*email|unable to validate email/i.test(raw)) return 'メールアドレスの形が正しくありません。';
-    if (/Signups not allowed/i.test(raw)) return '新しい登録は受け付けていません。持ち主に確認してください。';
+    if (/Signups not allowed/i.test(raw)) return 'このメールアドレスは登録されていません。持ち主に、スタッフとして登録してもらってください。';
     if (/row-level security|permission denied/i.test(raw)) return 'この操作をする権限がありません。';
     if (/Payload too large|exceeded the maximum allowed size/i.test(raw)) return '写真が大きすぎます（1枚2MBまで）。';
     if (status === 401) return 'ログインの期限が切れました。もう一度ログインしてください。';

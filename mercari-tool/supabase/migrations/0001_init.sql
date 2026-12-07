@@ -1,10 +1,12 @@
 -- フリマコピー（仮）：データベースの初期設定
 -- Supabase の SQL Editor に貼って、1回だけ実行してください。
 --
--- しくみ
--- - ログインした人には、自分専用の「ライブラリ」（出品データの置き場）が1つずつ自動でできる
--- - ライブラリの持ち主（owner）は出品データを登録・修正・削除できる
--- - 招待コードで入ったスタッフ（friend）は、そのライブラリの出品データを見てコピー出品できる（変更はできない）
+-- しくみ（お店の中で使う形）
+-- - いちばん最初にログインした人が「持ち主」になり、出品データの置き場（ライブラリ）が1つできる
+-- - そのあとに登録された人は、みな「スタッフ」として、そのライブラリに自動で入る（招待コードはない）
+--   スタッフの登録は、持ち主が Supabase の管理画面（Authentication → Users → Add user）で行い、
+--   自分で登録（Sign up）はできないようにしておく（docs/SETUP.md）
+-- - 持ち主は出品データを登録・修正・削除できる。スタッフは見てコピー出品できる（変更はできない）
 -- - 誰が何をコピー出品したかは記録しない
 -- - 写真は Storage の item-images（非公開）に「ライブラリID/商品ID/番号.jpg」で置く
 
@@ -24,30 +26,19 @@ create table public.libraries (
   owner_id uuid not null unique references public.profiles (id) on delete cascade,
   name text not null default 'マイライブラリ',
   -- 登録できる商品の数の上限（変えるときは SQL Editor で update。持ち主は画面から変えられない）
-  max_items integer not null default 500 check (max_items between 1 and 100000),
+  max_items integer not null default 300 check (max_items between 1 and 100000),
   created_at timestamptz not null default now()
 );
 
 create table public.library_members (
   library_id uuid not null references public.libraries (id) on delete cascade,
   user_id uuid not null references public.profiles (id) on delete cascade,
-  role text not null check (role in ('owner', 'friend')),
+  role text not null check (role in ('owner', 'staff')),
   created_at timestamptz not null default now(),
   primary key (library_id, user_id)
 );
 create index library_members_user_idx on public.library_members (user_id);
 
-create table public.invites (
-  id uuid primary key default gen_random_uuid(),
-  library_id uuid not null references public.libraries (id) on delete cascade,
-  code text not null unique,
-  created_by uuid not null references public.profiles (id) on delete cascade,
-  expires_at timestamptz not null default now() + interval '7 days',
-  max_uses integer not null default 1 check (max_uses between 1 and 50),
-  uses integer not null default 0,
-  revoked boolean not null default false,
-  created_at timestamptz not null default now()
-);
 
 -- 出品データ。platform は販売先（mercari／将来 shops）。メルカリ固有の値は列で持ち、それ以外は extra に入れる
 create table public.items (
@@ -125,8 +116,18 @@ declare
   lib uuid;
 begin
   insert into profiles (id, email) values (new.id, new.email) on conflict (id) do nothing;
-  insert into libraries (owner_id) values (new.id) returning id into lib;
-  insert into library_members (library_id, user_id, role) values (lib, new.id, 'owner');
+  -- 同時に2人登録しても持ち主が2人にならないよう、順番に処理する
+  perform pg_advisory_xact_lock(hashtext('frima-copy-owner'));
+  select id into lib from libraries order by created_at limit 1;
+  if lib is null then
+    -- いちばん最初の人：持ち主。ライブラリを作る
+    insert into libraries (owner_id) values (new.id) returning id into lib;
+    insert into library_members (library_id, user_id, role) values (lib, new.id, 'owner');
+  else
+    -- 2人目から：スタッフとして入る
+    insert into library_members (library_id, user_id, role) values (lib, new.id, 'staff')
+      on conflict do nothing;
+  end if;
   return new;
 end;
 $$;
@@ -166,69 +167,7 @@ $$;
 create trigger items_limit before insert on public.items
   for each row execute function public.check_item_limit();
 
--- ---------------------------------------------------------------- 招待
-
--- 1つのライブラリに参加できるスタッフの数（将来、料金プランごとに変える場合はここを直す）
-create or replace function public.max_friends(lib uuid) returns integer
-language sql stable as $$
-  select 3;
-$$;
-
-create or replace function public.friend_count(lib uuid) returns integer
-language sql stable security definer set search_path = public as $$
-  select count(*)::integer from library_members where library_id = lib and role = 'friend';
-$$;
-
--- 持ち主が招待コードを作る（8文字・7日間有効）
-create or replace function public.create_invite(max_uses integer default 1) returns text
-language plpgsql security definer set search_path = public as $$
-declare
-  lib uuid;
-  c text;
-begin
-  select id into lib from libraries where owner_id = auth.uid();
-  if lib is null then raise exception 'ライブラリがありません'; end if;
-  if (select count(*) from invites where library_id = lib and created_at > now() - interval '1 day') >= 20 then
-    raise exception '招待コードは1日20個までです';
-  end if;
-  if friend_count(lib) >= max_friends(lib) then
-    raise exception '招待できるスタッフは%人までです。新しく招待するには、スタッフを1人外してください', max_friends(lib);
-  end if;
-  c := upper(substr(translate(encode(gen_random_bytes(12), 'base64'), '+/=0O1Il', ''), 1, 8));
-  insert into invites (library_id, code, created_by, max_uses)
-    values (lib, c, auth.uid(), greatest(1, least(coalesce(max_uses, 1), 50)));
-  return c;
-end;
-$$;
-
--- スタッフが招待コードでライブラリに入る
-create or replace function public.join_library(invite_code text) returns uuid
-language plpgsql security definer set search_path = public as $$
-declare
-  inv invites%rowtype;
-begin
-  if auth.uid() is null then raise exception 'ログインしてください'; end if;
-  select * into inv from invites where code = upper(trim(invite_code)) for update;
-  if inv.id is null or inv.revoked or inv.expires_at < now() or inv.uses >= inv.max_uses then
-    raise exception '招待コードが正しくないか、期限が切れています';
-  end if;
-  if exists (select 1 from libraries where id = inv.library_id and owner_id = auth.uid()) then
-    raise exception '自分のライブラリには参加できません';
-  end if;
-  if exists (select 1 from library_members where library_id = inv.library_id and user_id = auth.uid()) then
-    return inv.library_id; -- もう参加している
-  end if;
-  -- 同時に参加しても人数を超えないよう、ライブラリの行を押さえてから数える
-  perform 1 from libraries where id = inv.library_id for update;
-  if friend_count(inv.library_id) >= max_friends(inv.library_id) then
-    raise exception 'このライブラリはもう満員です（スタッフは%人まで）。持ち主に確認してください', max_friends(inv.library_id);
-  end if;
-  insert into library_members (library_id, user_id, role)
-    values (inv.library_id, auth.uid(), 'friend');
-  update invites set uses = uses + 1 where id = inv.id;
-  return inv.library_id;
-end;
-$$;
+-- ---------------------------------------------------------------- 一覧
 
 -- 参加しているライブラリの一覧（持ち主の名前つき）
 create or replace function public.my_libraries()
@@ -248,7 +187,6 @@ $$;
 alter table public.profiles enable row level security;
 alter table public.libraries enable row level security;
 alter table public.library_members enable row level security;
-alter table public.invites enable row level security;
 alter table public.items enable row level security;
 alter table public.templates enable row level security;
 
@@ -264,15 +202,10 @@ create policy libraries_update on public.libraries for update
 revoke update on public.libraries from anon, authenticated;
 grant update (name) on public.libraries to authenticated;
 
--- 自分の参加は見られる。持ち主はメンバー全員を見られ、スタッフを外せる。スタッフは自分で抜けられる
+-- 自分の参加は見られる。持ち主はスタッフ全員を見られる
+-- （スタッフを外すときは、持ち主が Supabase の管理画面でそのスタッフを削除する）
 create policy members_select on public.library_members for select
   using (user_id = auth.uid() or public.is_owner(library_id));
-create policy members_delete on public.library_members for delete
-  using (role = 'friend' and (user_id = auth.uid() or public.is_owner(library_id)));
-
-create policy invites_select on public.invites for select using (public.is_owner(library_id));
-create policy invites_update on public.invites for update
-  using (public.is_owner(library_id)) with check (public.is_owner(library_id));
 
 create policy items_select on public.items for select using (public.is_member(library_id));
 create policy items_insert on public.items for insert

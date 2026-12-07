@@ -70,9 +70,6 @@
     const downloadImage = (path) => files.download(BUCKET, path);
 
     // ---- スタッフ ----
-    const createInvite = (maxUses) => db.rpc('create_invite', { max_uses: maxUses || 1 });
-    const joinLibrary = (code) => db.rpc('join_library', { invite_code: String(code || '').trim() });
-
     async function members(libraryId) {
       const rows = await db.select('library_members', { select: 'user_id,role,created_at', library_id: `eq.${libraryId}`, order: 'created_at' });
       const ids = (rows || []).map((r) => r.user_id);
@@ -86,22 +83,6 @@
         name: (byId[r.user_id] && byId[r.user_id].display_name) || '',
       }));
     }
-
-    const removeMember = (libraryId, userId) =>
-      db.remove('library_members', { library_id: `eq.${libraryId}`, user_id: `eq.${userId}`, role: 'eq.friend' });
-
-    async function invites(libraryId) {
-      return (
-        (await db.select('invites', {
-          select: 'id,code,expires_at,max_uses,uses,revoked',
-          library_id: `eq.${libraryId}`,
-          revoked: 'eq.false',
-          expires_at: `gt.${new Date().toISOString()}`,
-          order: 'created_at.desc',
-        })) || []
-      ).filter((x) => x.uses < x.max_uses);
-    }
-    const revokeInvite = (id) => db.update('invites', { id: `eq.${id}` }, { revoked: true });
 
     // ---- 定型文 ----
     const templates = () => db.select('templates', { select: 'id,name,body', order: 'created_at' });
@@ -118,12 +99,7 @@
       deleteItem,
       thumbs,
       downloadImage,
-      createInvite,
-      joinLibrary,
       members,
-      removeMember,
-      invites,
-      revokeInvite,
       templates,
       addTemplate,
       deleteTemplate,

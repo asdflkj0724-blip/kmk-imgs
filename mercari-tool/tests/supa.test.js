@@ -91,8 +91,8 @@ test('401 のときは1回だけ更新してやり直す。更新できなけれ
   assert.equal(await storage2.get('session'), undefined, 'ログアウトする');
 });
 
-test('データベースのエラー（招待コードの誤りなど）は、そのままの日本語で出す', async () => {
-  assert.equal(S.messageFor(400, { code: 'P0001', message: '招待コードが正しくないか、期限が切れています' }), '招待コードが正しくないか、期限が切れています');
+test('データベースのエラー（登録数の上限など）は、そのままの日本語で出す', async () => {
+  assert.equal(S.messageFor(400, { code: 'P0001', message: '登録できる商品は300件までです' }), '登録できる商品は300件までです');
   assert.equal(S.messageFor(403, { message: 'new row violates row-level security policy' }), 'この操作をする権限がありません。');
   assert.equal(S.messageFor(429, { msg: 'For security purposes, you can only request this after 40 seconds.' }), '短い時間に何度も送ったため、少し待ってからお試しください。');
   const supa = S.createSupa({ storage: memStorage(), fetch: async () => {}, getConfig: async () => ({ url: '', anonKey: '' }) });

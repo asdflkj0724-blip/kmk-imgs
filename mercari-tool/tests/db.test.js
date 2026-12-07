@@ -1,4 +1,4 @@
-// データベースの決まり（RLS・招待）のテスト。PostgreSQL 16 がない環境では飛ばす
+// データベースの決まり（RLS・持ち主とスタッフ・登録数の上限）のテスト。PostgreSQL 16 がない環境では飛ばす
 const { test } = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
