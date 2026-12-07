@@ -14,5 +14,5 @@ PSQL=(psql -h "$DATA" -p 54329 -U postgres -v ON_ERROR_STOP=1 -q -X)
 "${PSQL[@]}" -d t -f "$HERE/supabase-stub.sql" >/dev/null
 for f in "$HERE"/../../supabase/migrations/*.sql; do "${PSQL[@]}" -d t -f "$f" >/dev/null; done
 "${PSQL[@]}" -d t -f "$HERE/rls.test.sql"
-"${PSQL[@]}" -d t -f "$HERE/billing.test.sql"
+"${PSQL[@]}" -d t -f "$HERE/limit.test.sql"
 echo "DB テスト：すべて成功"

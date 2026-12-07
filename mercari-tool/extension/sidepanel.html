@@ -43,23 +43,6 @@
   <section id="main" hidden>
     <p class="small account"><span id="account"></span> <a href="#" id="logout">ログアウト</a></p>
 
-    <!-- 月額：今の状態（お試し中・ご利用中） -->
-    <div id="plan" class="plan small" hidden>
-      <span id="planLabel"></span>
-      <span class="plan-links">
-        <a href="#" id="planPay" hidden>お支払いに進む</a>
-        <a href="#" id="planManage" hidden>お支払いの管理・解約</a>
-      </span>
-    </div>
-
-    <!-- 月額：使えないとき -->
-    <div id="paywall" class="paywall" hidden>
-      <h2 id="paywallTitle">ご利用期間が終わっています</h2>
-      <p class="small">このツールは月額でご利用いただけます。持ち主も友達も、それぞれご自身でお支払いください（友達の分を持ち主が払う必要はありません）。登録したデータは消えていません。お支払いが済むと、すぐにまた使えます。</p>
-      <button id="pay">お支払い（月額）に進む</button>
-      <button id="recheck" class="ghost">お支払いが済んだので、確かめる</button>
-      <p class="small center"><a href="#" id="manage" hidden>お支払いの管理・解約（カードの変更など）</a></p>
-    </div>
 
     <div id="workspace">
     <label for="library" class="small">使うライブラリ</label>
@@ -71,17 +54,19 @@
     <nav id="tabs" class="tabs" role="tablist">
       <button role="tab" data-tab="items" aria-selected="true">商品</button>
       <button role="tab" data-tab="register">登録</button>
-      <button role="tab" data-tab="friends">友達</button>
+      <button role="tab" data-tab="friends">スタッフ</button>
       <button role="tab" data-tab="templates">定型文</button>
     </nav>
 
     <div id="tab-items" class="tab">
       <input type="search" id="search" placeholder="商品名・ブランドなどで探す" aria-label="商品を探す">
+      <div class="item-count" data-count></div>
       <div id="itemList" class="list"></div>
       <div id="detail" hidden></div>
     </div>
 
     <div id="tab-register" class="tab" hidden>
+      <div class="item-count" data-count></div>
       <div id="registerIntro">
         <p class="small">メルカリに出品中の自分の商品ページ、またはその「編集」画面（いちばん正確）を開いて「このページを読み取る」を押すと、内容と写真を取り込みます。同じ商品をもう一度読み取ると、登録済みの内容を新しくします。</p>
         <button id="readPage">このページを読み取る</button>
@@ -91,11 +76,11 @@
 
     <div id="tab-friends" class="tab" hidden>
       <div id="ownerFriends">
-        <h2>友達を招待する</h2>
-        <p class="small">招待コードを作って友達に伝えてください（コード1つで1人・7日間有効。友達は3人まで）。友達はこのライブラリの商品を見て、コピー出品できます（あなたのデータの変更・削除はできません）。</p>
+        <h2>スタッフを招待する</h2>
+        <p class="small">招待コードを作ってスタッフに伝えてください（コード1つで1人・7日間有効。スタッフは3人まで）。スタッフはこのライブラリの商品を見て、コピー出品できます（あなたのデータの変更・削除はできません）。</p>
         <button id="createInvite">招待コードを作る</button>
         <div id="invites" class="list"></div>
-        <h2>参加している友達 <span id="friendCount" class="small muted"></span></h2>
+        <h2>参加しているスタッフ <span id="friendCount" class="small muted"></span></h2>
         <div id="members" class="list"></div>
       </div>
       <h2>招待コードで参加する</h2>
@@ -122,7 +107,6 @@
   <script src="src/core/item.js"></script>
   <script src="src/core/supa.js"></script>
   <script src="src/core/library.js"></script>
-  <script src="src/core/billing.js"></script>
   <script src="src/core/images.js"></script>
   <script src="src/platforms/mercari/adapter.js"></script>
   <script src="src/platforms/shops/adapter.js"></script>

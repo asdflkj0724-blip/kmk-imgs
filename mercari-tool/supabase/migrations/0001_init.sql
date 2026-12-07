@@ -4,7 +4,7 @@
 -- しくみ
 -- - ログインした人には、自分専用の「ライブラリ」（出品データの置き場）が1つずつ自動でできる
 -- - ライブラリの持ち主（owner）は出品データを登録・修正・削除できる
--- - 招待コードで入った友達（friend）は、そのライブラリの出品データを見てコピー出品できる（変更はできない）
+-- - 招待コードで入ったスタッフ（friend）は、そのライブラリの出品データを見てコピー出品できる（変更はできない）
 -- - 誰が何をコピー出品したかは記録しない
 -- - 写真は Storage の item-images（非公開）に「ライブラリID/商品ID/番号.jpg」で置く
 
@@ -23,6 +23,8 @@ create table public.libraries (
   id uuid primary key default gen_random_uuid(),
   owner_id uuid not null unique references public.profiles (id) on delete cascade,
   name text not null default 'マイライブラリ',
+  -- 登録できる商品の数の上限（変えるときは SQL Editor で update。持ち主は画面から変えられない）
+  max_items integer not null default 500 check (max_items between 1 and 100000),
   created_at timestamptz not null default now()
 );
 
@@ -95,7 +97,7 @@ language sql stable security definer set search_path = public as $$
   select exists (select 1 from libraries where id = lib and owner_id = auth.uid());
 $$;
 
--- 相手のメールアドレスを見てよいか：持ち主は参加している友達を、友達は持ち主を見られる（友達どうしは見えない）
+-- 相手のメールアドレスを見てよいか：持ち主は参加しているスタッフを、スタッフは持ち主を見られる（スタッフどうしは見えない）
 create or replace function public.shares_library(other uuid) returns boolean
 language sql stable security definer set search_path = public as $$
   select exists (
@@ -144,9 +146,29 @@ $$;
 create trigger items_touch before update on public.items
   for each row execute function public.touch_updated_at();
 
+-- 登録できる商品の数の上限。新しく登録するときだけ数える（登録済みの商品を新しくするのは、上限に関係なくできる）
+create or replace function public.check_item_limit() returns trigger
+language plpgsql security definer set search_path = public as $$
+declare
+  lim integer;
+  n integer;
+begin
+  -- 同時に登録しても上限を超えないよう、ライブラリの行を押さえてから数える
+  select max_items into lim from libraries where id = new.library_id for update;
+  select count(*) into n from items where library_id = new.library_id;
+  if n >= lim then
+    raise exception '登録できる商品は%件までです。新しく登録するには、使わなくなった商品を削除してください', lim;
+  end if;
+  return new;
+end;
+$$;
+
+create trigger items_limit before insert on public.items
+  for each row execute function public.check_item_limit();
+
 -- ---------------------------------------------------------------- 招待
 
--- 1つのライブラリに参加できる友達の数（将来、料金プランごとに変える場合はここを直す）
+-- 1つのライブラリに参加できるスタッフの数（将来、料金プランごとに変える場合はここを直す）
 create or replace function public.max_friends(lib uuid) returns integer
 language sql stable as $$
   select 3;
@@ -170,7 +192,7 @@ begin
     raise exception '招待コードは1日20個までです';
   end if;
   if friend_count(lib) >= max_friends(lib) then
-    raise exception '招待できる友達は%人までです。新しく招待するには、友達を1人外してください', max_friends(lib);
+    raise exception '招待できるスタッフは%人までです。新しく招待するには、スタッフを1人外してください', max_friends(lib);
   end if;
   c := upper(substr(translate(encode(gen_random_bytes(12), 'base64'), '+/=0O1Il', ''), 1, 8));
   insert into invites (library_id, code, created_by, max_uses)
@@ -179,7 +201,7 @@ begin
 end;
 $$;
 
--- 友達が招待コードでライブラリに入る
+-- スタッフが招待コードでライブラリに入る
 create or replace function public.join_library(invite_code text) returns uuid
 language plpgsql security definer set search_path = public as $$
 declare
@@ -199,7 +221,7 @@ begin
   -- 同時に参加しても人数を超えないよう、ライブラリの行を押さえてから数える
   perform 1 from libraries where id = inv.library_id for update;
   if friend_count(inv.library_id) >= max_friends(inv.library_id) then
-    raise exception 'このライブラリはもう満員です（友達は%人まで）。持ち主に確認してください', max_friends(inv.library_id);
+    raise exception 'このライブラリはもう満員です（スタッフは%人まで）。持ち主に確認してください', max_friends(inv.library_id);
   end if;
   insert into library_members (library_id, user_id, role)
     values (inv.library_id, auth.uid(), 'friend');
@@ -210,9 +232,10 @@ $$;
 
 -- 参加しているライブラリの一覧（持ち主の名前つき）
 create or replace function public.my_libraries()
-returns table (library_id uuid, name text, role text, owner_email text, owner_name text)
+returns table (library_id uuid, name text, role text, owner_email text, owner_name text, item_count integer, max_items integer)
 language sql stable security definer set search_path = public as $$
-  select l.id, l.name, m.role, p.email, p.display_name
+  select l.id, l.name, m.role, p.email, p.display_name,
+    (select count(*)::integer from items i where i.library_id = l.id), l.max_items
   from library_members m
   join libraries l on l.id = m.library_id
   join profiles p on p.id = l.owner_id
@@ -237,8 +260,11 @@ create policy profiles_update on public.profiles for update
 create policy libraries_select on public.libraries for select using (public.is_member(id));
 create policy libraries_update on public.libraries for update
   using (owner_id = auth.uid()) with check (owner_id = auth.uid());
+-- 持ち主が変えられるのは名前だけ（上限は変えられない）
+revoke update on public.libraries from anon, authenticated;
+grant update (name) on public.libraries to authenticated;
 
--- 自分の参加は見られる。持ち主はメンバー全員を見られ、友達を外せる。友達は自分で抜けられる
+-- 自分の参加は見られる。持ち主はメンバー全員を見られ、スタッフを外せる。スタッフは自分で抜けられる
 create policy members_select on public.library_members for select
   using (user_id = auth.uid() or public.is_owner(library_id));
 create policy members_delete on public.library_members for delete

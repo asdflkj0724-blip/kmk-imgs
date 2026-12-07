@@ -1,5 +1,5 @@
 -- データベースの決まりのテスト
--- A＝持ち主、B＝招待された友達、C＝関係ない人
+-- A＝持ち主、B＝招待されたスタッフ、C＝関係ない人
 \set ON_ERROR_STOP 1
 insert into auth.users (id, email) values
   ('00000000-0000-0000-0000-00000000000a', 'a@example.com'),
@@ -79,7 +79,7 @@ do $$ begin
 exception when insufficient_privilege then null;
 end $$;
 
--- ---- D：もう1人の友達。友達どうしはメールが見えない
+-- ---- D：もう1人のスタッフ。スタッフどうしはメールが見えない
 set request.jwt.claim.sub = '00000000-0000-0000-0000-00000000000d';
 select public.join_library(v) from ctx where k = 'codeD';
 do $$ begin
@@ -87,7 +87,7 @@ do $$ begin
   assert (select count(*) from public.items) = 1, 'D も出品データを見られる';
 end $$;
 
--- ---- E：3人目は入れる。F：4人目は入れない（友達は3人まで）
+-- ---- E：3人目は入れる。F：4人目は入れない（スタッフは3人まで）
 set request.jwt.claim.sub = '00000000-0000-0000-0000-00000000000e';
 select public.join_library(v) from ctx where k = 'codeE';
 set request.jwt.claim.sub = '00000000-0000-0000-0000-00000000000f';
@@ -119,7 +119,7 @@ exception when raise_exception then
   if sqlerrm like '%できてしまった%' then raise; end if;
 end $$;
 
--- ---- A：友達が見え、友達を外せる
+-- ---- A：スタッフが見え、スタッフを外せる
 set request.jwt.claim.sub = '00000000-0000-0000-0000-00000000000a';
 do $$ begin
   assert (select count(*) from public.library_members) = 3, 'A はメンバー（自分＋B＋D）を見られる';

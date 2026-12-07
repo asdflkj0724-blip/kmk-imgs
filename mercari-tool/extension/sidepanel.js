@@ -23,11 +23,10 @@ const state = {
   platform: 'mercari',
   tab: null, // 今開いているタブ { id, url }
   editor: null,
-  access: null, // 月額の状態（my_access の結果）
 };
 
 const adapter = () => FrimaPlatforms[state.platform] || FrimaPlatforms.mercari;
-/** 招待できる友達の数（データベースの max_friends と同じ） */
+/** 招待できるスタッフの数（データベースの max_friends と同じ） */
 const MAX_FRIENDS = 3;
 const isOwner = () => !!state.library && state.library.role === 'owner';
 
@@ -53,8 +52,6 @@ async function busy(btn, label, fn) {
     console.error(e);
     setStatus(e && e.message ? e.message : String(e), 'err');
     if (e && e.status === 401 && !(await supa.getSession())) showLogin();
-    // 使っている途中でお試しや支払いの期間が終わったとき
-    else if (state.access && e && (e.status === 403 || /ご利用期間/.test(e.message || ''))) loadAccess().catch(() => {});
   } finally {
     if (btn) {
       btn.disabled = false;
@@ -158,61 +155,9 @@ async function showMain() {
   $('login').hidden = true;
   $('main').hidden = false;
   $('account').textContent = state.session.email || 'ログイン中';
-  if (!(await loadAccess())) return;
   await Promise.all([loadLibraries(), loadTemplates()]);
 }
 
-// ---------------------------------------------------------------- 月額
-
-/** 自分の月額の状態を読み、画面に出す。使えるなら true */
-async function loadAccess() {
-  state.access = await lib.access();
-  const info = state.access ? FrimaBilling.describe(state.access) : null;
-  const ok = !info || info.ok; // 月額の仕組みを入れていないときは、そのまま使える
-  const canPay = !!CFG.paymentLinkUrl;
-  const canManage = !!(info && info.canManage && CFG.customerPortalUrl);
-  $('plan').hidden = !info || !info.ok;
-  if (info && info.ok) {
-    $('plan').className = 'plan small ' + info.kind;
-    $('planLabel').textContent = info.label;
-    $('planPay').hidden = !(info.kind === 'trial' && canPay);
-    $('planManage').hidden = !canManage;
-  }
-  $('paywall').hidden = ok;
-  $('workspace').hidden = !ok;
-  if (!ok) {
-    $('paywallTitle').textContent = info.label;
-    $('pay').disabled = !canPay;
-    $('pay').textContent = canPay ? 'お支払い（月額）に進む' : 'お支払いの準備中です（作者にお問い合わせください）';
-    $('manage').hidden = !canManage;
-  }
-  return ok;
-}
-
-function openPayment(e) {
-  if (e) e.preventDefault();
-  const url = FrimaBilling.paymentUrl(CFG.paymentLinkUrl, state.session);
-  if (!url) return setStatus('お支払いの準備中です。作者にお問い合わせください。', 'err');
-  chrome.tabs.create({ url });
-  setStatus('お支払いの画面を開きました。済んだら「お支払いが済んだので、確かめる」を押してください（反映まで少しかかることがあります）。', 'ok');
-}
-
-function openPortal(e) {
-  if (e) e.preventDefault();
-  const url = FrimaBilling.portalUrl(CFG.customerPortalUrl, state.session);
-  if (url) chrome.tabs.create({ url });
-}
-
-async function recheck() {
-  await busy($('recheck'), '確かめています…', async () => {
-    if (await loadAccess()) {
-      setStatus('お支払いを確かめました。ありがとうございます。', 'ok');
-      await Promise.all([loadLibraries(), loadTemplates()]);
-    } else {
-      setStatus('まだお支払いが確かめられません。少し待ってから、もう一度押してください。', 'err');
-    }
-  });
-}
 
 async function loadLibraries() {
   state.libraries = await lib.myLibraries();
@@ -221,7 +166,7 @@ async function loadLibraries() {
   const sel = $('library');
   sel.textContent = '';
   for (const l of state.libraries) {
-    const name = l.role === 'owner' ? 'マイライブラリ（自分）' : `${l.owner_name || l.owner_email || '友達'} さんのライブラリ`;
+    const name = l.role === 'owner' ? 'マイライブラリ（自分）' : `${l.owner_name || l.owner_email || 'スタッフ'} さんのライブラリ`;
     sel.append(h('option', { value: l.library_id }, name));
   }
   if (state.library) sel.value = state.library.library_id;
@@ -241,13 +186,42 @@ async function onLibraryChanged() {
 
 async function loadItems() {
   if (!state.library) return;
-  state.items = await lib.listItems(state.library.library_id);
+  const [items, libs] = await Promise.all([lib.listItems(state.library.library_id), lib.myLibraries().catch(() => null)]);
+  state.items = items;
+  // 登録した数と上限（数はデータベースで数えたもの）
+  const fresh = libs && libs.find((l) => l.library_id === state.library.library_id);
+  if (fresh) Object.assign(state.library, { item_count: fresh.item_count, max_items: fresh.max_items });
+  renderCount();
   const paths = state.items.map((x) => x.imagePaths[0]).filter((p) => p && !state.thumbs[p]);
   if (paths.length) {
     const urls = await lib.thumbs(paths).catch(() => []);
     paths.forEach((p, i) => (state.thumbs[p] = urls[i] || ''));
   }
   renderList();
+}
+
+/** 登録した商品の数を、上限と一緒に目で見て分かるように出す */
+function renderCount() {
+  const lb = state.library;
+  const n = lb && Number.isFinite(lb.item_count) ? lb.item_count : state.items.length;
+  const max = lb && lb.max_items;
+  for (const box of document.querySelectorAll('[data-count]')) {
+    box.textContent = '';
+    box.hidden = !lb;
+    if (!lb) continue;
+    if (!max) {
+      box.className = 'item-count';
+      box.append(h('div', { class: 'num' }, '登録した商品：', h('b', null, String(n)), '件'));
+      continue;
+    }
+    const rate = Math.min(1, n / max);
+    box.className = 'item-count' + (n >= max ? ' full' : rate >= 0.9 ? ' near' : '');
+    box.append(
+      h('div', { class: 'num' }, '登録した商品：', h('b', null, String(n)), `件 ／ 上限 ${max}件`),
+      h('div', { class: 'bar', role: 'progressbar', 'aria-valuemin': '0', 'aria-valuemax': String(max), 'aria-valuenow': String(n) }, h('span', { style: `width:${(rate * 100).toFixed(1)}%` })),
+      h('div', { class: 'small muted' }, n >= max ? '上限に達しました。新しく登録するには、使わなくなった商品を削除してください（登録済みの商品を読み取り直して新しくするのはできます）。' : `あと ${max - n}件 登録できます`)
+    );
+  }
 }
 
 function renderList() {
@@ -275,7 +249,7 @@ function renderList() {
   }
 }
 
-// ---------------------------------------------------------------- 商品の詳細（持ち主：編集／友達：コピー出品）
+// ---------------------------------------------------------------- 商品の詳細（持ち主：編集／スタッフ：コピー出品）
 
 const draftKey = (id) => `draft:${state.library ? state.library.library_id : ''}:${id || 'new'}`;
 
@@ -345,7 +319,7 @@ async function openDetail(item) {
         closeDetail();
       }),
     onDelete: async (it) => {
-      if (!confirm(`「${it.title}」を削除します。友達も使えなくなります。よろしいですか？`)) return;
+      if (!confirm(`「${it.title}」を削除します。スタッフも使えなくなります。よろしいですか？`)) return;
       await busy(null, '', async () => {
         await lib.deleteItem(item);
         setStatus('削除しました', 'ok');
@@ -442,7 +416,7 @@ async function openRegister(item, images, note, existing) {
     onChange: existing ? null : (it) => saveDraft('new', it),
     onFill: (it, imgs, btn) => fillSellPage(it, imgs, btn),
     onDelete: async () => {
-      if (!existing || !confirm(`「${existing.title}」を削除します。友達も使えなくなります。よろしいですか？`)) return;
+      if (!existing || !confirm(`「${existing.title}」を削除します。スタッフも使えなくなります。よろしいですか？`)) return;
       await busy(null, '', async () => {
         await lib.deleteItem(existing);
         setStatus('削除しました', 'ok');
@@ -456,7 +430,7 @@ async function openRegister(item, images, note, existing) {
         if (existing) it.id = existing.id;
         await lib.saveItem(state.library.library_id, it, imgs, (i, n) => (btn.textContent = `写真を送っています（${i}/${n}）…`));
         await settings.storage.remove(draftKey('new'));
-        setStatus(existing ? '新しい内容に置き換えました。' : 'ライブラリに登録しました。友達も使えるようになりました。', 'ok');
+        setStatus(existing ? '新しい内容に置き換えました。' : 'ライブラリに登録しました。スタッフも使えるようになりました。', 'ok');
         closeRegister();
         await loadItems();
       }),
@@ -516,7 +490,7 @@ async function readPage() {
   });
 }
 
-// ---------------------------------------------------------------- 友達
+// ---------------------------------------------------------------- スタッフ
 
 async function loadFriends() {
   if (!state.library || !isOwner()) return;
@@ -541,7 +515,7 @@ async function loadFriends() {
   const friends = members.filter((m) => m.role === 'friend');
   $('friendCount').textContent = `（${friends.length}／${MAX_FRIENDS}人）`;
   $('createInvite').disabled = friends.length >= MAX_FRIENDS;
-  $('createInvite').title = friends.length >= MAX_FRIENDS ? '友達は3人までです。新しく招待するには1人外してください' : '';
+  $('createInvite').title = friends.length >= MAX_FRIENDS ? 'スタッフは3人までです。新しく招待するには1人外してください' : '';
   if (!friends.length) mem.append(h('p', { class: 'small muted' }, 'まだ誰も参加していません'));
   for (const m of friends)
     mem.append(
@@ -569,7 +543,7 @@ async function createInvite() {
   await busy($('createInvite'), '作っています…', async () => {
     const code = await lib.createInvite(1);
     await copyText(code, '招待コード');
-    setStatus(`招待コード ${code} を作り、コピーしました。友達に伝えてください。`, 'ok');
+    setStatus(`招待コード ${code} を作り、コピーしました。スタッフに伝えてください。`, 'ok');
     loadFriends();
   });
 }
@@ -745,19 +719,6 @@ $('createInvite').addEventListener('click', createInvite);
 $('join').addEventListener('click', join);
 $('leave').addEventListener('click', leave);
 $('addTemplate').addEventListener('click', addTemplate);
-$('pay').addEventListener('click', openPayment);
-$('planPay').addEventListener('click', openPayment);
-$('manage').addEventListener('click', openPortal);
-$('planManage').addEventListener('click', openPortal);
-$('recheck').addEventListener('click', recheck);
-
-// パネルに戻ってきたとき（支払いのあとなど）、月額の状態を読み直す
-document.addEventListener('visibilitychange', async () => {
-  if (document.visibilityState !== 'visible' || !state.access || $('main').hidden) return;
-  const wasOk = !$('workspace').hidden;
-  const ok = await loadAccess().catch(() => wasOk);
-  if (ok && !wasOk) await busy(null, '', () => Promise.all([loadLibraries(), loadTemplates()]));
-});
 
 chrome.tabs.onActivated.addListener(() => refreshContext());
 chrome.tabs.onUpdated.addListener((id, info) => {

@@ -20,7 +20,7 @@
         library_id: `eq.${libraryId}`,
         archived: 'eq.false',
         order: 'updated_at.desc',
-        limit: 500,
+        limit: 5000,
       });
       return (rows || []).map(I.fromRow);
     }
@@ -69,7 +69,7 @@
     const thumbs = (paths) => files.signedUrls(BUCKET, paths, 3600);
     const downloadImage = (path) => files.download(BUCKET, path);
 
-    // ---- 友達 ----
+    // ---- スタッフ ----
     const createInvite = (maxUses) => db.rpc('create_invite', { max_uses: maxUses || 1 });
     const joinLibrary = (code) => db.rpc('join_library', { invite_code: String(code || '').trim() });
 
@@ -111,20 +111,7 @@
     }
     const deleteTemplate = (id) => db.remove('templates', { id: `eq.${id}` });
 
-    // ---- 月額 ----
-    /** 自分が今使えるか（my_access がない＝月額の仕組みを入れていないときは null） */
-    async function access() {
-      try {
-        const rows = await db.rpc('my_access');
-        return (Array.isArray(rows) ? rows[0] : rows) || null;
-      } catch (e) {
-        if (e && (e.status === 404 || (e.body && e.body.code === 'PGRST202'))) return null;
-        throw e;
-      }
-    }
-
     return {
-      access,
       myLibraries,
       listItems,
       saveItem,
