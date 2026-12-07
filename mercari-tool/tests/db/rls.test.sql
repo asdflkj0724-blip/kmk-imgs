@@ -5,12 +5,14 @@ insert into auth.users (id, email) values
   ('00000000-0000-0000-0000-00000000000a', 'a@example.com'),
   ('00000000-0000-0000-0000-00000000000b', 'b@example.com'),
   ('00000000-0000-0000-0000-00000000000c', 'c@example.com'),
-  ('00000000-0000-0000-0000-00000000000d', 'd@example.com');
+  ('00000000-0000-0000-0000-00000000000d', 'd@example.com'),
+  ('00000000-0000-0000-0000-00000000000e', 'e@example.com'),
+  ('00000000-0000-0000-0000-00000000000f', 'f@example.com');
 
 -- 登録すると、自分のライブラリと持ち主の参加ができる
 do $$ begin
-  assert (select count(*) from public.libraries) = 4, 'ライブラリが1人1つずつできる';
-  assert (select count(*) from public.library_members where role = 'owner') = 4, '持ち主として参加';
+  assert (select count(*) from public.libraries) = 6, 'ライブラリが1人1つずつできる';
+  assert (select count(*) from public.library_members where role = 'owner') = 6, '持ち主として参加';
 end $$;
 
 create temp table ctx (k text primary key, v text);
@@ -24,6 +26,8 @@ insert into public.items (library_id, created_by, title, price)
   select v::uuid, auth.uid(), 'ニット セーター', 3000 from ctx where k = 'libA';
 insert into ctx values ('code', public.create_invite(1));
 insert into ctx values ('codeD', public.create_invite(1));
+insert into ctx values ('codeE', public.create_invite(1));
+insert into ctx values ('codeF', public.create_invite(1));
 insert into storage.objects (bucket_id, name)
   select 'item-images', v || '/x/1.jpg' from ctx where k = 'libA';
 do $$ begin
@@ -81,6 +85,29 @@ select public.join_library(v) from ctx where k = 'codeD';
 do $$ begin
   assert (select count(*) from public.profiles) = 2, 'D に見えるのは自分と持ち主だけ（B は見えない）';
   assert (select count(*) from public.items) = 1, 'D も出品データを見られる';
+end $$;
+
+-- ---- E：3人目は入れる。F：4人目は入れない（友達は3人まで）
+set request.jwt.claim.sub = '00000000-0000-0000-0000-00000000000e';
+select public.join_library(v) from ctx where k = 'codeE';
+set request.jwt.claim.sub = '00000000-0000-0000-0000-00000000000f';
+do $$ begin
+  perform public.join_library((select v from ctx where k = 'codeF'));
+  raise exception '4人目が参加できてしまった';
+exception when raise_exception then
+  if sqlerrm not like '%満員%' then raise; end if;
+end $$;
+set request.jwt.claim.sub = '00000000-0000-0000-0000-00000000000a';
+do $$ begin
+  perform public.create_invite(1);
+  raise exception '満員なのに招待コードを作れてしまった';
+exception when raise_exception then
+  if sqlerrm not like '%3人まで%' then raise; end if;
+end $$;
+-- E を外すと、また招待できる
+delete from public.library_members where user_id = '00000000-0000-0000-0000-00000000000e';
+do $$ begin
+  assert length(public.create_invite(1)) = 8, '1人外すとまた招待できる';
 end $$;
 
 -- ---- C：使い終わった招待コード（1回限り）では入れない

@@ -146,6 +146,17 @@ create trigger items_touch before update on public.items
 
 -- ---------------------------------------------------------------- 招待
 
+-- 1つのライブラリに参加できる友達の数（将来、料金プランごとに変える場合はここを直す）
+create or replace function public.max_friends(lib uuid) returns integer
+language sql stable as $$
+  select 3;
+$$;
+
+create or replace function public.friend_count(lib uuid) returns integer
+language sql stable security definer set search_path = public as $$
+  select count(*)::integer from library_members where library_id = lib and role = 'friend';
+$$;
+
 -- 持ち主が招待コードを作る（8文字・7日間有効）
 create or replace function public.create_invite(max_uses integer default 1) returns text
 language plpgsql security definer set search_path = public as $$
@@ -157,6 +168,9 @@ begin
   if lib is null then raise exception 'ライブラリがありません'; end if;
   if (select count(*) from invites where library_id = lib and created_at > now() - interval '1 day') >= 20 then
     raise exception '招待コードは1日20個までです';
+  end if;
+  if friend_count(lib) >= max_friends(lib) then
+    raise exception '招待できる友達は%人までです。新しく招待するには、友達を1人外してください', max_friends(lib);
   end if;
   c := upper(substr(translate(encode(gen_random_bytes(12), 'base64'), '+/=0O1Il', ''), 1, 8));
   insert into invites (library_id, code, created_by, max_uses)
@@ -179,8 +193,16 @@ begin
   if exists (select 1 from libraries where id = inv.library_id and owner_id = auth.uid()) then
     raise exception '自分のライブラリには参加できません';
   end if;
+  if exists (select 1 from library_members where library_id = inv.library_id and user_id = auth.uid()) then
+    return inv.library_id; -- もう参加している
+  end if;
+  -- 同時に参加しても人数を超えないよう、ライブラリの行を押さえてから数える
+  perform 1 from libraries where id = inv.library_id for update;
+  if friend_count(inv.library_id) >= max_friends(inv.library_id) then
+    raise exception 'このライブラリはもう満員です（友達は%人まで）。持ち主に確認してください', max_friends(inv.library_id);
+  end if;
   insert into library_members (library_id, user_id, role)
-    values (inv.library_id, auth.uid(), 'friend') on conflict do nothing;
+    values (inv.library_id, auth.uid(), 'friend');
   update invites set uses = uses + 1 where id = inv.id;
   return inv.library_id;
 end;

@@ -26,6 +26,8 @@ const state = {
 };
 
 const adapter = () => FrimaPlatforms[state.platform] || FrimaPlatforms.mercari;
+/** 招待できる友達の数（データベースの max_friends と同じ） */
+const MAX_FRIENDS = 3;
 const isOwner = () => !!state.library && state.library.role === 'owner';
 
 // ---------------------------------------------------------------- 画面の道具
@@ -478,6 +480,9 @@ async function loadFriends() {
   const mem = $('members');
   mem.textContent = '';
   const friends = members.filter((m) => m.role === 'friend');
+  $('friendCount').textContent = `（${friends.length}／${MAX_FRIENDS}人）`;
+  $('createInvite').disabled = friends.length >= MAX_FRIENDS;
+  $('createInvite').title = friends.length >= MAX_FRIENDS ? '友達は3人までです。新しく招待するには1人外してください' : '';
   if (!friends.length) mem.append(h('p', { class: 'small muted' }, 'まだ誰も参加していません'));
   for (const m of friends)
     mem.append(
