@@ -63,32 +63,33 @@ test('JSON-LD がないページでも、画面の文字から読める', async 
   await page.close();
 });
 
-test('編集画面から読む：入力欄に入っている今の内容をそのまま読む（まだ選んでいない項目は空）', async () => {
+test('本物の編集画面から読む：入力欄・選んだ項目・写真（参考ツールの部品とは混ざらない）', async () => {
   const page = await open('mercari_edit.html', 'https://jp.mercari.com/sell/edit/m57551859211');
   const r = await page.evaluate(() => FrimaMercariPage.readEditForm(document));
   assert.equal(r.isOwn, true);
-  assert.equal(r.item.title, 'ウール ニット セーター グレー');
-  assert.equal(r.item.description, '前から書いてあった説明');
-  assert.equal(r.item.price, '3000');
-  assert.deepEqual(r.item.category, ['レディース', 'トップス', 'ニット/セーター']);
-  assert.equal(r.item.brand, 'ユニクロ');
-  assert.equal(r.item.condition, '目立った傷や汚れなし');
-  assert.equal(r.item.shippingPayer, '送料込み(出品者負担)');
+  assert.equal(r.item.title, 'テスト用の商品名 サンプル 学習参考書 最新版');
+  assert.equal(r.item.description, 'テスト用の説明文です。\n\n実際の出品の文章は、公開する見本に入れないよう置き換えています。');
+  assert.equal(r.item.price, '3980');
+  assert.deepEqual(r.item.category, ['本・雑誌・漫画', '本', '語学・辞書・学習参考書']);
+  assert.equal(r.item.condition, '新品、未使用');
   assert.equal(r.item.shippingMethod, 'らくらくメルカリ便');
-  assert.equal(r.item.shipFrom, '東京都');
-  assert.equal(r.item.daysToShip, '', 'まだ選んでいない項目は空');
-  assert.deepEqual(r.images, [
-    'https://static.mercdn.net/item/detail/orig/photos/m57551859211_1.jpg',
-    'https://static.mercdn.net/item/detail/orig/photos/m57551859211_2.jpg',
-  ]);
-  // 何も選んでいない出品画面では、「〜を選択する」の文字を値として読まない
-  const blank = await open('mercari_sell.html', 'https://jp.mercari.com/sell/create');
-  const b = await blank.evaluate(() => FrimaMercariPage.readEditForm(document));
-  assert.deepEqual(b.item.category, []);
-  assert.equal(b.item.brand, '');
-  assert.equal(b.item.shippingMethod, '');
-  assert.equal(b.item.condition, '');
-  await blank.close();
+  assert.equal(r.item.shippingPayer, '送料込み(出品者負担)');
+  assert.equal(r.item.shipFrom, '沖縄県');
+  assert.equal(r.item.daysToShip, '1~2日で発送');
+  assert.equal(r.item.brand, '', 'この商品（本）にはブランドの欄がない');
+  assert.equal(r.images.length, 11, '写真11枚');
+  assert.ok(r.images.every((x) => x.startsWith('data:image/')), 'ページの中の画像データをそのまま使う');
+  await page.close();
+});
+
+test('何も入っていない出品画面からは、何も読まない（「変更する」などの文字を値にしない）', async () => {
+  const page = await open('mercari_sell.html', 'https://jp.mercari.com/sell/create');
+  const r = await page.evaluate(() => FrimaMercariPage.readEditForm(document));
+  assert.deepEqual(
+    [r.item.title, r.item.description, r.item.price, r.item.category, r.item.condition, r.item.shippingMethod, r.item.shippingPayer, r.item.shipFrom, r.item.daysToShip],
+    ['', '', '', [], '', '', '', '', '']
+  );
+  assert.deepEqual(r.images, []);
   await page.close();
 });
 
@@ -99,88 +100,103 @@ test('他の人の出品は「自分の出品ではない」と分かる', async
   await page.close();
 });
 
-test('出品画面に入れる：入っている欄は変えない・ボタンやリンクは押さない・選べないものは知らせる', async () => {
+test('出品画面に入れる：入っている欄は変えない・ボタンやリンクは押さない・別の画面で選ぶ項目は知らせる', async () => {
   const page = await open('mercari_sell.html', 'https://jp.mercari.com/sell/create');
+  await page.evaluate(() => {
+    document.querySelector('textarea[name=description]').value = '前から書いてあった説明';
+  });
   const tiny = Buffer.from('/9j/4AAQSkZJRgABAQ==', 'base64').toString('base64');
   const r = await page.evaluate(
     (img) =>
       FrimaMercariPage.fill(
         document,
         {
-          title: 'ウール ニット セーター グレー',
+          title: 'テスト用の商品名 サンプル 学習参考書 最新版',
           description: '新しい説明',
-          price: 3000,
-          category: ['レディース', 'トップス', 'ニット/セーター'],
-          brand: 'UNIQLO',
-          condition: '目立った傷や汚れなし',
+          price: 3980,
+          category: ['本・雑誌・漫画', '本', '語学・辞書・学習参考書'],
+          brand: '',
+          condition: '新品、未使用',
           shippingPayer: '送料込み(出品者負担)',
           shippingMethod: 'らくらくメルカリ便',
-          shipFrom: '東京都',
+          shipFrom: '沖縄県',
           daysToShip: '1~2日で発送',
         },
         [{ base64: img, name: 'p_01.jpg', type: 'image/jpeg' }, { base64: img, name: 'p_02.jpg', type: 'image/jpeg' }]
       ),
     tiny
   );
-  assert.deepEqual(r.filled, ['写真（2枚）', '商品名', '販売価格', '商品の状態', '配送料の負担', '発送元の地域', '発送までの日数']);
+  assert.deepEqual(r.filled, ['写真（2枚）', '商品名', '販売価格', '配送料の負担', '発送元の地域', '発送までの日数']);
   assert.deepEqual(r.skipped, ['商品の説明']);
   assert.deepEqual(r.manual, [
-    'カテゴリー：レディース > トップス > ニット/セーター',
-    'ブランド：「UNIQLO」を選んでください',
-    '配送の方法：「らくらくメルカリ便」を選んでください',
+    'カテゴリー：「本・雑誌・漫画 > 本 > 語学・辞書・学習参考書」を選んでください（「カテゴリー」を押すと選ぶ画面が開きます）',
+    '商品の状態：「新品、未使用」を選んでください（「商品の状態」を押すと選ぶ画面が開きます）',
+    '配送の方法：「らくらくメルカリ便」を選んでください（「配送の方法」を押すと選ぶ画面が開きます）',
   ]);
   const v = await page.evaluate(() => ({
-    t: document.getElementById('t').value,
-    d: document.getElementById('d').value,
-    p: document.getElementById('p').value,
-    cond: document.getElementById('cond').value,
-    payer: document.getElementById('payer').value,
-    area: document.getElementById('area').value,
-    days: document.getElementById('days').value,
-    files: Array.from(document.getElementById('photos').files).map((f) => f.name),
+    t: document.querySelector('[name=name]').value,
+    d: document.querySelector('textarea[name=description]').value,
+    p: document.querySelector('[name=price]').value,
+    payer: document.querySelector('[name=shippingPayer]').value,
+    area: document.querySelector('[name=shippingFromArea]').value,
+    days: document.querySelector('[name=shippingDuration]').value,
+    files: Array.from(document.querySelector('[data-testid=photo-upload]').files).map((f) => f.name),
+    templates: Array.from(document.querySelectorAll('details[id^=furima-assist] textarea')).map((x) => x.value),
     clicked: window.__clicked,
     events: window.__events,
     banner: document.getElementById('frima-copy-banner').textContent,
   }));
-  assert.equal(v.t, 'ウール ニット セーター グレー');
+  assert.equal(v.t, 'テスト用の商品名 サンプル 学習参考書 最新版');
   assert.equal(v.d, '前から書いてあった説明', '自分で入れた内容は消さない');
-  assert.equal(v.p, '3000');
-  assert.equal(v.cond, '3', 'カテゴリーの見出しの下にある「商品の状態」の欄を、カテゴリーと間違えない');
+  assert.equal(v.p, '3980');
   assert.equal(v.payer, '2');
-  assert.equal(v.area, '13');
+  assert.equal(v.area, '47');
   assert.equal(v.days, '1');
   assert.deepEqual(v.files, ['p_01.jpg', 'p_02.jpg']);
-  assert.equal(v.clicked, null, '出品する・下書き・選択のリンクは押さない');
-  assert.ok(v.events.includes('t') && v.events.includes('cond') && v.events.includes('photos'), '画面に変更を知らせる');
+  assert.deepEqual(v.templates, ['', ''], '参考ツールの定型文の欄には入れない');
+  assert.equal(v.clicked, null, '出品する・変更する・選ぶ画面へのリンクは押さない');
+  assert.deepEqual(v.events.sort(), ['name', 'photos', 'price', 'shippingDuration', 'shippingFromArea', 'shippingPayer'].sort(), '画面に変更を知らせる');
   assert.match(v.banner, /『出品する』はご自身で押してください/);
 
   // もう一度押しても、入っている欄は変えない
-  const r2 = await page.evaluate(() => FrimaMercariPage.fill(document, { title: '別の名前', price: 5000, condition: '新品、未使用' }, []));
+  const r2 = await page.evaluate(() => FrimaMercariPage.fill(document, { title: '別の名前', price: 5000, shipFrom: '東京都' }, []));
   assert.deepEqual(r2.filled, []);
-  assert.deepEqual(r2.skipped, ['商品名', '販売価格', '商品の状態']);
-  assert.equal(await page.evaluate(() => document.getElementById('t').value), 'ウール ニット セーター グレー');
+  assert.deepEqual(r2.skipped, ['商品名', '販売価格', '発送元の地域']);
+  await page.close();
+});
+
+test('編集画面のように、もう選ばれている項目・写真は変えない', async () => {
+  const page = await open('mercari_edit.html', 'https://jp.mercari.com/sell/edit/m57551859211');
+  const r = await page.evaluate(() =>
+    FrimaMercariPage.fill(document, { category: ['ファッション'], condition: '未使用に近い', shippingMethod: 'ゆうゆうメルカリ便' }, [{ base64: 'AAAA', name: 'x.jpg' }])
+  );
+  assert.deepEqual(r.filled, []);
+  assert.deepEqual(r.skipped, ['写真', 'カテゴリー', '商品の状態', '配送の方法']);
   await page.close();
 });
 
 test('選択肢に同じ名前がないときは、勝手に選ばずに知らせる', async () => {
   const page = await open('mercari_sell.html', 'https://jp.mercari.com/sell/create');
-  const r = await page.evaluate(() => FrimaMercariPage.fill(document, { condition: 'きれい', shipFrom: '北海道' }, []));
-  assert.deepEqual(r.filled, []);
-  assert.equal(r.manual.length, 2);
-  assert.match(r.manual[0], /商品の状態：「きれい」を選んでください/);
-  assert.equal(await page.evaluate(() => document.getElementById('cond').value), '');
+  const r = await page.evaluate(() => FrimaMercariPage.fill(document, { shipFrom: '大阪', daysToShip: '翌日発送' }, []));
+  assert.deepEqual(r.filled, ['発送元の地域'], '「大阪」は「大阪府」の1つだけに合うので選ぶ');
+  assert.deepEqual(r.manual, ['発送までの日数：「翌日発送」を選んでください（選択肢に同じ名前がありませんでした）']);
+  assert.equal(await page.evaluate(() => document.querySelector('[name=shippingDuration]').value), '');
   await page.close();
 });
 
 test('目印の上書き（設定画面の JSON）で、見つけ方を変えられる', async () => {
   const page = await open('mercari_sell.html', 'https://jp.mercari.com/sell/create');
+  // メルカリが目印（name）と見出しを変えた、という想定
   await page.evaluate(() => {
-    document.querySelector('label[for=t]').textContent = '名前（変わった見出し）';
-    document.querySelector('label[for=t]').closest('section').querySelector('h2').textContent = 'タイトルと説明';
+    const el = document.querySelector('[name=name]');
+    el.setAttribute('name', 'itemTitle');
+    el.closest('[data-testid=input-name]').removeAttribute('data-testid');
+    for (const h of document.querySelectorAll('h2')) if (h.textContent.trim() === '商品名') h.textContent = 'タイトル';
   });
   const r1 = await page.evaluate(() => FrimaMercariPage.fill(document, { title: 'A' }, []));
-  assert.deepEqual(r1.filled, [], '見出しが変わると見つからない');
-  const r2 = await page.evaluate(() => FrimaMercariPage.fill(document, { title: 'A' }, [], { sell: { title: { selectors: ['#t'] } } }));
+  assert.deepEqual(r1.filled, [], '目印と見出しが変わると見つからない');
+  assert.deepEqual(r1.manual, ['商品名：A'], '見つからないことを知らせる');
+  const r2 = await page.evaluate(() => FrimaMercariPage.fill(document, { title: 'A' }, [], { sell: { title: { selectors: ['input[name=itemTitle]'] } } }));
   assert.deepEqual(r2.filled, ['商品名']);
   await page.close();
 });

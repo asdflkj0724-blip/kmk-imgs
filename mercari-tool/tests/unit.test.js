@@ -108,7 +108,7 @@ test('目印の上書きは、入っている項目だけ置き換える', () =>
   assert.deepEqual(merged.sell.title.selectors, ['#new']);
   assert.deepEqual(merged.sell.title.headings, ['商品名'], '見出しは元のまま');
   assert.deepEqual(merged.sell.price, Fields.FIELDS.sell.price);
-  assert.deepEqual(Fields.FIELDS.sell.title.selectors, ['input[name="name"]'], '元のデータは変えない');
+  assert.deepEqual(Fields.FIELDS.sell.title.selectors, ['input[name="name"]', '[data-testid="input-name"] input'], '元のデータは変えない');
   assert.equal(Fields.merge(Fields.FIELDS, null), Fields.FIELDS);
 });
 

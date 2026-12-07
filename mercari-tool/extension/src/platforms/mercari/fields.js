@@ -3,7 +3,7 @@
  * 画面が変わったときは、ここを直すか、設定画面の「目印の上書き」に同じ形の JSON を入れる
  * （拡張機能を作り直さずに直せる）。
  *
- * ※ selectors は、本物の画面を保存した HTML をいただいてから確かめて直す（今は見出しの文字で探すのが主）。
+ * ※ 出品画面の目印は、2026年12月に保存した本物の「商品の情報を編集」画面で確かめたもの。商品ページの目印は未確認（見本は手で再現）。
  */
 (function (root) {
   'use strict';
@@ -11,19 +11,24 @@
   const FIELDS = {
     version: 1,
     sell: {
-      title: { selectors: ['input[name="name"]'], headings: ['商品名'] },
+      // ※ 2026年12月に保存した「商品の情報を編集」画面で確かめた目印（出品画面も同じ作りの見込み）
+      title: { selectors: ['input[name="name"]', '[data-testid="input-name"] input'], headings: ['商品名'] },
       description: { selectors: ['textarea[name="description"]'], headings: ['商品の説明'] },
-      price: { selectors: ['input[name="price"]'], headings: ['販売価格'] },
-      condition: { selectors: ['select[name="itemCondition"]'], headings: ['商品の状態'] },
+      price: { selectors: ['input[name="price"]', '[data-testid="price-text-input"]'], headings: ['販売価格'] },
       shippingPayer: { selectors: ['select[name="shippingPayer"]'], headings: ['配送料の負担'] },
-      shippingMethod: { selectors: ['select[name="shippingMethod"]'], headings: ['配送の方法'] },
       shipFrom: { selectors: ['select[name="shippingFromArea"]'], headings: ['発送元の地域'] },
       daysToShip: { selectors: ['select[name="shippingDuration"]'], headings: ['発送までの日数'] },
-      category: { selectors: ['select[name="category"]'], headings: ['カテゴリー'] },
+      // 以下の3つは、押すと別の画面（/sell/categories など）が開いて選ぶ作り。今の値は文字で出ている
+      category: { items: '[data-testid="sell-category"] [role="listitem"]', headings: ['カテゴリー'] },
+      condition: { display: '[data-testid="item-condition"]', headings: ['商品の状態'] },
+      shippingMethod: { display: '[data-testid="shipping-method-link"]', headings: ['配送の方法'] },
+      // ブランドは、カテゴリーによって出る（本などでは出ない）。作りは未確認のため見出しで探す
       brand: { selectors: ['input[name="brand"]'], headings: ['ブランド'] },
-      images: { selectors: ['input[type="file"][accept*="image"]', 'input[type="file"]'], headings: ['出品画像', '商品画像'] },
+      images: { selectors: ['input[data-testid="photo-upload"]', 'input[type="file"][accept*="image"]'], headings: ['出品画像'] },
       /** 写真がもう入っているかを見る目印 */
-      imagePreviews: ['[data-testid="image-preview"] img', 'img[src^="blob:"]'],
+      imagePreviews: ['[data-testid="photo-thumbnail"]', '[data-testid^="image-list-item-"]'],
+      /** 編集画面の写真 */
+      photoImages: '[data-testid="photo-thumbnail"] img',
     },
     item: {
       /** 自分の出品のときだけ出るボタンの文字 */

@@ -132,7 +132,10 @@
     ['description', '商品の説明'],
     ['price', '販売価格'],
   ];
+  /** 選ぶ項目。メルカリでは「カテゴリー」「商品の状態」「配送の方法」は別の画面で選ぶ作り（display で今の値を読む） */
   const CHOICE_KEYS = [
+    ['category', 'カテゴリー'],
+    ['brand', 'ブランド'],
     ['condition', '商品の状態'],
     ['shippingPayer', '配送料の負担'],
     ['shippingMethod', '配送の方法'],
@@ -140,7 +143,48 @@
     ['daysToShip', '発送までの日数'],
   ];
 
-  function fillText(doc, spec, key, label, value, report, all) {
+  /** 「カテゴリーを選択する」のような、まだ選んでいないときの文字 */
+  const PLACEHOLDER = /選択する|選択してください|選んでください|未選択|^-+$/;
+  const NOT_VALUE = /^(変更する|任意|必須|\(任意\)|\(必須\))$/;
+
+  function ownText(el) {
+    return Array.from(el.childNodes)
+      .filter((n) => n.nodeType === 3)
+      .map((n) => n.textContent)
+      .join('')
+      .replace(/\s+/g, ' ')
+      .trim();
+  }
+
+  /**
+   * 別の画面で選ぶ項目の、今の値（画面に文字で出ている）。
+   * spec.display：値が出ている囲み／spec.items：値が並びのとき（カテゴリー）の1つずつ
+   */
+  function shownValue(doc, spec) {
+    if (!spec) return '';
+    if (spec.items) {
+      const parts = Array.from(doc.querySelectorAll(spec.items)).map(ownText).filter(Boolean);
+      return parts.length ? parts.join(' > ') : '';
+    }
+    const box = spec.display && doc.querySelector(spec.display);
+    if (!box) return '';
+    const heads = (spec.headings || []).map((x) => x.replace(/\s/g, ''));
+    for (const el of box.querySelectorAll('*')) {
+      if (el.closest('a, button')) continue; // 「変更する」やキャンペーンの案内（リンク）は値ではない
+      const t = ownText(el);
+      if (!t || NOT_VALUE.test(t) || heads.includes(t.replace(/\s/g, ''))) continue;
+      return PLACEHOLDER.test(t) ? '' : t;
+    }
+    return '';
+  }
+
+  function controlValue(el) {
+    if (!el) return '';
+    if (el.tagName === 'SELECT') return F.hasSelection(el) ? el.options[el.selectedIndex].textContent.trim() : '';
+    return String(el.value || '').trim();
+  }
+
+  function fillText(doc, spec, label, value, report, all) {
     if (value === null || value === undefined || String(value).trim() === '') return;
     const el = F.findControl(doc, spec, F.TEXT_SELECTOR, all);
     if (!el) return report.manual.push(`${label}：${value}`);
@@ -150,27 +194,33 @@
   }
 
   function fillChoice(doc, spec, label, value, report, all) {
-    if (!value) return;
+    const want = Array.isArray(value) ? value.join(' > ') : value;
+    if (!want) return;
+    // 別の画面で選ぶ項目：もう選ばれていれば変えない。選ばれていなければ、手で選んでもらう（勝手に別の画面へ移らない）
+    if (spec.display || spec.items) {
+      if (shownValue(doc, spec)) return report.skipped.push(label);
+      return report.manual.push(`${label}：「${want}」を選んでください（「${label}」を押すと選ぶ画面が開きます）`);
+    }
     const select = F.findControl(doc, spec, 'select', all);
     if (select) {
       if (F.hasSelection(select)) return report.skipped.push(label);
-      if (F.chooseSelect(select, value)) return report.filled.push(label);
-      return report.manual.push(`${label}：「${value}」を選んでください（選択肢に同じ名前がありませんでした）`);
+      const last = Array.isArray(value) ? value[value.length - 1] : value;
+      if (F.chooseSelect(select, last)) return report.filled.push(label);
+      return report.manual.push(`${label}：「${want}」を選んでください（選択肢に同じ名前がありませんでした）`);
     }
-    // ラジオボタンの組
     const radio = F.findControl(doc, { headings: spec.headings }, 'input[type=radio]', all);
     if (radio) {
       const group = radio.closest('fieldset, [role=radiogroup]') || radio.parentElement.parentElement || radio.parentElement;
       if (group.querySelector('input[type=radio]:checked')) return report.skipped.push(label);
-      if (F.chooseRadio(group, value)) return report.filled.push(label);
+      if (F.chooseRadio(group, want)) return report.filled.push(label);
     }
-    report.manual.push(`${label}：「${value}」を選んでください`);
+    report.manual.push(`${label}：「${want}」を選んでください`);
   }
 
   function fillImages(doc, cfg, images, report, all) {
     if (!images || !images.length) return;
     const input = F.findControl(doc, cfg.images, 'input[type=file]', all);
-    if (!input) return report.manual.push(`写真：${images.length}枚を手で追加してください（ダウンロードは拡張機能の画面から）`);
+    if (!input) return report.manual.push(`写真：${images.length}枚を手で追加してください（拡張機能の「写真を保存」で保存できます）`);
     const existing = cfg.imagePreviews.some((s) => {
       try {
         return doc.querySelector(s);
@@ -194,19 +244,18 @@
     // すべての項目の見出し（別の項目の欄を間違って使わないため）
     const all = Object.values(cfg).flatMap((v) => (v && v.headings) || []);
     fillImages(doc, cfg, images, report, all);
-    for (const [key, label] of TEXT_KEYS) fillText(doc, cfg[key], key, label, values[key], report, all);
-
-    // カテゴリー・ブランドは、メルカリでは別の画面で選ぶ作りのことが多い。選ぶ欄がふつうの選択欄のときだけ入れる
-    const cat = (values.category || []).join(' > ');
-    if (cat) {
-      const sel = F.findControl(doc, cfg.category, 'select', all);
-      if (sel && !F.hasSelection(sel) && F.chooseSelect(sel, values.category[values.category.length - 1])) report.filled.push('カテゴリー');
-      else report.manual.push(`カテゴリー：${cat}`);
+    for (const [key, label] of TEXT_KEYS) fillText(doc, cfg[key], label, values[key], report, all);
+    for (const [key, label] of CHOICE_KEYS) {
+      if (key === 'brand' && !cfg.brand.display && !cfg.brand.items) {
+        // ブランドは文字を入れる欄のときだけ入れる。見つからなければ手で選んでもらう
+        if (!values.brand) continue;
+        const el = F.findControl(doc, cfg.brand, F.TEXT_SELECTOR, all);
+        if (el) fillText(doc, cfg.brand, label, values.brand, report, all);
+        else report.manual.push(`ブランド：「${values.brand}」を選んでください`);
+        continue;
+      }
+      fillChoice(doc, cfg[key], label, values[key], report, all);
     }
-    if (values.brand) fillText(doc, cfg.brand, 'brand', 'ブランド', values.brand, report, all);
-    for (const [key, label] of CHOICE_KEYS) fillChoice(doc, cfg[key], label, values[key], report, all);
-    // fillText は見つからないとき「手で入れる」に回す。ブランドは手で選ぶ形にそろえる
-    report.manual = report.manual.map((m) => (m.startsWith('ブランド：') ? `ブランド：「${values.brand}」を選んでください` : m));
 
     const lines = [];
     if (report.filled.length) lines.push(`入れました：${report.filled.join('・')}`);
@@ -219,49 +268,56 @@
 
   // ---------------------------------------------------------------- 編集画面から読む
 
-  /** 「カテゴリーを選択する」のような、まだ選んでいないときの文字 */
-  const PLACEHOLDER = /選択する|選択してください|選んでください|未選択|^-+$/;
+  function blobToDataUrl(blob) {
+    return new Promise((resolve, reject) => {
+      const r = new FileReader();
+      r.onload = () => resolve(r.result);
+      r.onerror = () => reject(r.error);
+      r.readAsDataURL(blob);
+    });
+  }
 
-  function controlValue(el) {
-    if (!el) return '';
-    if (el.tagName === 'SELECT') return F.hasSelection(el) ? el.options[el.selectedIndex].textContent.trim() : '';
-    return String(el.value || '').trim();
+  /** 編集画面の写真。メルカリの写真URLなら大きい写真のURL、ページの中の画像データ（data: / blob:）ならその中身 */
+  async function editPhotos(doc, cfg, host) {
+    let imgs = Array.from(doc.querySelectorAll(cfg.photoImages || 'img'));
+    if (!imgs.length) imgs = Array.from(doc.querySelectorAll('img'));
+    const out = [];
+    for (const img of imgs) {
+      const src = img.getAttribute('src') || '';
+      let v = photoUrl(src, host);
+      if (!v && /^data:image\//.test(src)) v = src;
+      if (!v && /^blob:/.test(src)) {
+        try {
+          v = await blobToDataUrl(await (await fetch(src)).blob());
+        } catch (e) {
+          v = '';
+        }
+      }
+      // 同じURLは1回だけ。ページの中の画像データは、写真の枠ごとに1枚なのでそのまま使う
+      if (v && (v.startsWith('data:') || !out.includes(v))) out.push(v);
+      if (out.length >= 20) break;
+    }
+    return out;
   }
 
   /**
    * 出品済みの商品の「編集」画面から読む（入力欄に入っている今の内容を、そのまま読む）。
    * 開けるのは出品した本人だけなので、自分の出品として扱う。
    */
-  function readEditForm(doc, overrides) {
-    const cfg = cfgOf(overrides).sell;
-    const host = cfgOf(overrides).item.imageHost;
+  async function readEditForm(doc, overrides) {
+    const all0 = cfgOf(overrides);
+    const cfg = all0.sell;
     const all = Object.values(cfg).flatMap((v) => (v && v.headings) || []);
     const item = {};
     for (const [key] of TEXT_KEYS) item[key] = controlValue(F.findControl(doc, cfg[key], F.TEXT_SELECTOR, all));
     for (const [key] of CHOICE_KEYS) {
-      let v = controlValue(F.findControl(doc, cfg[key], 'select', all));
-      if (!v) {
-        const radio = F.findControl(doc, { headings: cfg[key].headings }, 'input[type=radio]', all);
-        const group = radio && (radio.closest('fieldset, [role=radiogroup]') || radio.parentElement.parentElement);
-        const on = group && group.querySelector('input[type=radio]:checked');
-        if (on) v = ((on.closest('label') || {}).textContent || on.value || '').trim();
-      }
-      if (!v) v = rowValue(doc, cfg[key].headings).text;
+      const spec = cfg[key];
+      let v = spec.display || spec.items ? shownValue(doc, spec) : controlValue(F.findControl(doc, spec, key === 'brand' ? F.TEXT_SELECTOR : 'select', all));
+      if (!v && !(spec.display || spec.items)) v = rowValue(doc, spec.headings).text;
       item[key] = PLACEHOLDER.test(v) ? '' : v;
     }
-    // カテゴリー・ブランドは、別の画面で選んだ結果が文字で出ている
-    const cat = controlValue(F.findControl(doc, cfg.category, 'select', all)) || rowValue(doc, cfg.category.headings).text;
-    item.category = PLACEHOLDER.test(cat) ? [] : cat.split(/\s*[>＞]\s*/).filter(Boolean);
-    const brand = controlValue(F.findControl(doc, cfg.brand, F.TEXT_SELECTOR, all)) || rowValue(doc, cfg.brand.headings).text;
-    item.brand = PLACEHOLDER.test(brand) ? '' : brand;
-
-    const images = [];
-    doc.querySelectorAll('img').forEach((img) => {
-      const p = photoUrl(img.getAttribute('src'), host);
-      if (p && !images.includes(p)) images.push(p);
-    });
-    images.sort((a, b) => photoOrder(a) - photoOrder(b));
-    return { isOwn: true, item, images: images.slice(0, 20) };
+    item.category = item.category ? item.category.split(/\s*[>＞]\s*/).filter(Boolean) : [];
+    return { isOwn: true, item, images: await editPhotos(doc, cfg, all0.item.imageHost) };
   }
 
   const api = { readItem, readEditForm, fill, photoUrl, jsonLdProduct };

@@ -1,49 +1,141 @@
 <!doctype html>
 <html lang="ja"><head><meta charset="utf-8"><title>商品の情報を編集 - メルカリ（テスト用の見本）</title></head>
 <body>
-<!-- テスト用：出品済みの商品の編集画面（出品画面の見本に今の内容を入れたもの）。メルカリの出品画面を、見出しと入力欄の並びだけ手で再現したもの（本物の HTML ではない） -->
-<main>
-  <section>
-    <h2>出品画像 <span>最大20枚</span></h2>
-    <div><img src="https://static.mercdn.net/item/detail/orig/photos/m57551859211_2.jpg?1" alt=""><img src="https://static.mercdn.net/item/detail/orig/photos/m57551859211_1.jpg?1" alt=""><label>画像を選択する<input type="file" accept="image/*" multiple style="display:none" id="photos"></label></div>
-  </section>
-  <section>
-    <h2>商品の詳細</h2>
-    <div><div><span>カテゴリー</span><span>必須</span></div><a href="#" id="catLink">レディース &gt; トップス &gt; ニット/セーター</a></div>
-    <div><div><span>ブランド</span><span>任意</span></div><a href="#" id="brandLink">ユニクロ</a></div>
-    <div><div><span>商品の状態</span><span>必須</span></div>
-      <select id="cond"><option value="">選択してください</option><option value="1">新品、未使用</option><option value="2">未使用に近い</option><option value="3" selected>目立った傷や汚れなし</option><option value="4">やや傷や汚れあり</option><option value="5">傷や汚れあり</option><option value="6">全体的に状態が悪い</option></select>
+<!-- テスト用：2026年12月にパソコンで保存した本物の「商品の情報を編集」画面から <main> だけを取り出したもの。
+     スクリプト・見た目の設定（class・style）は除き、写真は 1×1 の画像に置き換えている。
+     保存したファイルには選択欄の選択が残らないため、テストでは「送料込み」「沖縄県」「1~2日で発送」を選んだ状態にしている。 -->
+<main id="main" tabindex="-1" class="layout__Main-sc-587de433-0 cfoVBe"><div><div><h1>商品の情報を編集</h1></div></div><form novalidate=""><section><div><div><span>出品画像</span><span>(最大20枚)</span></div><div><label><div><div>商品名と説明文を自動入力</div><div>すでに機能を利用している場合・商品情報が入力されている場合は利用できません。</div></div><div><div><div data-testid="ai-listing-toggle" tabindex="0" aria-controls="_r_p_"><div tabindex="-1"><input disabled="" role="switch" aria-checked="false" tabindex="-1" type="checkbox"></div></div><div aria-labelledby="_r_o_" tabindex="-1" data-floating-ui-focusable="" id="_r_p_" role="dialog"><svg fill="var(--kNzRej)" aria-hidden="true" width="16" height="16" viewBox="0 0 16 16"></svg><div><div><p id="_r_o_">AI出品サポートがONです</p></div><span id="_r_19_" aria-hidden="true">閉じる</span><button aria-labelledby="_r_19_" type="button"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="20px" height="20px" fill="currentColor" aria-hidden="true"></svg></button></div><p>写真をもとにAIが商品名・説明文・価格などの情報を入力します。</p></div></div></div></label></div><div><div data-testid="image-list-item-0"><div><div role="button" tabindex="0" aria-disabled="false" aria-roledescription="sortable" aria-describedby="DndDescribedBy-0"><div role="img" aria-label="商品サムネイル" data-testid="photo-thumbnail"><figure><div aria-hidden="true"></div><div role="img" aria-label="のサムネイル"><picture><img loading="lazy" decoding="async" alt="のサムネイル" fetchpriority="auto" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg=="></picture></div><div></div><div aria-hidden="true"></div></figure></div></div><div data-testid="photo-delete"><button type="button" name="delete"><div><svg width="24" height="24" fill-rule="evenodd" viewBox="0 0 24 24"></svg></div></button></div></div></div><div data-testid="image-list-item-1"><div><div role="button" tabindex="0" aria-disabled="false" aria-roledescription="sortable" aria-describedby="DndDescribedBy-0"><div role="img" aria-label="商品サムネイル" data-testid="photo-thumbnail"><figure><div aria-hidden="true"></div><div role="img" aria-label="のサムネイル"><picture><img loading="lazy" decoding="async" alt="のサムネイル" fetchpriority="auto" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg=="></picture></div><div></div><div aria-hidden="true"></div></figure></div></div><div data-testid="photo-delete"><button type="button" name="delete"><div><svg width="24" height="24" fill-rule="evenodd" viewBox="0 0 24 24"></svg></div></button></div></div></div><div data-testid="image-list-item-2"><div><div role="button" tabindex="0" aria-disabled="false" aria-roledescription="sortable" aria-describedby="DndDescribedBy-0"><div role="img" aria-label="商品サムネイル" data-testid="photo-thumbnail"><figure><div aria-hidden="true"></div><div role="img" aria-label="のサムネイル"><picture><img loading="lazy" decoding="async" alt="のサムネイル" fetchpriority="auto" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg=="></picture></div><div></div><div aria-hidden="true"></div></figure></div></div><div data-testid="photo-delete"><button type="button" name="delete"><div><svg width="24" height="24" fill-rule="evenodd" viewBox="0 0 24 24"></svg></div></button></div></div></div><div data-testid="image-list-item-3"><div><div role="button" tabindex="0" aria-disabled="false" aria-roledescription="sortable" aria-describedby="DndDescribedBy-0"><div role="img" aria-label="商品サムネイル" data-testid="photo-thumbnail"><figure><div aria-hidden="true"></div><div role="img" aria-label="のサムネイル"><picture><img loading="lazy" decoding="async" alt="のサムネイル" fetchpriority="auto" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg=="></picture></div><div></div><div aria-hidden="true"></div></figure></div></div><div data-testid="photo-delete"><button type="button" name="delete"><div><svg width="24" height="24" fill-rule="evenodd" viewBox="0 0 24 24"></svg></div></button></div></div></div><div data-testid="image-list-item-4"><div><div role="button" tabindex="0" aria-disabled="false" aria-roledescription="sortable" aria-describedby="DndDescribedBy-0"><div role="img" aria-label="商品サムネイル" data-testid="photo-thumbnail"><figure><div aria-hidden="true"></div><div role="img" aria-label="のサムネイル"><picture><img loading="lazy" decoding="async" alt="のサムネイル" fetchpriority="auto" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg=="></picture></div><div></div><div aria-hidden="true"></div></figure></div></div><div data-testid="photo-delete"><button type="button" name="delete"><div><svg width="24" height="24" fill-rule="evenodd" viewBox="0 0 24 24"></svg></div></button></div></div></div><div data-testid="image-list-item-5"><div><div role="button" tabindex="0" aria-disabled="false" aria-roledescription="sortable" aria-describedby="DndDescribedBy-0"><div role="img" aria-label="商品サムネイル" data-testid="photo-thumbnail"><figure><div aria-hidden="true"></div><div role="img" aria-label="のサムネイル"><picture><img loading="lazy" decoding="async" alt="のサムネイル" fetchpriority="auto" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg=="></picture></div><div></div><div aria-hidden="true"></div></figure></div></div><div data-testid="photo-delete"><button type="button" name="delete"><div><svg width="24" height="24" fill-rule="evenodd" viewBox="0 0 24 24"></svg></div></button></div></div></div><div data-testid="image-list-item-6"><div><div role="button" tabindex="0" aria-disabled="false" aria-roledescription="sortable" aria-describedby="DndDescribedBy-0"><div role="img" aria-label="商品サムネイル" data-testid="photo-thumbnail"><figure><div aria-hidden="true"></div><div role="img" aria-label="のサムネイル"><picture><img loading="lazy" decoding="async" alt="のサムネイル" fetchpriority="auto" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg=="></picture></div><div></div><div aria-hidden="true"></div></figure></div></div><div data-testid="photo-delete"><button type="button" name="delete"><div><svg width="24" height="24" fill-rule="evenodd" viewBox="0 0 24 24"></svg></div></button></div></div></div><div data-testid="image-list-item-7"><div><div role="button" tabindex="0" aria-disabled="false" aria-roledescription="sortable" aria-describedby="DndDescribedBy-0"><div role="img" aria-label="商品サムネイル" data-testid="photo-thumbnail"><figure><div aria-hidden="true"></div><div role="img" aria-label="のサムネイル"><picture><img loading="lazy" decoding="async" alt="のサムネイル" fetchpriority="auto" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg=="></picture></div><div></div><div aria-hidden="true"></div></figure></div></div><div data-testid="photo-delete"><button type="button" name="delete"><div><svg width="24" height="24" fill-rule="evenodd" viewBox="0 0 24 24"></svg></div></button></div></div></div><div data-testid="image-list-item-8"><div><div role="button" tabindex="0" aria-disabled="false" aria-roledescription="sortable" aria-describedby="DndDescribedBy-0"><div role="img" aria-label="商品サムネイル" data-testid="photo-thumbnail"><figure><div aria-hidden="true"></div><div role="img" aria-label="のサムネイル"><picture><img loading="lazy" decoding="async" alt="のサムネイル" fetchpriority="auto" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg=="></picture></div><div></div><div aria-hidden="true"></div></figure></div></div><div data-testid="photo-delete"><button type="button" name="delete"><div><svg width="24" height="24" fill-rule="evenodd" viewBox="0 0 24 24"></svg></div></button></div></div></div><div data-testid="image-list-item-9"><div><div role="button" tabindex="0" aria-disabled="false" aria-roledescription="sortable" aria-describedby="DndDescribedBy-0"><div role="img" aria-label="商品サムネイル" data-testid="photo-thumbnail"><figure><div aria-hidden="true"></div><div role="img" aria-label="のサムネイル"><picture><img loading="lazy" decoding="async" alt="のサムネイル" fetchpriority="auto" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg=="></picture></div><div></div><div aria-hidden="true"></div></figure></div></div><div data-testid="photo-delete"><button type="button" name="delete"><div><svg width="24" height="24" fill-rule="evenodd" viewBox="0 0 24 24"></svg></div></button></div></div></div><div data-testid="image-list-item-10"><div><div role="button" tabindex="0" aria-disabled="false" aria-roledescription="sortable" aria-describedby="DndDescribedBy-0"><div role="img" aria-label="商品サムネイル" data-testid="photo-thumbnail"><figure><div aria-hidden="true"></div><div role="img" aria-label="のサムネイル"><picture><img loading="lazy" decoding="async" alt="のサムネイル" fetchpriority="auto" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg=="></picture></div><div></div><div aria-hidden="true"></div></figure></div></div><div data-testid="photo-delete"><button type="button" name="delete"><div><svg width="24" height="24" fill-rule="evenodd" viewBox="0 0 24 24"></svg></div></button></div></div></div></div><div id="DndDescribedBy-0">
+    To pick up a draggable item, press the space bar.
+    While dragging, use the arrow keys to move the item.
+    Press space again to drop the item in its new position, or press escape to cancel.
+  </div><div id="DndLiveRegion-0" role="status" aria-live="assertive" aria-atomic="true"></div><div tabindex="-1" data-testid="file-input-container-for-ifl"><input data-testid="photo-upload" accept="image/*" multiple="" autocomplete="off" tabindex="-1" type="file"><div><button type="button"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="20px" height="20px" fill="currentColor" aria-hidden="true"></svg><span>画像を選択する</span></button><div><input type="checkbox"><p>アップロードする写真の背景を自動でぼかします</p></div></div><div><p>写真をドラッグして追加</p><p>-または-</p><button type="button"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="20px" height="20px" fill="currentColor" aria-hidden="true"></svg><span>画像を選択する</span></button><div><input type="checkbox"><p>アップロードする写真の背景を自動でぼかします</p></div></div></div></div></section><section><div><div><h2>商品名</h2>
+    <div id="furima-assist-emoji-toggle-button-name" aria-expanded="false">
+      ⭐️
     </div>
-  </section>
-  <section>
-    <h2>商品名と説明</h2>
-    <div><label for="t">商品名<span>必須</span></label><input id="t" type="text" maxlength="40" value="ウール ニット セーター グレー"></div>
-    <div><label for="d">商品の説明<span>任意</span></label><textarea id="d">前から書いてあった説明</textarea></div>
-  </section>
-  <section>
-    <h2>配送について</h2>
-    <div><div><span>配送料の負担</span><span>必須</span></div>
-      <select id="payer"><option value="">選択してください</option><option value="2" selected>送料込み(出品者負担)</option><option value="1">着払い(購入者負担)</option></select></div>
-    <div><div><span>配送の方法</span><span>必須</span></div><a href="#" id="shipLink">らくらくメルカリ便</a></div>
-    <div><div><span>発送元の地域</span><span>必須</span></div>
-      <select id="area"><option value="">選択してください</option><option value="13" selected>東京都</option><option value="14">神奈川県</option><option value="27">大阪府</option></select></div>
-    <div><div><span>発送までの日数</span><span>必須</span></div>
-      <select id="days"><option value="">選択してください</option><option value="1">1~2日で発送</option><option value="2">2~3日で発送</option><option value="3">4~7日で発送</option></select></div>
-  </section>
-  <section>
-    <h2>販売価格</h2>
-    <div><label for="p">販売価格</label><span>¥</span><input id="p" type="text" inputmode="numeric" value="3000"></div>
-  </section>
-  <button type="button" id="submit">変更する</button>
-  <button type="button" id="draft">下書きに保存</button>
-</main>
+  </div></div><div data-testid="input-name"><div><div><input inputmode="text" type="text" value="テスト用の商品名 サンプル 学習参考書 最新版" name="name" data-furima-assist-emoji-handler="true"><fieldset aria-hidden="true"></fieldset></div><div><div></div><span>23 / 40</span></div></div></div>
+    <details id="furima-assist-comment-templates-item-name">
+      <summary>定型文の挿入</summary>
+      <div>
+        <div data-template="1">
+          定型文1
+        </div>
+        <div data-template="2">
+          定型文2
+        </div>
+        <div data-template="3">
+          定型文3
+        </div>
+        <div data-template="4">
+          定型文4
+        </div>
+        <div data-template="5">
+          定型文5
+        </div>
+      </div>
+      <div>
+        <div>
+          <textarea></textarea>
+          <div>
+            
+      <div>
+        <button type="button" data-template-save="">保存</button>
+        <button type="button" data-template-reflect-head="">前に挿入</button>
+        <button type="button" data-template-reflect-tail="">後に挿入</button>
+        <div></div>
+      </div>
+    
+            <div>
+              <span data-current-length="">0</span> / <span>1000</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </details>
+  </section><section><div><div><h2>商品の詳細</h2></div></div><div tabindex="-1" data-testid="category-link"><hr><div><div><div><div>カテゴリー</div></div></div><a href="https://jp.mercari.com/sell/categories" data-location="listing:details:category:menu_category"><span>変更する</span><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="20px" height="20px" fill="currentColor" aria-hidden="true"></svg></a></div><div><div role="list" data-testid="sell-category"><div role="listitem">本・雑誌・漫画<div aria-hidden="true" data-testid="chevron-icon"><svg width="16" height="16" fill-rule="evenodd" viewBox="0 0 24 24"></svg></div></div><div role="listitem">本<div aria-hidden="true" data-testid="chevron-icon"><svg width="16" height="16" fill-rule="evenodd" viewBox="0 0 24 24"></svg></div></div><div role="listitem">語学・辞書・学習参考書</div></div></div></div><hr><p>商品名・型番</p><hr><pre>商品名・型番を選択すると
+商品名や説明文が自動入力されます</pre><div><div><a href="https://jp.mercari.com/sell/catalog/1124" data-location="listing:details:list_from_catalog:menu_list_from_catalog">商品名・型番を探す</a></div></div><hr><div tabindex="-1" data-testid="item-condition"><div><div><div><div>商品の状態</div></div></div><a href="https://jp.mercari.com/sell/conditions" data-location="listing:details:condition:menu_condition"><span>変更する</span><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="20px" height="20px" fill="currentColor" aria-hidden="true"></svg></a></div><div><div dir="row"><p>新品、未使用</p><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="16px" height="16px" color="var(--aoHvh)" fill="currentColor" aria-hidden="true"></svg><p>新品で購入し、一度も使用していない</p></div></div></div></section><div><div><label><span><span>商品の説明</span><div><span><span>任意</span></span></div>
+    <div id="furima-assist-emoji-toggle-button-description" aria-expanded="false">
+      ⭐️
+    </div>
+  </span><textarea name="description" placeholder="色、素材、重さ、定価、注意点など
+
+ 例) 2010年頃に1万円で購入したジャケットです。ライトグレーで傷はありません。あわせやすいのでおすすめです。
+
+#ジャケット #ジャケットコーデ" data-furima-assist-emoji-handler="true">テスト用の説明文です。
+
+実際の出品の文章は、公開する見本に入れないよう置き換えています。</textarea><textarea aria-hidden="true" tabindex="-1" readonly="">テスト用の説明文です。
+
+実際の出品の文章は、公開する見本に入れないよう置き換えています。</textarea></label><div><div></div><span>45 / 1000</span></div></div></div>
+    <details id="furima-assist-comment-templates-item-description">
+      <summary>定型文の挿入</summary>
+      <div>
+        <div data-template="1">
+          定型文1
+        </div>
+        <div data-template="2">
+          定型文2
+        </div>
+        <div data-template="3">
+          定型文3
+        </div>
+        <div data-template="4">
+          定型文4
+        </div>
+        <div data-template="5">
+          定型文5
+        </div>
+      </div>
+      <div>
+        <div>
+          <textarea></textarea>
+          <div>
+            
+      <div>
+        <button type="button" data-template-save="">保存</button>
+        <button type="button" data-template-reflect-top="">上に挿入</button>
+        <button type="button" data-template-reflect-bottom="">下に挿入</button>
+        <div></div>
+      </div>
+    
+            <div>
+              <span data-current-length="">0</span> / <span>1000</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </details>
+  <section><div><div><div><h2>配送について</h2></div></div><a target="_blank" rel="noopener noreferrer" href="https://help.jp.mercari.com/guide/articles/1080/"><div><svg width="20" height="20" fill-rule="evenodd" viewBox="0 0 24 24"></svg></div></a></div><div><div><label><span><span>配送料の負担</span></span><div><select name="shippingPayer" required=""><option hidden="" value="">選択してください</option><option value="2" selected="">送料込み(出品者負担)</option><option value="1">着払い(購入者負担)</option></select><div aria-hidden="true"><svg width="20" height="20" fill-rule="evenodd" viewBox="0 0 24 24"></svg></div></div></label><div><div></div></div></div></div><div tabindex="-1" data-testid="shipping-method-link"><hr><div><div><div><div>配送の方法</div></div></div><a href="https://jp.mercari.com/sell/shipping_methods" data-location="listing:shipping:shipping_method:menu_shipping_method"><span>変更する</span><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="20px" height="20px" fill="currentColor" aria-hidden="true"></svg></a></div><div>らくらくメルカリ便</div><a target="_self" rel="noopener noreferrer" data-location="listing:shipping:shipping_campaign_banner:enabled" href="https://campaign.jp.mercari.com/pages/202611mercariichi_all-476d/index.html?ls_smmd5#003"><div><div><span><span aria-hidden="true"></span><img alt="" decoding="async" loading="lazy"></span><div><p>【超メルカリ市】配送料値引き中！小型150円・大型750円</p><div><span>要エントリー</span><span>購入対象期間～12/15まで</span></div></div></div></div><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="20px" height="20px" color="var(--gzNtlb)" fill="currentColor" aria-hidden="true"></svg></a><hr></div><div><div><label><span><span>発送元の地域</span></span><div><select name="shippingFromArea" required=""><option hidden="" value="">選択してください</option><option value="1">北海道</option><option value="2">青森県</option><option value="3">岩手県</option><option value="4">宮城県</option><option value="5">秋田県</option><option value="6">山形県</option><option value="7">福島県</option><option value="8">茨城県</option><option value="9">栃木県</option><option value="10">群馬県</option><option value="11">埼玉県</option><option value="12">千葉県</option><option value="13">東京都</option><option value="14">神奈川県</option><option value="15">新潟県</option><option value="16">富山県</option><option value="17">石川県</option><option value="18">福井県</option><option value="19">山梨県</option><option value="20">長野県</option><option value="21">岐阜県</option><option value="22">静岡県</option><option value="23">愛知県</option><option value="24">三重県</option><option value="25">滋賀県</option><option value="26">京都府</option><option value="27">大阪府</option><option value="28">兵庫県</option><option value="29">奈良県</option><option value="30">和歌山県</option><option value="31">鳥取県</option><option value="32">島根県</option><option value="33">岡山県</option><option value="34">広島県</option><option value="35">山口県</option><option value="36">徳島県</option><option value="37">香川県</option><option value="38">愛媛県</option><option value="39">高知県</option><option value="40">福岡県</option><option value="41">佐賀県</option><option value="42">長崎県</option><option value="43">熊本県</option><option value="44">大分県</option><option value="45">宮崎県</option><option value="46">鹿児島県</option><option value="47" selected="">沖縄県</option><option value="99">未定</option></select><div aria-hidden="true"><svg width="20" height="20" fill-rule="evenodd" viewBox="0 0 24 24"></svg></div></div></label><div><div></div></div></div></div><div><div><label><span><span>発送までの日数</span></span><div><select name="shippingDuration" required=""><option hidden="" value="">選択してください</option><option value="1" selected="">1~2日で発送</option><option value="2">2~3日で発送</option><option value="3">4~7日で発送</option></select><div aria-hidden="true"><svg width="20" height="20" fill-rule="evenodd" viewBox="0 0 24 24"></svg></div></div></label><div><div></div></div></div></div></section><section><div><div><div><h2>販売タイプ</h2></div></div><a target="_blank" rel="noopener noreferrer" href="https://help.jp.mercari.com/guide/articles/64/"><div><svg width="20" height="20" fill-rule="evenodd" viewBox="0 0 24 24"></svg></div></a></div><div><div><div><div><div><label><input aria-checked="false" aria-disabled="false" data-location="listing:sales_type:auction_radio" data-testid="auction-price-option" type="radio" value="auctionType" name="listingType"><div><div><p>オークション形式</p></div><p>思わぬ価格で売れるかも！</p></div></label></div></div><div><div><label><input aria-checked="true" aria-disabled="false" data-location="listing:sales_type:normal_radio" data-testid="set-price-option" type="radio" value="setPrice" checked="" name="listingType"><div><p>価格を設定する</p></div></label></div><div data-testid="ekyc-check-bubble-in-price-and-fee"></div><div><div><div><p>販売価格</p><label for="_r_14_"><input required="" min="300" max="9999999" data-testid="price-text-input" inputmode="decimal" placeholder="300~" id="_r_14_" value="3980" name="price"><div><span aria-hidden="true"><span>￥</span><span>3980</span></span></div></label></div></div><div><hr aria-hidden="true"><div><div><div><p data-testid="sales-fee-title">販売手数料 (10%)</p></div><div></div></div><div><div><span data-testid="sales-fee"><span>¥</span><span>398</span></span></div></div></div><div><div><div><p>販売利益</p></div></div><div><div><span data-testid="sales-profit"><span>¥</span><span>3,582</span></span></div></div></div></div></div></div></div></div></div>
+    <div>
+      <div id="frima-assist-price-edit-buttons-wrapper">
+        <span data-price-edit="-100">
+          -100
+        </span>
+        <span data-price-edit="-1000">
+          -1000
+        </span>
+        <span data-price-edit-percent="-5">
+          -5%
+        </span>
+      </div>
+      <div id="frima-assist-price-edit-buttons-wrapper">
+        <span data-price-edit="100">
+          +100
+        </span>
+        <span data-price-edit="1000">
+          +1000
+        </span>
+        <span data-price-edit-percent="5">
+          +5%戻
+        </span>
+      </div>
+    </div>
+  </section><div><p>「禁止されている<a target="_blank" rel="noopener noreferrer" href="https://help.jp.mercari.com/guide/articles/258/">行為</a>及び<a target="_blank" rel="noopener noreferrer" href="https://help.jp.mercari.com/guide/articles/259/">出品物</a>を必ずご確認ください。また、<a target="_blank" rel="noopener noreferrer" href="https://static.jp.mercari.com/seller_terms">加盟店規約</a>及び<a target="_blank" rel="noopener noreferrer" href="https://static.jp.mercari.com/privacy">プライバシーポリシー</a>に同意の上、「出品する」ボタンを押してください。」</p></div><a target="_blank" rel="noopener noreferrer" href="https://static.jp.mercari.com/anshin_item_authentication_tos">あんしん鑑定の規約</a>に同意して出品してください。<div><div data-location="listing:footer:exit_buttons:update_listing" testid="edit-button"><button type="submit" data-testid="edit-button">変更する</button></div><div data-location="listing:footer:exit_buttons:pause_listing" testid="suspend-button"><button type="button" data-testid="suspend-button">出品を一時停止する</button></div><div data-location="listing:footer:exit_buttons:delete_listing" testid="delete-button"><button type="button" data-testid="delete-button">この商品を削除する</button></div></div></form></main>
 <script>
   window.__clicked = null;
   window.__events = [];
-  document.getElementById('submit').addEventListener('click', () => (window.__clicked = 'submit'));
-  document.getElementById('draft').addEventListener('click', () => (window.__clicked = 'draft'));
-  for (const a of document.querySelectorAll('a')) a.addEventListener('click', () => (window.__clicked = a.id));
-  for (const id of ['t', 'd', 'p', 'cond', 'payer', 'area', 'days', 'photos'])
-    document.getElementById(id).addEventListener('change', () => window.__events.push(id));
+  document.addEventListener('click', (e) => { const b = e.target.closest('button, a'); if (b) { e.preventDefault(); window.__clicked = b.textContent.trim() || b.getAttribute('href'); } }, true);
+  document.addEventListener('submit', (e) => { e.preventDefault(); window.__clicked = 'submit'; }, true);
+  for (const n of ['name', 'description', 'price', 'shippingPayer', 'shippingFromArea', 'shippingDuration'])
+    document.querySelector(`[name="${n}"]`).addEventListener('change', () => window.__events.push(n));
+  document.querySelector('[data-testid="photo-upload"]').addEventListener('change', () => window.__events.push('photos'));
 </script>
 </body></html>
