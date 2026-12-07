@@ -72,6 +72,19 @@
     return !!u && /^\/item\/m\d{6,}\/?$/.test(u.pathname);
   }
 
+  /** 出品済みの商品の「編集」画面（開けるのは出品した本人だけ。入力欄に今の内容が入っているので、いちばん正確に読める） */
+  function isEditPage(url) {
+    const u = parse(url);
+    return !!u && /^\/sell\/edit\/m\d{6,}\/?$/.test(u.pathname);
+  }
+
+  /** 商品ページ・編集画面のどちらからでも、同じ商品なら同じ URL（商品ページの URL）にそろえる */
+  function itemUrlOf(url) {
+    const u = parse(url);
+    const m = u && u.pathname.match(/^\/(?:item|sell\/edit)\/(m\d{6,})\/?$/);
+    return m ? `https://jp.mercari.com/item/${m[1]}` : '';
+  }
+
   /** 「手元にない商品」に当たりそうな言葉（メルカリは手元にない商品の出品を禁止） */
   const NOT_IN_HAND_WORDS = ['無在庫', '取り寄せ', '取寄せ', 'お取り寄せ', '予約販売', '予約商品', '在庫確認', '直送', '海外発送', '発送まで2週間', '入荷待ち'];
 
@@ -117,6 +130,8 @@
     PREFECTURES,
     isSellPage,
     isItemPage,
+    isEditPage,
+    itemUrlOf,
     check,
     sellUrl: 'https://jp.mercari.com/sell/create',
     /** ページの中で動かすファイル（読み取り・入力）。順番どおりに入れる */

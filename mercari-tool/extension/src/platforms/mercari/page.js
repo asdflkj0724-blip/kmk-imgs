@@ -217,7 +217,54 @@
     return report;
   }
 
-  const api = { readItem, fill, photoUrl, jsonLdProduct };
+  // ---------------------------------------------------------------- 編集画面から読む
+
+  /** 「カテゴリーを選択する」のような、まだ選んでいないときの文字 */
+  const PLACEHOLDER = /選択する|選択してください|選んでください|未選択|^-+$/;
+
+  function controlValue(el) {
+    if (!el) return '';
+    if (el.tagName === 'SELECT') return F.hasSelection(el) ? el.options[el.selectedIndex].textContent.trim() : '';
+    return String(el.value || '').trim();
+  }
+
+  /**
+   * 出品済みの商品の「編集」画面から読む（入力欄に入っている今の内容を、そのまま読む）。
+   * 開けるのは出品した本人だけなので、自分の出品として扱う。
+   */
+  function readEditForm(doc, overrides) {
+    const cfg = cfgOf(overrides).sell;
+    const host = cfgOf(overrides).item.imageHost;
+    const all = Object.values(cfg).flatMap((v) => (v && v.headings) || []);
+    const item = {};
+    for (const [key] of TEXT_KEYS) item[key] = controlValue(F.findControl(doc, cfg[key], F.TEXT_SELECTOR, all));
+    for (const [key] of CHOICE_KEYS) {
+      let v = controlValue(F.findControl(doc, cfg[key], 'select', all));
+      if (!v) {
+        const radio = F.findControl(doc, { headings: cfg[key].headings }, 'input[type=radio]', all);
+        const group = radio && (radio.closest('fieldset, [role=radiogroup]') || radio.parentElement.parentElement);
+        const on = group && group.querySelector('input[type=radio]:checked');
+        if (on) v = ((on.closest('label') || {}).textContent || on.value || '').trim();
+      }
+      if (!v) v = rowValue(doc, cfg[key].headings).text;
+      item[key] = PLACEHOLDER.test(v) ? '' : v;
+    }
+    // カテゴリー・ブランドは、別の画面で選んだ結果が文字で出ている
+    const cat = controlValue(F.findControl(doc, cfg.category, 'select', all)) || rowValue(doc, cfg.category.headings).text;
+    item.category = PLACEHOLDER.test(cat) ? [] : cat.split(/\s*[>＞]\s*/).filter(Boolean);
+    const brand = controlValue(F.findControl(doc, cfg.brand, F.TEXT_SELECTOR, all)) || rowValue(doc, cfg.brand.headings).text;
+    item.brand = PLACEHOLDER.test(brand) ? '' : brand;
+
+    const images = [];
+    doc.querySelectorAll('img').forEach((img) => {
+      const p = photoUrl(img.getAttribute('src'), host);
+      if (p && !images.includes(p)) images.push(p);
+    });
+    images.sort((a, b) => photoOrder(a) - photoOrder(b));
+    return { isOwn: true, item, images: images.slice(0, 20) };
+  }
+
+  const api = { readItem, readEditForm, fill, photoUrl, jsonLdProduct };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   root.FrimaMercariPage = api;
 })(typeof globalThis !== 'undefined' ? globalThis : this);

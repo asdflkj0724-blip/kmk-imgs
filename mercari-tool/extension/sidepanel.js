@@ -418,12 +418,14 @@ async function readPage() {
   await busy($('readPage'), '読み取っています…', async () => {
     const tab = await activeTab();
     const ad = adapter();
-    if (!tab || !ad.isItemPage(tab.url)) throw new Error('メルカリの自分の出品ページ（jp.mercari.com/item/…）を開いてから押してください。');
+    const fromEdit = !!tab && !!ad.isEditPage && ad.isEditPage(tab.url);
+    if (!tab || !(fromEdit || ad.isItemPage(tab.url)))
+      throw new Error('メルカリの自分の出品ページ（jp.mercari.com/item/…）か、その「編集」画面を開いてから押してください。');
     await chrome.scripting.executeScript({ target: { tabId: tab.id }, files: ad.pageFiles });
     const [res] = await chrome.scripting.executeScript({
       target: { tabId: tab.id },
-      func: (g, ov) => globalThis[g].readItem(document, ov),
-      args: [ad.pageGlobal, await settings.overrides()],
+      func: (g, ov, edit) => (edit ? globalThis[g].readEditForm(document, ov) : globalThis[g].readItem(document, ov)),
+      args: [ad.pageGlobal, await settings.overrides(), fromEdit],
     });
     const r = res && res.result;
     if (!r) throw new Error('ページを読み取れませんでした。ページを開き直してからお試しください。');
@@ -444,7 +446,7 @@ async function readPage() {
       }
     }
     const missed = r.images.length - images.length;
-    const item = I.normalize(r.item);
+    const item = I.normalize(Object.assign(r.item, { sourceUrl: ad.itemUrlOf(tab.url) || r.item.sourceUrl }));
     // 同じ商品ページをもう一度読み取ったときは、登録済みの内容を新しくする（同じ商品が2つにならないように）
     const existing = item.sourceUrl && state.items.find((x) => x.sourceUrl === item.sourceUrl);
     const got = `ページから読み取りました（写真${images.length}枚${missed ? `、取り込めなかった写真${missed}枚` : ''}）。`;
@@ -599,7 +601,8 @@ async function refreshContext() {
   const sell = !!url && ad.isSellPage(url);
   let text = '';
   if (sell) text = '出品画面が開いています。商品を選んで「出品画面に入力」を押してください。';
-  else if (url && ad.isItemPage(url)) text = isOwner() ? '商品ページが開いています。自分の出品なら「登録」タブの「このページを読み取る」で取り込めます。' : '';
+  else if (url && ad.isEditPage && ad.isEditPage(url)) text = isOwner() ? '商品の編集画面が開いています。「登録」タブの「このページを読み取る」で、いちばん正確に取り込めます。' : '';
+  else if (url && ad.isItemPage(url)) text = isOwner() ? '商品ページが開いています。自分の出品なら「登録」タブの「このページを読み取る」で取り込めます（編集画面からだと、より正確です）。' : '';
   box.hidden = !text;
   box.textContent = text;
   if (state.editor) state.editor.setFillEnabled(sell);

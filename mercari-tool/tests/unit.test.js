@@ -59,6 +59,11 @@ test('メルカリのページの見分け方（編集画面・ほかのサイ�
   assert.equal(M.isItemPage('https://jp.mercari.com/item/m12345678901'), true);
   assert.equal(M.isItemPage('https://jp.mercari.com/item/m12345678901?source=x'), true);
   assert.equal(M.isItemPage('https://jp.mercari.com/shops/product/abc'), false);
+  assert.equal(M.isEditPage('https://jp.mercari.com/sell/edit/m57551859211'), true);
+  assert.equal(M.isEditPage('https://jp.mercari.com/sell/create'), false);
+  assert.equal(M.itemUrlOf('https://jp.mercari.com/sell/edit/m57551859211'), 'https://jp.mercari.com/item/m57551859211');
+  assert.equal(M.itemUrlOf('https://jp.mercari.com/item/m57551859211?ref=x'), 'https://jp.mercari.com/item/m57551859211', '編集画面と商品ページで同じ商品は同じURL');
+  assert.equal(M.itemUrlOf('https://jp.mercari.com/sell/create'), '');
   assert.equal(Shops.enabled, false, 'Shops は準備中');
   assert.equal(Shops.isSellPage('https://jp.mercari.com/sell/create'), false);
 });

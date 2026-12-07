@@ -63,6 +63,35 @@ test('JSON-LD がないページでも、画面の文字から読める', async 
   await page.close();
 });
 
+test('編集画面から読む：入力欄に入っている今の内容をそのまま読む（まだ選んでいない項目は空）', async () => {
+  const page = await open('mercari_edit.html', 'https://jp.mercari.com/sell/edit/m57551859211');
+  const r = await page.evaluate(() => FrimaMercariPage.readEditForm(document));
+  assert.equal(r.isOwn, true);
+  assert.equal(r.item.title, 'ウール ニット セーター グレー');
+  assert.equal(r.item.description, '前から書いてあった説明');
+  assert.equal(r.item.price, '3000');
+  assert.deepEqual(r.item.category, ['レディース', 'トップス', 'ニット/セーター']);
+  assert.equal(r.item.brand, 'ユニクロ');
+  assert.equal(r.item.condition, '目立った傷や汚れなし');
+  assert.equal(r.item.shippingPayer, '送料込み(出品者負担)');
+  assert.equal(r.item.shippingMethod, 'らくらくメルカリ便');
+  assert.equal(r.item.shipFrom, '東京都');
+  assert.equal(r.item.daysToShip, '', 'まだ選んでいない項目は空');
+  assert.deepEqual(r.images, [
+    'https://static.mercdn.net/item/detail/orig/photos/m57551859211_1.jpg',
+    'https://static.mercdn.net/item/detail/orig/photos/m57551859211_2.jpg',
+  ]);
+  // 何も選んでいない出品画面では、「〜を選択する」の文字を値として読まない
+  const blank = await open('mercari_sell.html', 'https://jp.mercari.com/sell/create');
+  const b = await blank.evaluate(() => FrimaMercariPage.readEditForm(document));
+  assert.deepEqual(b.item.category, []);
+  assert.equal(b.item.brand, '');
+  assert.equal(b.item.shippingMethod, '');
+  assert.equal(b.item.condition, '');
+  await blank.close();
+  await page.close();
+});
+
 test('他の人の出品は「自分の出品ではない」と分かる', async () => {
   const page = await open('mercari_item_other.html', 'https://jp.mercari.com/item/m12345678901');
   const r = await page.evaluate(() => FrimaMercariPage.readItem(document));
