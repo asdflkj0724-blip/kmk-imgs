@@ -1197,36 +1197,37 @@
   function seasonLabel(s) {
     return s.kind === 'AW' ? `${s.y}-${String(s.y + 1).slice(2)} 秋冬` : `${s.y} 春夏`;
   }
-  async function fillSeason(doc, report, date) {
+  /** シーズンは、いつも「設定なし」を選ぶ（BUYMA の選択肢の書き方が「指定なし」などでも合わせる） */
+  const SEASON_NONE = /設定なし|指定なし|選択しない|^なし$/;
+  async function fillSeason(doc, report) {
     const row = rowByTitle(doc, 'シーズン');
     if (!row) return;
-    const s = seasonFor(date);
     const native = row.querySelector('select');
     if (native) {
-      if (native.value && native.selectedIndex > 0) return report.skipped.push('シーズン');
-      const opt = Array.from(native.options).find((o) => seasonMatches(o.textContent, s));
-      if (!opt) return report.notes.push(`シーズン（${seasonLabel(s)}）が選択肢に見つかりませんでした。ご自身で選んでください。`);
+      const opt = Array.from(native.options).find((o) => SEASON_NONE.test(o.textContent.trim()));
+      if (!opt) return report.notes.push('シーズンの「設定なし」が選択肢に見つかりませんでした。ご自身で選んでください。');
+      if (native.value === opt.value) return report.skipped.push('シーズン');
       native.value = opt.value;
       native.dispatchEvent(new Event('change', { bubbles: true }));
       return report.filled.push(`シーズン（${opt.textContent.trim()}）`);
     }
     const sel = row.querySelector('.Select');
     if (!sel) return;
-    const now = selectedLabel(sel);
-    if (now && !/選択してください|指定なし/.test(now)) return report.skipped.push('シーズン');
-    const hit = await findOption(sel, (o) => seasonMatches(o.textContent, s));
+    if (SEASON_NONE.test(selectedLabel(sel))) return report.skipped.push('シーズン');
+    const hit = await findOption(sel, (o) => SEASON_NONE.test((o.textContent || '').trim()));
     if (!hit) {
       const control = sel.querySelector('.Select-control');
       if (control && sel.querySelector('.Select-option')) mouse(control, 'mousedown');
-      return report.notes.push(`シーズン（${seasonLabel(s)}）が選択肢に見つかりませんでした。ご自身で選んでください。`);
+      // 「設定なし」が一覧にないときは、何も選んでいない状態（選択してください）ならそのままでよい
+      if (!selectedLabel(sel) || /選択してください/.test(selectedLabel(sel))) return report.skipped.push('シーズン');
+      return report.notes.push('シーズンの「設定なし」が選択肢に見つかりませんでした。ご自身で選んでください。');
     }
     const label = (hit.textContent || '').trim();
     pressDeep(hit);
-    await waitFor(() => selectedLabel(sel), 2000);
-    if (selectedLabel(sel)) report.filled.push(`シーズン（${selectedLabel(sel)}）`);
+    await waitFor(() => SEASON_NONE.test(selectedLabel(sel)), 2000);
+    if (SEASON_NONE.test(selectedLabel(sel))) report.filled.push(`シーズン（${selectedLabel(sel)}）`);
     else report.notes.push(`シーズン「${label}」を選べませんでした。ご自身で選んでください。`);
   }
-
 
   // ---- 購入期限（販売期間）：選べるいちばん先の日にする ----
   function rowStarting(doc, prefix) {

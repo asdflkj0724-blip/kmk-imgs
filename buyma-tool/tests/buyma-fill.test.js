@@ -615,3 +615,21 @@ test('色：すでに1色入っている画面でもう一度押すと、足り�
     await browser.close();
   }
 });
+
+test('シーズンは、いつも「設定なし」を選ぶ', async () => {
+  const { chromium } = require('playwright');
+  const browser = await chromium.launch();
+  try {
+    const page = await browser.newPage();
+    await page.setContent(`<div class="bmm-l-grid"><p class="bmm-c-summary__ttl">シーズン</p><select id="s"><option value="">選択してください</option><option value="0">設定なし</option><option value="1">2026-2027 AW</option></select></div>`);
+    await page.addScriptTag({ path: require('path').join(__dirname, '../extension/src/buyma-fill.js') });
+    const v = await page.evaluate(async () => {
+      document.getElementById('s').value = '1';
+      const rep = await RakuBuymaFill.fillBuymaAll(document, { categoryByPopup: true, colors: [], sizes: [], tagText: '' });
+      return { text: document.getElementById('s').selectedOptions[0].textContent, filled: rep.filled };
+    });
+    assert.equal(v.text, '設定なし');
+  } finally {
+    await browser.close();
+  }
+});
