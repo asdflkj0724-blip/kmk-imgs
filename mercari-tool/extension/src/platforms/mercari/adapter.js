@@ -78,10 +78,13 @@
     return !!u && /^\/sell\/edit\/m\d{6,}\/?$/.test(u.pathname);
   }
 
-  /** 「商品の状態」を選ぶ画面（出品画面の「商品の状態」を押すと開く） */
-  function isConditionPage(url) {
+  /** 選ぶ画面（出品画面の「商品の状態」「カテゴリー」を押すと開く）なら、その種類。違えば '' */
+  function choicePageOf(url) {
     const u = parse(url);
-    return !!u && /^\/sell\/conditions\/?$/.test(u.pathname);
+    if (!u) return '';
+    if (/^\/sell\/conditions\/?$/.test(u.pathname)) return 'condition';
+    if (/^\/sell\/categories\/?$/.test(u.pathname)) return 'category';
+    return '';
   }
 
   /** 商品ページ・編集画面のどちらからでも、同じ商品なら同じ URL（商品ページの URL）にそろえる */
@@ -137,7 +140,7 @@
     isSellPage,
     isItemPage,
     isEditPage,
-    isConditionPage,
+    choicePageOf,
     itemUrlOf,
     check,
     sellUrl: 'https://jp.mercari.com/sell/create',

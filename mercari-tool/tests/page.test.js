@@ -225,17 +225,43 @@ test('目印の上書き（設定画面の JSON）で、見つけ方を変えら
 
 test('「商品の状態」を選ぶ本物の画面で、コピー元と同じ行に印を付ける（押さない）', async () => {
   const page = await open('mercari_conditions.html', 'https://jp.mercari.com/sell/conditions');
-  const r = await page.evaluate(() => FrimaMercariPage.markCondition(document, '目立った傷や汚れなし'));
+  const r = await page.evaluate(() => FrimaMercariPage.markChoice(document, 'condition', '目立った傷や汚れなし'));
   assert.equal(r.found, true);
   assert.deepEqual(r.choices, ['新品、未使用', '未使用に近い', '目立った傷や汚れなし', 'やや傷や汚れあり', '傷や汚れあり', '全体的に状態が悪い']);
   assert.equal(await page.getAttribute('[data-testid="condition-3-row"]', 'data-frima-mark'), '1');
   assert.match(await page.textContent('[data-testid="condition-3-row"]'), /コピー元はこれ/);
   // 別の商品に切り替えると、前の印は消える
-  await page.evaluate(() => FrimaMercariPage.markCondition(document, '新品、未使用'));
+  await page.evaluate(() => FrimaMercariPage.markChoice(document, 'condition', '新品、未使用'));
   assert.equal(await page.locator('[data-frima-mark]').count(), 1);
   assert.equal(await page.getAttribute('[data-testid="condition-1-row"]', 'data-frima-mark'), '1');
   assert.equal((await page.textContent('main')).match(/コピー元はこれ/g).length, 1);
   assert.equal(await page.evaluate(() => window.__clicked), null, '行は押さない（選ぶのは本人）');
-  assert.equal((await page.evaluate(() => FrimaMercariPage.markCondition(document, 'ジャンク'))).found, false);
+  assert.equal((await page.evaluate(() => FrimaMercariPage.markChoice(document, 'condition', 'ジャンク'))).found, false);
+  await page.close();
+});
+
+test('「カテゴリー」を選ぶ本物の画面（いちばん上の段）で、コピー元の並びにある行に印を付ける（押さない）', async () => {
+  const page = await open('mercari_categories.html', 'https://jp.mercari.com/sell/categories');
+  const want = ['本・雑誌・漫画', '本', '語学・辞書・学習参考書'];
+  const r = await page.evaluate((w) => FrimaMercariPage.markChoice(document, 'category', w), want);
+  assert.equal(r.found, true);
+  assert.equal(r.name, '本・雑誌・漫画');
+  assert.equal(r.choices.length, 22, 'いちばん上の段は22種類');
+  assert.equal(await page.locator('[data-frima-mark]').count(), 1);
+  assert.match(await page.textContent('[data-frima-mark]'), /本・雑誌・漫画.*コピー元はこれ/);
+  assert.equal(await page.evaluate(() => window.__clicked), null, '行は押さない（選ぶのは本人）');
+
+  // 次の段（本・雑誌・漫画の中）に進んだ、という想定：並びのいちばん深いものに印を付ける
+  await page.evaluate(() => {
+    const rows = document.querySelectorAll('a[data-location^="listing_category_select:category_list"]');
+    const names = ['本', '漫画', '雑誌', 'すべて'];
+    rows.forEach((a, i) => {
+      if (i < names.length) a.querySelector('div').textContent = names[i];
+      else a.remove();
+    });
+  });
+  const r2 = await page.evaluate((w) => FrimaMercariPage.markChoice(document, 'category', w), want);
+  assert.equal(r2.name, '本');
+  assert.equal((await page.textContent('main')).match(/コピー元はこれ/g).length, 1, '前の印は消える');
   await page.close();
 });

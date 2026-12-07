@@ -33,6 +33,8 @@
       aiToggle: '[data-testid="ai-listing-toggle"] [role="switch"]',
       /** 「商品の状態」を選ぶ画面（/sell/conditions）の1行ずつ。2026年12月に保存した本物の画面で確かめたもの */
       conditionRows: '[data-testid^="condition-"][data-testid$="-row"]',
+      /** 「カテゴリー」を選ぶ画面（/sell/categories。1段ずつ選ぶ）の1行ずつ。いちばん上の段は本物の画面で確かめたもの */
+      categoryRows: 'a[data-location^="listing_category_select:category_list"]',
     },
     item: {
       /** 自分の出品のときだけ出るボタンの文字 */

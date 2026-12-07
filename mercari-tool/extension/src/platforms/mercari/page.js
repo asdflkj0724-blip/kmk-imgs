@@ -309,25 +309,43 @@
 
   // ---------------------------------------------------------------- 選ぶ画面で印を付ける
 
+  /** 行の名前（行の中で、最初に文字が出てくるところ） */
+  function rowName(row) {
+    for (const el of [row, ...row.querySelectorAll('*')]) {
+      const t = ownText(el);
+      if (t) return t;
+    }
+    return '';
+  }
+
   /**
-   * 「商品の状態」を選ぶ画面で、コピー元と同じ行に印を付ける（押すのは本人。ここでは押さない）
-   * 戻り値：{ found, choices }
+   * 選ぶ画面（商品の状態・カテゴリー）で、コピー元と同じ行に印を付ける（押すのは本人。ここでは押さない）
+   * kind：'condition' | 'category'
+   * want：商品の状態の名前、またはカテゴリーの並び（['本・雑誌・漫画', '本', …]）
+   * カテゴリーは1段ずつ選ぶ画面なので、その画面にある行のうち、並びのいちばん深いものに印を付ける
+   * 戻り値：{ found, name, choices }
    */
-  function markCondition(doc, want, overrides) {
+  function markChoice(doc, kind, want, overrides) {
     const cfg = cfgOf(overrides).sell;
-    const rows = Array.from(doc.querySelectorAll(cfg.conditionRows || 'a'));
-    const nameOf = (row) => {
-      const p = row.querySelector('p');
-      return ownText(p || row);
-    };
+    const sel = kind === 'category' ? cfg.categoryRows : cfg.conditionRows;
+    const rows = Array.from(doc.querySelectorAll(sel || 'a'));
+    const names = rows.map(rowName);
     for (const old of doc.querySelectorAll('[data-frima-mark]')) {
       old.style.outline = '';
       old.style.background = '';
       old.removeAttribute('data-frima-mark');
-      const tag = old.querySelector('.frima-mark-tag');
-      if (tag) tag.remove();
     }
-    const row = rows.find((r) => same(nameOf(r), want));
+    for (const tag of doc.querySelectorAll('.frima-mark-tag')) tag.remove();
+    const path = Array.isArray(want) ? want : [want];
+    let row = null;
+    let name = '';
+    for (let i = path.length - 1; i >= 0 && !row; i--) {
+      const k = names.findIndex((n) => same(n, path[i]));
+      if (k >= 0) {
+        row = rows[k];
+        name = names[k];
+      }
+    }
     if (row) {
       row.setAttribute('data-frima-mark', '1');
       row.style.outline = '4px solid #d63a3a';
@@ -336,10 +354,11 @@
       tag.className = 'frima-mark-tag';
       tag.textContent = '← コピー元はこれ（押して選んでください）';
       tag.style.cssText = 'display:inline-block;margin-left:8px;padding:2px 6px;border-radius:4px;background:#d63a3a;color:#fff;font-size:12px;font-weight:bold;';
-      (row.querySelector('p') || row).appendChild(tag);
+      const target = Array.from(row.querySelectorAll('*')).find((el) => ownText(el)) || row;
+      target.appendChild(tag);
       if (row.scrollIntoView) row.scrollIntoView({ block: 'center' });
     }
-    return { found: !!row, choices: rows.map(nameOf) };
+    return { found: !!row, name, choices: names };
   }
 
   // ---------------------------------------------------------------- 編集画面から読む
@@ -396,7 +415,7 @@
     return { isOwn: true, item, images: await editPhotos(doc, cfg, all0.item.imageHost) };
   }
 
-  const api = { readItem, readEditForm, fill, markCondition, photoUrl, jsonLdProduct };
+  const api = { readItem, readEditForm, fill, markChoice, photoUrl, jsonLdProduct };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   root.FrimaMercariPage = api;
 })(typeof globalThis !== 'undefined' ? globalThis : this);
