@@ -3,7 +3,7 @@
  * 画面が変わったときは、ここを直すか、設定画面の「目印の上書き」に同じ形の JSON を入れる
  * （拡張機能を作り直さずに直せる）。
  *
- * ※ 出品画面の目印は、2026年12月に保存した本物の「商品の情報を編集」画面で確かめたもの。商品ページの目印は未確認（見本は手で再現）。
+ * ※ 出品画面の目印は、2026年12月に保存した本物の「商品の出品」画面と「商品の情報を編集」画面で確かめたもの。商品ページの目印は未確認（見本は手で再現）。
  */
 (function (root) {
   'use strict';
@@ -11,7 +11,7 @@
   const FIELDS = {
     version: 1,
     sell: {
-      // ※ 2026年12月に保存した「商品の情報を編集」画面で確かめた目印（出品画面も同じ作りの見込み）
+      // ※ 2026年12月に保存した「商品の出品」「商品の情報を編集」画面で確かめた目印（2つは同じ作り）
       title: { selectors: ['input[name="name"]', '[data-testid="input-name"] input'], headings: ['商品名'] },
       description: { selectors: ['textarea[name="description"]'], headings: ['商品の説明'] },
       price: { selectors: ['input[name="price"]', '[data-testid="price-text-input"]'], headings: ['販売価格'] },
@@ -29,6 +29,8 @@
       imagePreviews: ['[data-testid="photo-thumbnail"]', '[data-testid^="image-list-item-"]'],
       /** 編集画面の写真 */
       photoImages: '[data-testid="photo-thumbnail"] img',
+      /** メルカリの「AI出品サポート」の切り替え（オンだと写真から商品名などを書き換えることがある。押さずに見るだけ） */
+      aiToggle: '[data-testid="ai-listing-toggle"] [role="switch"]',
     },
     item: {
       /** 自分の出品のときだけ出るボタンの文字 */

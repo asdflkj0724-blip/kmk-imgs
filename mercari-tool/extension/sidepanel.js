@@ -393,7 +393,7 @@ async function fillSellPage(item, imgs, btn) {
       args: [ad.pageGlobal, item, images, overrides],
     });
     const r = (res && res.result) || { filled: [], skipped: [], manual: [] };
-    const lines = [];
+    const lines = (r.notes || []).map((n) => '⚠ ' + n);
     if (r.filled.length) lines.push('入れました：' + r.filled.join('・'));
     if (r.skipped.length) lines.push('入っていたので変えていません：' + r.skipped.join('・'));
     if (r.manual.length) lines.push('手で選んでください：\n' + r.manual.map((m) => '・' + m).join('\n'));

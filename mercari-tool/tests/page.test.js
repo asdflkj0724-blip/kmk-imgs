@@ -82,12 +82,12 @@ test('本物の編集画面から読む：入力欄・選んだ項目・写真�
   await page.close();
 });
 
-test('何も入っていない出品画面からは、何も読まない（「変更する」などの文字を値にしない）', async () => {
+test('何も入っていない本物の出品画面からは、最初から出ている「らくらくメルカリ便」のほかは何も読まない（「変更する」などの文字を値にしない）', async () => {
   const page = await open('mercari_sell.html', 'https://jp.mercari.com/sell/create');
   const r = await page.evaluate(() => FrimaMercariPage.readEditForm(document));
   assert.deepEqual(
     [r.item.title, r.item.description, r.item.price, r.item.category, r.item.condition, r.item.shippingMethod, r.item.shippingPayer, r.item.shipFrom, r.item.daysToShip],
-    ['', '', '', [], '', '', '', '', '']
+    ['', '', '', [], '', 'らくらくメルカリ便', '', '', '']
   );
   assert.deepEqual(r.images, []);
   await page.close();
@@ -127,12 +127,13 @@ test('出品画面に入れる：入っている欄は変えない・ボタン�
     tiny
   );
   assert.deepEqual(r.filled, ['写真（2枚）', '商品名', '販売価格', '配送料の負担', '発送元の地域', '発送までの日数']);
-  assert.deepEqual(r.skipped, ['商品の説明']);
+  assert.deepEqual(r.skipped, ['商品の説明', '配送の方法'], '最初から出ている配送の方法が同じなら、そのまま');
   assert.deepEqual(r.manual, [
     'カテゴリー：「本・雑誌・漫画 > 本 > 語学・辞書・学習参考書」を選んでください（「カテゴリー」を押すと選ぶ画面が開きます）',
     '商品の状態：「新品、未使用」を選んでください（「商品の状態」を押すと選ぶ画面が開きます）',
-    '配送の方法：「らくらくメルカリ便」を選んでください（「配送の方法」を押すと選ぶ画面が開きます）',
   ]);
+  assert.equal(r.notes.length, 1, 'AI出品サポートがオンなら知らせる');
+  assert.match(r.notes[0], /AI出品サポート/);
   const v = await page.evaluate(() => ({
     t: document.querySelector('[name=name]').value,
     d: document.querySelector('textarea[name=description]').value,
@@ -157,6 +158,7 @@ test('出品画面に入れる：入っている欄は変えない・ボタン�
   assert.equal(v.clicked, null, '出品する・変更する・選ぶ画面へのリンクは押さない');
   assert.deepEqual(v.events.sort(), ['name', 'photos', 'price', 'shippingDuration', 'shippingFromArea', 'shippingPayer'].sort(), '画面に変更を知らせる');
   assert.match(v.banner, /『出品する』はご自身で押してください/);
+  assert.match(v.banner, /AI出品サポート」がオンです/);
 
   // もう一度押しても、入っている欄は変えない
   const r2 = await page.evaluate(() => FrimaMercariPage.fill(document, { title: '別の名前', price: 5000, shipFrom: '東京都' }, []));
@@ -165,13 +167,33 @@ test('出品画面に入れる：入っている欄は変えない・ボタン�
   await page.close();
 });
 
-test('編集画面のように、もう選ばれている項目・写真は変えない', async () => {
+test('編集画面のように、もう選ばれている項目・写真は変えない（違うときは知らせる）', async () => {
   const page = await open('mercari_edit.html', 'https://jp.mercari.com/sell/edit/m57551859211');
   const r = await page.evaluate(() =>
-    FrimaMercariPage.fill(document, { category: ['ファッション'], condition: '未使用に近い', shippingMethod: 'ゆうゆうメルカリ便' }, [{ base64: 'AAAA', name: 'x.jpg' }])
+    FrimaMercariPage.fill(document, { category: ['本・雑誌・漫画', '本', '語学・辞書・学習参考書'], condition: '未使用に近い', shippingMethod: 'ゆうゆうメルカリ便' }, [{ base64: 'AAAA', name: 'x.jpg' }])
   );
   assert.deepEqual(r.filled, []);
-  assert.deepEqual(r.skipped, ['写真', 'カテゴリー', '商品の状態', '配送の方法']);
+  assert.deepEqual(r.skipped, ['写真', 'カテゴリー']);
+  assert.deepEqual(r.manual, [
+    '商品の状態：今は「新品、未使用」です。「未使用に近い」に変えてください（「商品の状態」を押すと選ぶ画面が開きます）',
+    '配送の方法：今は「らくらくメルカリ便」です。「ゆうゆうメルカリ便」に変えてください（「配送の方法」を押すと選ぶ画面が開きます）',
+  ]);
+  assert.deepEqual(r.notes, [], '編集画面の AI 出品サポートはオフ');
+  await page.close();
+});
+
+test('出品画面：最初から出ている配送の方法と違えば知らせる。入れたあと AI に書き換えられたら知らせる', async () => {
+  const page = await open('mercari_sell.html', 'https://jp.mercari.com/sell/create');
+  const r = await page.evaluate(() =>
+    FrimaMercariPage.fill(document, { title: 'コピーした商品名', shippingMethod: 'ゆうゆうメルカリ便' }, [{ base64: 'AAAA', name: 'x.jpg', type: 'image/jpeg' }])
+  );
+  assert.deepEqual(r.manual, ['配送の方法：今は「らくらくメルカリ便」です。「ゆうゆうメルカリ便」に変えてください（「配送の方法」を押すと選ぶ画面が開きます）']);
+  // メルカリの AI が写真から商品名を書き換えた、という想定
+  await page.evaluate(() => (document.querySelector('[name=name]').value = 'AIが考えた商品名'));
+  await page.waitForFunction(() => /書き換わりました/.test(document.getElementById('frima-copy-banner').textContent), null, { timeout: 5000 });
+  assert.match(await page.textContent('#frima-copy-banner'), /商品名が、入れたあとで書き換わりました/);
+  assert.equal(await page.inputValue('[name=name]'), 'AIが考えた商品名', '入れ直しはしない（本人が決める）');
+  assert.equal(await page.evaluate(() => window.__clicked), null, 'AI のスイッチも押さない');
   await page.close();
 });
 

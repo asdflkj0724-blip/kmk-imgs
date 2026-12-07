@@ -193,12 +193,21 @@
     report.filled.push(label);
   }
 
+  /** 画面の文字と同じ値か（空白・全角半角・区切りの「>」のまわりの違いは気にしない） */
+  function same(a, b) {
+    const k = (x) => String(x || '').normalize('NFKC').replace(/\s+/g, '').replace(/＞/g, '>');
+    return k(a) === k(b);
+  }
+
   function fillChoice(doc, spec, label, value, report, all) {
     const want = Array.isArray(value) ? value.join(' > ') : value;
     if (!want) return;
     // 別の画面で選ぶ項目：もう選ばれていれば変えない。選ばれていなければ、手で選んでもらう（勝手に別の画面へ移らない）
+    // （出品画面では「配送の方法」に最初から「らくらくメルカリ便」が出ているため、違うときは知らせる）
     if (spec.display || spec.items) {
-      if (shownValue(doc, spec)) return report.skipped.push(label);
+      const shown = shownValue(doc, spec);
+      if (shown && same(shown, want)) return report.skipped.push(label);
+      if (shown) return report.manual.push(`${label}：今は「${shown}」です。「${want}」に変えてください（「${label}」を押すと選ぶ画面が開きます）`);
       return report.manual.push(`${label}：「${want}」を選んでください（「${label}」を押すと選ぶ画面が開きます）`);
     }
     const select = F.findControl(doc, spec, 'select', all);
@@ -240,7 +249,7 @@
    */
   function fill(doc, values, images, overrides) {
     const cfg = cfgOf(overrides).sell;
-    const report = { filled: [], skipped: [], manual: [] };
+    const report = { filled: [], skipped: [], manual: [], notes: [] };
     // すべての項目の見出し（別の項目の欄を間違って使わないため）
     const all = Object.values(cfg).flatMap((v) => (v && v.headings) || []);
     fillImages(doc, cfg, images, report, all);
@@ -257,13 +266,45 @@
       fillChoice(doc, cfg[key], label, values[key], report, all);
     }
 
+    // メルカリの「AI出品サポート」がオンだと、写真を入れたあとに商品名・説明・価格が書き換わることがある
+    const ai = cfg.aiToggle && doc.querySelector(cfg.aiToggle);
+    const aiOn = !!ai && (ai.getAttribute('aria-checked') === 'true' || ai.checked === true);
+    if (aiOn && report.filled.some((x) => x.startsWith('写真'))) {
+      report.notes.push('メルカリの「AI出品サポート」がオンです。写真から AI が商品名・説明・価格を書き換えることがあります（オフにしておくと安心です）');
+      watchOverwrite(doc, values, cfg, all);
+    }
+
     const lines = [];
+    if (report.notes.length) lines.push(...report.notes.map((n) => '⚠ ' + n), '');
     if (report.filled.length) lines.push(`入れました：${report.filled.join('・')}`);
     if (report.skipped.length) lines.push(`すでに入っていたので変えていません：${report.skipped.join('・')}`);
     if (report.manual.length) lines.push('', '手で選んでください：', ...report.manual.map((m) => '・' + m));
     lines.push('', '内容を確かめてから、『出品する』はご自身で押してください。');
     F.showBanner(doc, lines, !report.filled.length);
     return report;
+  }
+
+  /** 入れたあとしばらく見ていて、別の仕組み（AI など）に書き換えられたら知らせる（入れ直しはしない） */
+  function watchOverwrite(doc, values, cfg, all) {
+    const win = doc.defaultView;
+    if (!win) return;
+    const watched = TEXT_KEYS.map(([key, label]) => {
+      const el = F.findControl(doc, cfg[key], F.TEXT_SELECTOR, all);
+      return el && values[key] !== undefined && values[key] !== null && String(values[key]) !== '' ? { el, label, want: String(el.value) } : null;
+    }).filter(Boolean);
+    let n = 0;
+    const timer = win.setInterval(() => {
+      const changed = watched.filter((w) => String(w.el.value) !== w.want).map((w) => w.label);
+      if (changed.length) {
+        win.clearInterval(timer);
+        F.showBanner(doc, [
+          `⚠ ${changed.join('・')}が、入れたあとで書き換わりました（メルカリの AI 出品サポートによるものと思われます）。`,
+          'コピーした内容に戻したいときは、拡張機能の「出品画面に入力」の前に AI 出品サポートをオフにしてやり直すか、拡張機能の項目ごとのコピーを使ってください。',
+          '',
+          '内容を確かめてから、『出品する』はご自身で押してください。',
+        ], true);
+      } else if (++n >= 15) win.clearInterval(timer);
+    }, 2000);
   }
 
   // ---------------------------------------------------------------- 編集画面から読む
