@@ -68,3 +68,6 @@ a { color: var(--accent); }
 .item-count.near .bar span { background: var(--warn); }
 .item-count.full { border-color: var(--err); background: #fdecea; }
 .item-count.full .bar span { background: var(--err); }
+.choice { padding: 10px 12px; border: 1px solid var(--line); border-radius: 8px; background: #fafafa; }
+.choice p { margin: 4px 0; }
+.choice .warn { color: var(--warn); font-weight: 600; }

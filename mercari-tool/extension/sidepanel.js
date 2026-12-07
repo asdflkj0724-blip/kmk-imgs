@@ -479,16 +479,35 @@ async function readPage() {
     }
     const missed = r.images.length - images.length;
     const item = I.normalize(Object.assign(r.item, { sourceUrl: ad.itemUrlOf(tab.url) || r.item.sourceUrl }));
-    // 同じ商品ページをもう一度読み取ったときは、登録済みの内容を新しくする（同じ商品が2つにならないように）
-    const existing = item.sourceUrl && state.items.find((x) => x.sourceUrl === item.sourceUrl);
     const got = `ページから読み取りました（写真${images.length}枚${missed ? `、取り込めなかった写真${missed}枚` : ''}）。`;
-    await openRegister(
-      Object.assign(item, existing ? { id: existing.id } : {}),
-      images,
-      existing ? got + 'この商品は登録済みです。「変更を保存する」で新しい内容に置き換えます。' : got + '内容を確かめてから登録してください。',
-      existing || null
-    );
+    // 同じ出品ページを前にも読み取っている。メルカリで出品を別の商品に変えて使うことがあるので、
+    // 「前の商品を新しくする」か「別の商品として登録する」かを本人に選んでもらう（勝手に上書きしない）
+    const existing = item.sourceUrl && state.items.find((x) => x.sourceUrl === item.sourceUrl);
+    if (existing) return chooseReplaceOrNew(item, images, got, existing);
+    await openRegister(item, images, got + '内容を確かめてから登録してください。', null);
   });
+}
+
+function chooseReplaceOrNew(item, images, got, existing) {
+  $('registerIntro').hidden = true;
+  const box = $('registerForm');
+  box.hidden = false;
+  box.textContent = '';
+  const sameTitle = I.normalize(existing).title === item.title;
+  box.append(
+    h('a', { href: '#', class: 'back', onclick: (e) => (e.preventDefault(), closeRegister()) }, '← やめる'),
+    h('p', { class: 'small' }, got),
+    h(
+      'div',
+      { class: 'choice' },
+      h('p', null, h('b', null, 'この出品ページは、前にも登録しています。')),
+      h('p', { class: 'small' }, '前に登録した商品：', h('b', null, existing.title || '（商品名なし）')),
+      h('p', { class: 'small' }, '今のページの商品：', h('b', null, item.title || '（商品名なし）')),
+      sameTitle ? '' : h('p', { class: 'small warn' }, '商品名が違います。メルカリで出品を別の商品に変えた場合は「別の商品として登録する」を選んでください（前の商品はそのまま残ります）。'),
+      h('button', { id: 'registerAsNew', type: 'button', class: sameTitle ? 'ghost' : '', onclick: () => openRegister(Object.assign({}, item, { id: undefined }), images, got + '別の商品として登録します。前に登録した商品は、そのまま残ります。', null) }, '別の商品として登録する'),
+      h('button', { id: 'replaceExisting', type: 'button', class: sameTitle ? '' : 'ghost', onclick: () => openRegister(Object.assign({}, item, { id: existing.id }), images, got + '「変更を保存する」で、前に登録した商品を今の内容に置き換えます。', existing) }, '前の商品を、今の内容で新しくする')
+    )
+  );
 }
 
 // ---------------------------------------------------------------- スタッフ

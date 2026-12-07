@@ -179,6 +179,20 @@ test('持ち主には「登録」「スタッフ」の管理と、保存・削�
     await p.click('#readPage');
     await p.waitForSelector('#status.err');
     assert.match(await p.textContent('#status'), /自分の出品ページ/);
+
+    // 前に登録した出品ページを、別の商品に変えてから読み取った：勝手に上書きせず、選んでもらう
+    await p.evaluate(() => {
+      const old = state.items.find((x) => x.title.startsWith('デニム'));
+      chooseReplaceOrNew(FrimaItem.normalize({ title: 'レザー バッグ ブラウン', price: 8000 }), [], '読み取りました。', old);
+    });
+    assert.match(await p.textContent('#registerForm'), /前にも登録しています/);
+    assert.match(await p.textContent('#registerForm'), /前に登録した商品：デニム ジャケット/);
+    assert.match(await p.textContent('#registerForm'), /商品名が違います/);
+    await p.click('#registerAsNew');
+    await p.waitForSelector('#registerForm #f_title');
+    assert.equal(await p.inputValue('#registerForm #f_title'), 'レザー バッグ ブラウン');
+    assert.match(await p.textContent('#registerForm'), /前に登録した商品は、そのまま残ります/);
+    assert.equal(await p.locator('#registerForm button', { hasText: 'この商品を削除する' }).count(), 0, '新しい登録なので、前の商品を消すボタンは出さない');
     assert.deepEqual(errors, []);
   } finally {
     await close();
