@@ -1,0 +1,2777 @@
+{block:NotLoadItemsPage}
+<!DOCTYPE html>
+<head>
+	{GoogleAnalyticsTag}
+	<meta charset="utf-8">
+	<meta name="copyright" content="BASE">
+	<meta name="viewport" content="viewport-fit=cover, width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+	<title>{PageTitle}</title>
+	<meta name="BASE-Theme-Name" content="SMILE">
+	<meta name="BASE-Theme-Version" content="40">
+	<!-- <meta name="sandbox:isOverseasAccess" content="0"> -->
+	{FaviconTag}
+	{CanonicalTag}
+	<script src="https://basefile.akamaized.net/calma-base-shop/6619031740da8/jquery-3.6.0.min.js"></script>
+	<script src="https://basefile.akamaized.net/calma-base-shop/67d27e3b96684/jquery.easing-1.4.1.min.js"></script>
+	{block:IndexPage}{block:NoIndexPageCategory}{block:NoIndexPageSearch}
+	<script src="https://basefile.akamaized.net/calma-base-shop/661903391d812/swiper-bundle-8.4.6.min.js"></script>
+	{block:if-SlideTypeSlide}{block:not_if-SlideTypeFade}{block:not_if-SlideTypeInfinite}
+	<script defer src="https://basefile.akamaized.net/calma-base-shop/652fcd1b4932d/sm-slideParallax.js?{UpdateTime}"></script>
+	{/block:not_if-SlideTypeInfinite}{/block:not_if-SlideTypeFade}{/block:if-SlideTypeSlide}
+	{block:if-SlideTypeFade}{block:not_if-SlideTypeSlide}{block:not_if-SlideTypeInfinite}
+	<script defer src="https://basefile.akamaized.net/calma-base-shop/652fccf4d480a/sm-slideFade.js?{UpdateTime}"></script>
+	{/block:not_if-SlideTypeInfinite}{/block:not_if-SlideTypeSlide}{/block:if-SlideTypeFade}
+	{block:if-SlideTypeInfinite}{block:not_if-SlideTypeSlide}{block:not_if-SlideTypeFade}
+	<script defer src="https://basefile.akamaized.net/calma-base-shop/652fcd097fdda/sm-slideInfinite.js?{UpdateTime}"></script>
+	{/block:not_if-SlideTypeFade}{/block:not_if-SlideTypeSlide}{/block:if-SlideTypeInfinite}
+	{/block:NoIndexPageSearch}{/block:NoIndexPageCategory}{/block:IndexPage}
+	<script>
+		const FontEn = "{select:FontEn}";
+		const FontJa = "{select:FontJa}";
+		{block:if-ChangeFontEnDisplay}
+		const FontEnDisplay = "{select:FontEnDisplay}";
+		{/block:if-ChangeFontEnDisplay}
+		const CategoryMediumBtn = "{text:CategoryMediumBtn}"
+	</script>
+	<script defer src="https://basefile.akamaized.net/calma-base-shop/652fca4f227cf/sm-font.js?{UpdateTime}"></script>
+	{block:if-ChangeFontEnDisplay}
+	<script defer src="https://basefile.akamaized.net/calma-base-shop/652fca6f8bdb4/sm-fontDisplayEn.js?{UpdateTime}"></script>
+	{/block:if-ChangeFontEnDisplay}
+	<script defer src="https://thebase.com/js/change_status.js?{UpdateTime}"></script>
+	<script defer src="https://basefile.akamaized.net/calma-base-shop/67af971bec921/sm-common.js?{UpdateTime}"></script>
+	{block:ShopPublic}{block:AppsItemCategory}
+	<script defer src="https://basefile.akamaized.net/calma-base-shop/652fc9ab7df4b/sm-categoryNav.js?{UpdateTime}"></script>
+	{/block:AppsItemCategory}{/block:ShopPublic}
+	{block:if-Ranking}
+	<script>
+		{block:text-RankingItemID01}
+		const RankingItemUrl01 = '{ShopURL}items/{text:RankingItemID01}';
+		{/block:text-RankingItemID01}
+		{block:text-RankingItemID02}
+		const RankingItemUrl02 = '{ShopURL}items/{text:RankingItemID02}';
+		{/block:text-RankingItemID02}
+		{block:text-RankingItemID03}
+		const RankingItemUrl03 = '{ShopURL}items/{text:RankingItemID03}';
+		{/block:text-RankingItemID03}
+		{block:text-RankingItemID04}
+		const RankingItemUrl04 = '{ShopURL}items/{text:RankingItemID04}';
+		{/block:text-RankingItemID04}
+		{block:text-RankingItemID05}
+		const RankingItemUrl05 = '{ShopURL}items/{text:RankingItemID05}';
+		{/block:text-RankingItemID05}
+		{block:text-RankingItemID06}
+		const RankingItemUrl06 = '{ShopURL}items/{text:RankingItemID06}';
+		{/block:text-RankingItemID06}
+		{block:text-RankingItemID07}
+		const RankingItemUrl07 = '{ShopURL}items/{text:RankingItemID07}';
+		{/block:text-RankingItemID07}
+		{block:text-RankingItemID08}
+		const RankingItemUrl08 = '{ShopURL}items/{text:RankingItemID08}';
+		{/block:text-RankingItemID08}
+		{block:text-RankingItemID09}
+		const RankingItemUrl09 = '{ShopURL}items/{text:RankingItemID09}';
+		{/block:text-RankingItemID09}
+		{block:text-RankingItemID10}
+		const RankingItemUrl10 = '{ShopURL}items/{text:RankingItemID10}';
+		{/block:text-RankingItemID10}
+	</script>
+	{/block:if-Ranking}
+	{block:if-Recommend}
+	<script>
+		{block:text-RecommendId01}
+		const RecommendUrl01 = '{ShopURL}categories/{text:RecommendId01}';
+		{/block:text-RecommendId01}
+		{block:text-RecommendId02}
+		const RecommendUrl02 = '{ShopURL}categories/{text:RecommendId02}';
+		{/block:text-RecommendId02}
+		{block:text-RecommendId03}
+		const RecommendUrl03 = '{ShopURL}categories/{text:RecommendId03}';
+		{/block:text-RecommendId03}
+		{block:text-RecommendId04}
+		const RecommendUrl04 = '{ShopURL}categories/{text:RecommendId04}';
+		{/block:text-RecommendId04}
+		{block:text-RecommendId05}
+		const RecommendUrl05 = '{ShopURL}categories/{text:RecommendId05}';
+		{/block:text-RecommendId05}
+	</script>
+	{/block:if-Recommend}
+	{block:IndexPage}
+	{block:text-ConceptYouTubeId}
+	<script>
+		const YouTubeId = '{text:ConceptYouTubeId}';
+	</script>
+	<script defer src="https://basefile.akamaized.net/calma-base-shop/652fcd3233bd7/sm-youtubeApi.js?{UpdateTime}"></script>
+	{/block:text-ConceptYouTubeId}
+	{block:NoIndexPageCategory}{block:NoIndexPageSearch}
+	<script defer src="https://basefile.akamaized.net/calma-base-shop/652fca8344b83/sm-index.js?{UpdateTime}"></script>
+	{/block:NoIndexPageSearch}{/block:NoIndexPageCategory}
+	<script>
+		const LoadItemsPageUrl = '{LoadItemsPageURL}';
+		const LoadItemsPageUrlParams = '{LoadItemsPageURLParams}';
+	</script>
+	<script defer src="https://basefile.akamaized.net/calma-base-shop/652fcafe4ac32/sm-itemLoading.js?{UpdateTime}"></script>
+	{block:AppsBlog}
+	<script>
+		const BlogFeedPageUrl = '{BlogFeedPageURL}';
+	</script>
+	<script defer src="https://basefile.akamaized.net/calma-base-shop/652fc9417e731/sm-blogFeed.js?{UpdateTime}"></script>
+	{/block:AppsBlog}
+	{/block:IndexPage}
+	{block:ShopPublic}{block:IndexPage}{block:NoIndexPageSearch}{block:NoIndexPageCategory}{block:if-Ranking}
+	<script defer src="https://basefile.akamaized.net/calma-base-shop/652fcb147f5d2/sm-ranking.js?{UpdateTime}"></script>
+	{block:text-RankingItemID01}
+	<script defer src="https://basefile.akamaized.net/calma-base-shop/652fcb2c1d4a7/sm-ranking01.js?{UpdateTime}"></script>
+	{/block:text-RankingItemID01}
+	{block:text-RankingItemID02}
+	<script defer src="https://basefile.akamaized.net/calma-base-shop/652fcb3b48b69/sm-ranking02.js?{UpdateTime}"></script>
+	{/block:text-RankingItemID02}
+	{block:text-RankingItemID03}
+	<script defer src="https://basefile.akamaized.net/calma-base-shop/652fcb4e91b8b/sm-ranking03.js?{UpdateTime}"></script>
+	{/block:text-RankingItemID03}
+	{block:text-RankingItemID04}
+	<script defer src="https://basefile.akamaized.net/calma-base-shop/652fcb6a97fe8/sm-ranking04.js?{UpdateTime}"></script>
+	{/block:text-RankingItemID04}
+	{block:text-RankingItemID05}
+	<script defer src="https://basefile.akamaized.net/calma-base-shop/652fcb7965c8f/sm-ranking05.js?{UpdateTime}"></script>
+	{/block:text-RankingItemID05}
+	{block:text-RankingItemID06}
+	<script defer src="https://basefile.akamaized.net/calma-base-shop/652fcbb301052/sm-ranking06.js?{UpdateTime}"></script>
+	{/block:text-RankingItemID06}
+	{block:text-RankingItemID07}
+	<script defer src="https://basefile.akamaized.net/calma-base-shop/652fcbccebe6d/sm-ranking07.js?{UpdateTime}"></script>
+	{/block:text-RankingItemID07}
+	{block:text-RankingItemID08}
+	<script defer src="https://basefile.akamaized.net/calma-base-shop/652fcbdf7eed3/sm-ranking08.js?{UpdateTime}"></script>
+	{/block:text-RankingItemID08}
+	{block:text-RankingItemID09}
+	<script defer src="https://basefile.akamaized.net/calma-base-shop/652fcbef2571a/sm-ranking09.js?{UpdateTime}"></script>
+	{/block:text-RankingItemID09}
+	{block:text-RankingItemID10}
+	<script defer src="https://basefile.akamaized.net/calma-base-shop/652fcbff6e149/sm-ranking10.js?{UpdateTime}"></script>
+	{/block:text-RankingItemID10}
+	{/block:if-Ranking}{/block:NoIndexPageCategory}{/block:NoIndexPageSearch}{/block:IndexPage}{/block:ShopPublic}
+	{block:ShopPublic}{block:IndexPage}{block:NoIndexPageSearch}{block:NoIndexPageCategory}{block:if-Recommend}
+	{block:text-RecommendId01}
+	<script defer src="https://basefile.akamaized.net/calma-base-shop/652fcc9460393/sm-recommend01.js?{UpdateTime}"></script>
+	{/block:text-RecommendId01}
+	{block:text-RecommendId02}
+	<script defer src="https://basefile.akamaized.net/calma-base-shop/652fcca5c5ba8/sm-recommend02.js?{UpdateTime}"></script>
+	{/block:text-RecommendId02}
+	{block:text-RecommendId03}
+	<script defer src="https://basefile.akamaized.net/calma-base-shop/652fccb4dedcb/sm-recommend03.js?{UpdateTime}"></script>
+	{/block:text-RecommendId03}
+	{block:text-RecommendId04}
+	<script defer src="https://basefile.akamaized.net/calma-base-shop/652fccc5bae71/sm-recommend04.js?{UpdateTime}"></script>
+	{/block:text-RecommendId04}
+	{block:text-RecommendId05}
+	<script defer src="https://basefile.akamaized.net/calma-base-shop/652fccd98ddfa/sm-recommend05.js?{UpdateTime}"></script>
+	{/block:text-RecommendId05}
+	{/block:if-Recommend}{/block:NoIndexPageCategory}{/block:NoIndexPageSearch}{/block:IndexPage}{/block:ShopPublic}
+	{block:ItemPage}
+	{block:if-Recommend}
+	{block:text-RecommendId01}
+	<script defer src="https://basefile.akamaized.net/calma-base-shop/652fcc9460393/sm-recommend01.js?{UpdateTime}"></script>
+	{/block:text-RecommendId01}
+	{/block:if-Recommend}
+	{block:if-Ranking}
+	<script defer src="https://basefile.akamaized.net/calma-base-shop/652fcb147f5d2/sm-ranking.js?{UpdateTime}"></script>
+	{block:text-RankingItemID01}
+	<script defer src="https://basefile.akamaized.net/calma-base-shop/652fcb2c1d4a7/sm-ranking01.js?{UpdateTime}"></script>
+	{/block:text-RankingItemID01}
+	{block:text-RankingItemID02}
+	<script defer src="https://basefile.akamaized.net/calma-base-shop/652fcb3b48b69/sm-ranking02.js?{UpdateTime}"></script>
+	{/block:text-RankingItemID02}
+	{block:text-RankingItemID03}
+	<script defer src="https://basefile.akamaized.net/calma-base-shop/652fcb4e91b8b/sm-ranking03.js?{UpdateTime}"></script>
+	{/block:text-RankingItemID03}
+	{block:text-RankingItemID04}
+	<script defer src="https://basefile.akamaized.net/calma-base-shop/652fcb6a97fe8/sm-ranking04.js?{UpdateTime}"></script>
+	{/block:text-RankingItemID04}
+	{block:text-RankingItemID05}
+	<script defer src="https://basefile.akamaized.net/calma-base-shop/652fcb7965c8f/sm-ranking05.js?{UpdateTime}"></script>
+	{/block:text-RankingItemID05}
+	{block:text-RankingItemID06}
+	<script defer src="https://basefile.akamaized.net/calma-base-shop/652fcbb301052/sm-ranking06.js?{UpdateTime}"></script>
+	{/block:text-RankingItemID06}
+	{block:text-RankingItemID07}
+	<script defer src="https://basefile.akamaized.net/calma-base-shop/652fcbccebe6d/sm-ranking07.js?{UpdateTime}"></script>
+	{/block:text-RankingItemID07}
+	{block:text-RankingItemID08}
+	<script defer src="https://basefile.akamaized.net/calma-base-shop/652fcbdf7eed3/sm-ranking08.js?{UpdateTime}"></script>
+	{/block:text-RankingItemID08}
+	{block:text-RankingItemID09}
+	<script defer src="https://basefile.akamaized.net/calma-base-shop/652fcbef2571a/sm-ranking09.js?{UpdateTime}"></script>
+	{/block:text-RankingItemID09}
+	{block:text-RankingItemID10}
+	<script defer src="https://basefile.akamaized.net/calma-base-shop/652fcbff6e149/sm-ranking10.js?{UpdateTime}"></script>
+	{/block:text-RankingItemID10}
+	{/block:if-Ranking}
+	{block:AppsReview}
+	<script>
+		var reviewTitle = '{text:ReviewTitle}';
+	</script>
+	{/block:AppsReview}
+	<script src="https://basefile.akamaized.net/calma-base-shop/661903391d812/swiper-bundle-8.4.6.min.js"></script>
+	<script>
+		const BodyFontColor = '{color:BodyFontColor}';
+	</script>
+	<script defer src="https://basefile.akamaized.net/calma-base-shop/67d2823300802/glightbox.min.js?{UpdateTime}"></script>
+	<script defer src="https://basefile.akamaized.net/calma-base-shop/6b0d303c6e803/sm-itemDetail.js?{UpdateTime}"></script>
+	{/block:ItemPage}
+	{block:AppsItemCategory}{block:IndexPageCategory}
+	{block:if-CategoryLowerHeader}{block:not_image-CategoryLowerHeader}
+	<script defer src="https://basefile.akamaized.net/calma-base-shop/652fc9947502f/sm-categoryImg.js?{UpdateTime}"></script>
+	{/block:not_image-CategoryLowerHeader}{/block:if-CategoryLowerHeader}
+	<script defer src="https://basefile.akamaized.net/calma-base-shop/652fc959aaddc/sm-category.js?{UpdateTime}"></script>
+	{/block:IndexPageCategory}{/block:AppsItemCategory}
+	{block:BlogPage}
+	<script>
+		const TwitterDataHashtags = '{TwitterDataHashtags}';
+		const TwitterDataVia = '{TwitterDataVia}';
+	</script>
+	<script defer src="https://basefile.akamaized.net/calma-base-shop/65308fb9d0f5b/sm-blog.js?{UpdateTime}"></script>
+	{/block:BlogPage}
+	{block:CommunityPage}
+	<script defer src="https://basefile.akamaized.net/calma-base-shop/6565cbae10957/sm-community.js?{UpdateTime}"></script>
+	{/block:CommunityPage}
+	{block:MembershipMyPage}
+	<script defer src="https://basefile.akamaized.net/calma-base-shop/6565cbd4a5be6/sm-membership.js?{UpdateTime}"></script>
+	{/block:MembershipMyPage}
+	<!--js-->
+	<link rel="preconnect" href="https://fonts.googleapis.com">
+	<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+	<!-- Google Fonts -->
+
+	{block:Hidden}
+	<!--logo-->
+	<meta name="image:LogoChangeImg" content="" label="ショップロゴ｜ロゴ画像 (変更用) ※白色推奨">
+	<meta name="select:LogoImgSize" content="32px" title="M" label="ショップロゴ｜画像サイズ">
+	<meta name="select:LogoImgSize" content="20px" title="XS" label="">
+	<meta name="select:LogoImgSize" content="26px" title="S" label="">
+	<meta name="select:LogoImgSize" content="38px" title="L" label="">
+	<meta name="select:LogoImgSize" content="44px" title="XL" label="">
+	<meta name="color:LogoChangeText" content="#fff" label="テキストロゴ｜テキスト色 (変更用) ※必須＆白色推奨">
+	<meta name="select:LogoTextSize" content="24px" title="M" label="テキストロゴ｜フォントサイズ">
+	<meta name="select:LogoTextSize" content="16px" title="XS" label="">
+	<meta name="select:LogoTextSize" content="20px" title="S" label="">
+	<meta name="select:LogoTextSize" content="28px" title="L" label="">
+	<meta name="select:LogoTextSize" content="32px" title="XL" label="">
+	<!--font en-->
+	<meta name="select:FontEn" content="'Roboto'" title="Roboto (Sans Serif)" label="フォントの種類｜本文 (欧文)">
+	<meta name="select:FontEn" content="'Inter'" title="Inter (Sans Serif)" label="">
+	<meta name="select:FontEn" content="'Montserrat'" title="Montserrat (Sans Serif)" label="">
+	<meta name="select:FontEn" content="'Raleway'" title="Raleway (Sans Serif)" label="">
+	<meta name="select:FontEn" content="'Jost'" title="Jost (Sans Serif)" label="">
+	<meta name="select:FontEn" content="'Outfit'" title="Outfit (Sans Serif)" label="">
+	<meta name="select:FontEn" content="'Quicksand'" title="Quicksand (Sans Serif)" label="">
+	<meta name="select:FontEn" content="'Lora'" title="Lora (Serif)" label="">
+	<meta name="select:FontEn" content="'Libre Baskerville'" title="Libre Baskerville (Serif)" label="">
+	<meta name="select:FontEn" content="'Cormorant Garamond'" title="Cormorant Garamond (Serif)" label="">
+	<meta name="select:FontEn" content="'Bitter'" title="Bitter (Serif)" label="">
+	<meta name="select:FontEn" content="'Roboto Slab'" title="Roboto Slab (Slab Serif)" label="">
+	<meta name="select:FontEn" content="'Zilla Slab'" title="Zilla Slab (Slab Serif)" label="">
+	<!--font ja-->
+	<meta name="select:FontJa" content="'Noto Sans JP', sans-serif" title="Noto Sans Japanese (Gothic)" label="フォントの種類｜本文 (和文)">
+	<meta name="select:FontJa" content="'Zen Kaku Gothic New', sans-serif" title="Zen Kaku Gothic New (Gothic)" label="">
+	<meta name="select:FontJa" content="'M PLUS Rounded 1c', sans-serif" title="M PLUS Rounded 1c (Maru Gothic)" label="">
+	<meta name="select:FontJa" content="'Zen Maru Gothic', sans-serif" title="Zen Maru Gothic (Maru Gothic)" label="">
+	<meta name="select:FontJa" content="'Noto Serif JP', serif" title="Noto Serif Japanese (Mincho)" label="">
+	<meta name="select:FontJa" content="'Shippori Mincho B1', serif" title="Shippori Mincho B1 (Mincho)" label="">
+	<!--font display en-->
+	<meta name="if:ChangeFontEnDisplay" content="0" label="フォントの種類｜本文以外を変更 (欧文)※ロゴ、ナビゲーション、見出し、ボタン">
+	<meta name="select:FontEnDisplay" content="'Roboto Condensed'" title="Roboto Condensed (Sans Serif)" label="フォントの種類｜本文以外 (欧文)">
+	<meta name="select:FontEnDisplay" content="'Oswald'" title="Oswald (Sans Serif)" label="">
+	<meta name="select:FontEnDisplay" content="'Josefin Sans'" title="Josefin Sans (Sans Serif)" label="">
+	<meta name="select:FontEnDisplay" content="'Josefin Slab'" title="Josefin Slab (Slab Serif)" label="">
+	<meta name="select:FontEnDisplay" content="'Graduate'" title="Graduate (Slab Serif)" label="">
+	<meta name="select:FontEnDisplay" content="'Averia Serif Libre'" title="Averia Serif Libre (Serif)" label="">
+	<meta name="select:FontEnDisplay" content="'Caprasimo'" title="Caprasimo (Display)" label="">
+	<meta name="select:FontEnDisplay" content="'Poiret One'" title="Poiret One (Display)" label="">
+	<meta name="select:FontEnDisplay" content="'Stardos Stencil'" title="Stardos Stencil (Stencil)" label="">
+	<meta name="select:FontEnDisplay" content="'Rye'" title="Rye (Display)" label="">
+	<meta name="select:FontEnDisplay" content="'Limelight'" title="Limelight (Display)" label="">
+	<meta name="select:FontEnDisplay" content="'Cabin Sketch'" title="Cabin Sketch (Display)" label="">
+	<!--body-->
+	<meta name="select:BodyFontSize" content="15px" title="M (15px)" label="本文｜フォントサイズ">
+	<meta name="select:BodyFontSize" content="14px" title="S (14px)" label="">
+	<meta name="select:BodyFontSize" content="16px" title="L (16px)" label="">
+	<meta name="color:BodyFontColor" content="#333" label="本文｜テキスト色">
+	<meta name="color:BodyLinkColor" content="#2096F3" label="本文｜リンク色">
+	<!--title-->
+	<meta name="select:TitleFontSize" content="font-s" title="S" label="見出し｜フォントサイズ">
+	<meta name="select:TitleFontSize" content="font-m" title="M" label="">
+	<meta name="select:TitleFontSize" content="font-l" title="L" label="">
+	<meta name="color:TitleColor" content="#333" label="見出し｜テキスト色">
+	<!--btn-->
+	<meta name="select:BtnType" content="fill" title="ベタ塗り" label="ボタン｜種類">
+	<meta name="select:BtnType" content="border" title="枠線 (細)" label="">
+	<meta name="select:BtnType" content="border--bold" title="枠線 (太)" label="">
+	<meta name="select:BtnRadius" content="0" title="四角" label="ボタン｜形状">
+	<meta name="select:BtnRadius" content="8px" title="角丸" label="">
+	<meta name="select:BtnRadius" content="99px" title="丸型" label="">
+	<meta name="color:BtnColor" content="#333" label="ボタン｜ボタンの色">
+	<meta name="color:BtnTextColor" content="#fff" label="ボタン｜テキスト色 ※ベタ塗り時">
+	<!--design-->
+	<meta name="if:RoundedRectangle" content="0" label="デザイン設定｜角丸デザイン">
+	<!--gnav-->
+	<meta name="color:NavTextColor" content="#fff" label="ナビゲーション｜テキスト色 (背景が画像)">
+	<meta name="color:NavBgColor" content="#fff" label="ナビゲーション｜メニュー内｜背景色">
+	<meta name="color:NavTitleColor" content="#aaa" label="ナビゲーション｜メニュー内｜タイトル色">
+	<meta name="color:NavTextColorBg" content="#333" label="ナビゲーション｜メニュー内｜テキスト色">
+	<meta name="select:NavFontSize" content="16px" title="S (16px)" label="ナビゲーション｜フォントサイズ">
+	<meta name="select:NavFontSize" content="17px" title="M (17px)" label="">
+	<meta name="select:NavFontSize" content="18px" title="L (18px)" label="">
+	<meta name="image:NavImg" content="" label="ナビゲーション｜メニュー内画像">
+	<!--gnav text-->
+	<meta name="text:NavTitleShopInfo" content="ABOUT US" label="ナビゲーション｜タイトル｜ABOUT US">
+	<meta name="text:NavTitleFollowUs" content="FOLLOW US" label="ナビゲーション｜タイトル｜FOLLOW US">
+	<meta name="text:NavHome" content="HOME" label="ナビゲーション｜HOME">
+	<meta name="text:ItemTitle" content="PRODUCTS" label="ナビゲーション｜ITEM(商品一覧)">
+	<meta name="text:NavCategory" content="CATEGORY" label="ナビゲーション｜CATEGORY ※カテゴリ管理App">
+	<meta name="text:NavAbout" content="ABOUT" label="ナビゲーション｜ABOUT">
+	<meta name="text:NavBlog" content="BLOG" label="ナビゲーション｜BLOG ※Blog App">
+	<meta name="text:NavCommunity" content="COMMUNITY" label="ナビゲーション｜COMMUNITY ※コミュニティApp">
+	<meta name="text:NavMembership" content="MEMBERSHIP" label="ナビゲーション｜MEMBERSHIP ※メンバーシップApp">
+	<meta name="text:NavMembershipLogin" content="LOGIN" label="ナビゲーション｜LOGIN ※メンバーシップApp">
+	<meta name="text:NavMembershipMyPage" content="MY PAGE" label="ナビゲーション｜MY PAGE ※メンバーシップApp">
+	<meta name="text:NavContact" content="CONTACT" label="ナビゲーション｜CONTACT">
+	<meta name="text:NavCustom1" content="" label="ナビゲーション｜追加リンク①｜文言">
+	<meta name="text:NavCustom1Link" content="" label="ナビゲーション｜追加リンク①｜URL ※必須">
+	<meta name="text:NavCustom2" content="" label="ナビゲーション｜追加リンク②｜文言">
+	<meta name="text:NavCustom2Link" content="" label="ナビゲーション｜追加リンク②｜URL ※必須">
+	<meta name="text:NavCustom3" content="" label="ナビゲーション｜追加リンク③｜文言">
+	<meta name="text:NavCustom3Link" content="" label="ナビゲーション｜追加リンク③｜URL ※必須">
+	<!--cart-->
+	<meta name="select:IconCart" content="type-cart" title="カート" label="ナビゲーション｜カートアイコン">
+	<meta name="select:IconCart" content="type-bag" title="バッグ" label="">
+	<meta name="select:IconCart" content="type-basket" title="カゴ" label="">
+	<!--gnav banner-->
+	<meta name="if:NavBnr" content="0" label="ナビゲーション｜バナーを表示">
+	<meta name="image:NavBnrImg01" content="" label="ナビゲーション｜バナー①画像 ※フローティングバナーにも表示">
+	<meta name="text:NavBnrLink01" content="" label="ナビゲーション｜バナー①URL">
+	<meta name="image:NavBnrImg02" content="" label="ナビゲーション｜バナー②画像">
+	<meta name="text:NavBnrLink02" content="" label="ナビゲーション｜バナー②URL">
+	<meta name="if:FloatingBnr" content="0" label="フローティングバナー｜表示">
+	<!--footer-->
+	<meta name="color:FnavBgColor" content="" label="フッターナビゲーション｜背景色">
+	<meta name="image:FnavLogoChangeImg" content="" label="フッターナビゲーション｜ショップロゴ｜ロゴ画像 (変更用)">
+	<meta name="color:FnavTitleColor" content="#aaa" label="フッターナビゲーション｜タイトル色">
+	<meta name="color:FnavFontColor" content="" label="フッターナビゲーション｜テキスト色">
+	<meta name="color:CopyrightBgColor" content="" label="コピーライト｜背景色">
+	<meta name="color:CopyrightFontColor" content="" label="コピーライト｜テキスト色">
+	<!--slide-->
+	<meta name="if:SlideTypeSlide" content="0" label="メインビジュアル｜スライド">
+	<meta name="if:SlideTypeFade" content="0" label="メインビジュアル｜フェード">
+	<meta name="if:SlideTypeInfinite" content="0" label="メインビジュアル｜無限ループ">
+	<meta name="select:SlideTitleSize" content="font-s" title="S" label="メインビジュアル｜タイトルのフォントサイズ">
+	<meta name="select:SlideTitleSize" content="font-m" title="M" label="">
+	<meta name="select:SlideTitleSize" content="font-l" title="L" label="">
+	<meta name="image:SlideImg01" content="" label="スライド①｜画像 (横)">
+	<meta name="image:SlideImg01Portrait" content="" label="スライド①｜画像 (縦) ※画像 (横)必須">
+	<meta name="color:SlideTextColor01" content="#fff" label="スライド①｜タイトルとボタンの色">
+	<meta name="text:SlideTitle01" content="" label="スライド①｜タイトル">
+	<meta name="text:SlideLink01" content="" label="スライド①｜URL">
+	<meta name="text:SlideBtnText01" content="VIEW MORE" label="スライド①｜ボタンのテキスト ※ショップ公開とURL必須">
+	<meta name="image:SlideImg02" content="" label="スライド②｜画像 (横)">
+	<meta name="image:SlideImg02Portrait" content="" label="スライド②｜画像 (縦) ※画像 (横)必須">
+	<meta name="color:SlideTextColor02" content="#fff" label="スライド②｜タイトルとボタンの色">
+	<meta name="text:SlideTitle02" content="" label="スライド②｜タイトル">
+	<meta name="text:SlideLink02" content="" label="スライド②｜URL">
+	<meta name="text:SlideBtnText02" content="VIEW MORE" label="スライド②｜ボタンのテキスト ※ショップ公開とURL必須">
+	<meta name="image:SlideImg03" content="" label="スライド③｜画像 (横)">
+	<meta name="image:SlideImg03Portrait" content="" label="スライド③｜画像 (縦) ※画像 (横)必須">
+	<meta name="color:SlideTextColor03" content="#fff" label="スライド③｜タイトルとボタンの色">
+	<meta name="text:SlideTitle03" content="" label="スライド③｜タイトル">
+	<meta name="text:SlideLink03" content="" label="スライド③｜URL">
+	<meta name="text:SlideBtnText03" content="VIEW MORE" label="スライド③｜ボタンのテキスト ※ショップ公開とURL必須">
+	<meta name="image:SlideImgFront" content="" label="メインビジュアル｜前面画像 (無限ループ用)">
+	<!--order-->
+	<meta name="text:AreaInfo" content="" label="エリアの並べ替え｜INFORMATION ※同数字は上が優先 (以下同じ)">
+	<meta name="text:AreaFeature" content="" label="エリアの並べ替え｜FEATURE">
+	<meta name="text:AreaPickup" content="" label="エリアの並べ替え｜PICK UP">
+	<meta name="text:AreaRanking" content="" label="エリアの並べ替え｜RANKING">
+	<meta name="text:AreaRecommend" content="" label="エリアの並べ替え｜RECOMMEND">
+	<meta name="text:AreaCategory" content="" label="エリアの並べ替え｜CATEGORY">
+	<meta name="text:AreaBlog" content="" label="エリアの並べ替え｜BLOG">
+	<meta name="text:AreaItem" content="" label="エリアの並べ替え｜ITEM">
+	<!--item-->
+	<meta name="if:Item" content="1" label="ITEM｜トップページの商品一覧の表示">
+	<meta name="select:ItemImgRatio" content="3/2" title="3:2" label="ITEM｜画像の比率">
+	<meta name="select:ItemImgRatio" content="4/3" title="4:3" label="">
+	<meta name="select:ItemImgRatio" content="1/1" title="1:1" label="">
+	<meta name="select:ItemImgRatio" content="3/4" title="3:4" label="">
+	<meta name="color:StatusSaleColor" content="#e75c5c" label="ITEM｜商品ステータスの色 (SALE、SOLD OUT)">
+	<meta name="color:StatusColor" content="" label="ITEM｜商品ステータスの色 (販売期間、予約販売、テイクアウト、抽選販売、コミュニティ)">
+	<meta name="text:ItemBtnText" content="VIEW MORE" label="ITEM｜ボタンのテキスト">
+	<!--concept-->
+	<meta name="if:Concept" content="0" label="CONCEPT｜エリアの表示">
+	<meta name="select:ConceptImgType" content="set-bg" title="背景" label="CONCEPT｜画像の表示方法">
+	<meta name="select:ConceptImgType" content="set-normal" title="標準" label="">
+	<meta name="image:ConceptImgLandscape" content="" label="CONCEPT｜画像 (横) ※背景&標準用">
+	<meta name="image:ConceptImgPortrait" content="" label="CONCEPT｜画像 (縦) ※背景用">
+	<meta name="text:ConceptYouTubeId" content="" label="CONCEPT｜動画｜YouTube ID">
+	<meta name="text:ConceptCatch" content="" label="CONCEPT｜キャッチコピー">
+	<meta name="select:ConceptCatchSize" content="font-s" title="S" label="CONCEPT｜キャッチコピーのフォントサイズ">
+	<meta name="select:ConceptCatchSize" content="font-m" title="M" label="">
+	<meta name="select:ConceptCatchSize" content="font-l" title="L" label="">
+	<meta name="text:ConceptText" content="" label="CONCEPT｜本文">
+	<meta name="text:ConceptBtnText" content="VIEW ABOUT" label="CONCEPT｜ボタンのテキスト">
+	<!--information-->
+	<meta name="if:Info" content="0" label="INFORMATION｜エリアの表示">
+	<meta name="text:InfoTitle" content="INFORMATION" label="INFORMATION｜見出し">
+	<meta name="text:InfoLabel01" content="" label="INFORMATION｜ラベル①">
+	<meta name="text:InfoDate01" content="" label="INFORMATION｜日付①">
+	<meta name="text:InfoText01" content="" label="INFORMATION｜テキスト① ※必須">
+	<meta name="text:InfoLink01" content="" label="INFORMATION｜URL①">
+	<meta name="text:InfoLabel02" content="" label="INFORMATION｜ラベル②">
+	<meta name="text:InfoDate02" content="" label="INFORMATION｜日付②">
+	<meta name="text:InfoText02" content="" label="INFORMATION｜テキスト② ※必須">
+	<meta name="text:InfoLink02" content="" label="INFORMATION｜URL②">
+	<meta name="text:InfoLabel03" content="" label="INFORMATION｜ラベル③">
+	<meta name="text:InfoDate03" content="" label="INFORMATION｜日付③">
+	<meta name="text:InfoText03" content="" label="INFORMATION｜テキスト③ ※必須">
+	<meta name="text:InfoLink03" content="" label="INFORMATION｜URL③">
+	<!--feature-->
+	<meta name="if:Feature" content="0" label="FEATURE｜エリアの表示">
+	<meta name="text:FeatureTitle" content="FEATURE" label="FEATURE｜見出し">
+	<meta name="image:FeatureImg01" content="" label="FEATURE｜画像① ※必須">
+	<meta name="text:FeatureLink01" content="" label="FEATURE｜URL①">
+	<meta name="text:FeatureTitle01" content="" label="FEATURE｜タイトル①">
+	<meta name="text:FeatureText01" content="" label="FEATURE｜テキスト①">
+	<meta name="image:FeatureImg02" content="" label="FEATURE｜画像② ※必須">
+	<meta name="text:FeatureLink02" content="" label="FEATURE｜URL②">
+	<meta name="text:FeatureTitle02" content="" label="FEATURE｜タイトル②">
+	<meta name="text:FeatureText02" content="" label="FEATURE｜テキスト②">
+	<meta name="image:FeatureImg03" content="" label="FEATURE｜画像③ ※必須">
+	<meta name="text:FeatureLink03" content="" label="FEATURE｜URL③">
+	<meta name="text:FeatureTitle03" content="" label="FEATURE｜タイトル③">
+	<meta name="text:FeatureText03" content="" label="FEATURE｜テキスト③">
+	<meta name="image:FeatureImg04" content="" label="FEATURE｜画像④ ※必須">
+	<meta name="text:FeatureLink04" content="" label="FEATURE｜URL④">
+	<meta name="text:FeatureTitle04" content="" label="FEATURE｜タイトル④">
+	<meta name="text:FeatureText04" content="" label="FEATURE｜テキスト④">
+	<!--pickup-->
+	<meta name="if:PickUp" content="0" label="PICK UP｜エリアの表示">
+	<meta name="text:PickUpTitle" content="PICK UP" label="PICK UP｜見出し">
+	<meta name="text:PickUpBtnText" content="VIEW MORE" label="PICK UP｜ボタンのテキスト">
+	<meta name="select:PickUpImgRatio" content="3/2" title="3:2" label="PICK UP｜画像の比率">
+	<meta name="select:PickUpImgRatio" content="4/3" title="4:3" label="">
+	<meta name="select:PickUpImgRatio" content="1/1" title="1:1" label="">
+	<meta name="select:PickUpImgRatio" content="3/4" title="3:4" label="">
+	<meta name="image:PickUpImg01" content="" label="PICK UP｜画像① ※必須">
+	<meta name="text:PickUpTitle01" content="" label="PICK UP｜タイトル①">
+	<meta name="text:PickUpPrice01" content="" label="PICK UP｜価格①">
+	<meta name="text:PickUpStatus01" content="" label="PICK UP｜商品ステータス①">
+	<meta name="text:PickUpText01" content="" label="PICK UP｜商品説明①">
+	<meta name="text:PickUpLink01" content="" label="PICK UP｜URL①">
+	<meta name="image:PickUpImg02" content="" label="PICK UP｜画像② ※必須">
+	<meta name="text:PickUpTitle02" content="" label="PICK UP｜タイトル②">
+	<meta name="text:PickUpPrice02" content="" label="PICK UP｜価格②">
+	<meta name="text:PickUpStatus02" content="" label="PICK UP｜商品ステータス②">
+	<meta name="text:PickUpText02" content="" label="PICK UP｜商品説明②">
+	<meta name="text:PickUpLink02" content="" label="PICK UP｜URL②">
+	<!--ranking-->
+	<meta name="if:Ranking" content="0" label="RANKING｜エリアの表示 ※商品ページにも表示">
+	<meta name="text:RankingTitle" content="RANKING" label="RANKING｜見出し">
+	<meta name="if:RankingLabel" content="1" label="RANKING｜順位ラベルの表示">
+	<meta name="color:RankingLabelColor" content="#333" label="RANKING｜順位ラベルの色">
+	<meta name="color:RankingLabelNumColor" content="#fff" label="RANKING｜順位ラベルの数字の色">
+	<meta name="text:RankingItemID01" content="" label="RANKING｜商品ID①">
+	<meta name="text:RankingItemID02" content="" label="RANKING｜商品ID②">
+	<meta name="text:RankingItemID03" content="" label="RANKING｜商品ID③">
+	<meta name="text:RankingItemID04" content="" label="RANKING｜商品ID④">
+	<meta name="text:RankingItemID05" content="" label="RANKING｜商品ID⑤">
+	<meta name="text:RankingItemID06" content="" label="RANKING｜商品ID⑥">
+	<meta name="text:RankingItemID07" content="" label="RANKING｜商品ID⑦">
+	<meta name="text:RankingItemID08" content="" label="RANKING｜商品ID⑧">
+	<meta name="text:RankingItemID09" content="" label="RANKING｜商品ID⑨">
+	<meta name="text:RankingItemID10" content="" label="RANKING｜商品ID⑩">
+	<!--recommend-->
+	<meta name="if:Recommend" content="0" label="RECOMMEND｜エリアの表示">
+	<meta name="text:RecommendTitle" content="RECOMMEND" label="RECOMMEND｜見出し">
+	<meta name="text:RecommendId01" content="" label="RECOMMEND｜カテゴリID① ※商品ページにも表示">
+	<meta name="text:RecommendBtn01" content="VIEW MORE" label="RECOMMEND｜ボタンのテキスト①">
+	<meta name="text:RecommendId02" content="" label="RECOMMEND｜カテゴリID②">
+	<meta name="text:RecommendBtn02" content="VIEW MORE" label="RECOMMEND｜ボタンのテキスト②">
+	<meta name="text:RecommendId03" content="" label="RECOMMEND｜カテゴリID③">
+	<meta name="text:RecommendBtn03" content="VIEW MORE" label="RECOMMEND｜ボタンのテキスト③">
+	<meta name="text:RecommendId04" content="" label="RECOMMEND｜カテゴリID④">
+	<meta name="text:RecommendBtn04" content="VIEW MORE" label="RECOMMEND｜ボタンのテキスト④">
+	<meta name="text:RecommendId05" content="" label="RECOMMEND｜カテゴリID⑤">
+	<meta name="text:RecommendBtn05" content="VIEW MORE" label="RECOMMEND｜ボタンのテキスト⑤">
+	<!--instagram-->
+	<meta name="if:Instagram" content="0" label="Instagram｜フィードの表示">
+	<meta name="if:InstagramFullSize" content="1" label="Instagram｜フルサイズ表示">
+	<meta name="text:InstagramTitle" content="INSTAGRAM" label="Instagram｜見出し">
+	<meta name="text:InstagramCode" content="" label="Instagram｜Sauce by SNPT (Snapppt)のフィード埋め込みコード">
+	<meta name="text:InstagramLink" content="" label="Instagram｜URL">
+	<meta name="text:InstagramBtnText" content="FOLLOW US ON INSTAGRAM" label="Instagram｜ボタンのテキスト">
+	<!--about-->
+	<meta name="image:AboutLowerHeader" content="" label="ABOUT｜ヘッダー画像">
+	<meta name="if:AboutArea01" content="0" label="ABOUT｜エリア①の表示">
+	<meta name="image:AboutImg01" content="" label="ABOUT｜画像①">
+	<meta name="text:AboutTitle01" content="ABOUT US" label="ABOUT｜タイトル①">
+	<meta name="text:AboutText01" content="" label="ABOUT｜本文①">
+	<meta name="if:AboutArea02" content="0" label="ABOUT｜エリア②の表示">
+	<meta name="image:AboutImg02" content="" label="ABOUT｜画像②">
+	<meta name="text:AboutTitle02" content="" label="ABOUT｜タイトル②">
+	<meta name="text:AboutText02" content="" label="ABOUT｜本文②">
+	<meta name="if:AboutArea03" content="0" label="ABOUT｜エリア③の表示">
+	<meta name="image:AboutImg03" content="" label="ABOUT｜画像③">
+	<meta name="text:AboutTitle03" content="" label="ABOUT｜タイトル③">
+	<meta name="text:AboutText03" content="" label="ABOUT｜本文③">
+	<meta name="if:AboutArea04" content="0" label="ABOUT｜エリア④の表示">
+	<meta name="image:AboutImg04" content="" label="ABOUT｜画像④">
+	<meta name="text:AboutTitle04" content="" label="ABOUT｜タイトル④">
+	<meta name="text:AboutText04" content="" label="ABOUT｜本文④">
+	<meta name="if:AboutArea05" content="0" label="ABOUT｜エリア⑤の表示">
+	<meta name="image:AboutImg05" content="" label="ABOUT｜画像⑤">
+	<meta name="text:AboutTitle05" content="" label="ABOUT｜タイトル⑤">
+	<meta name="text:AboutText05" content="" label="ABOUT｜本文⑤">
+	<meta name="if:AboutArea06" content="0" label="ABOUT｜エリア⑥の表示">
+	<meta name="image:AboutImg06" content="" label="ABOUT｜画像⑥">
+	<meta name="text:AboutTitle06" content="" label="ABOUT｜タイトル⑥">
+	<meta name="text:AboutText06" content="" label="ABOUT｜本文⑥">
+	<!--shop info-->
+	<meta name="if:ShopInfo" content="0" label="SHOP INFO｜エリアの表示">
+	<meta name="text:ShopInfoHeading" content="SHOP INFO" label="SHOP INFO｜見出し">
+	<meta name="text:ShopInfoTitle" content="" label="SHOP INFO｜タイトル">
+	<meta name="text:ShopInfoText" content="" label="SHOP INFO｜テキスト">
+	<meta name="image:ShopInfoImg" content="" label="SHOP INFO｜画像">
+	<meta name="if:Access" content="0" label="ACCESS｜エリアの表示">
+	<meta name="text:AccessTitle" content="ACCESS" label="ACCESS｜タイトル">
+	<meta name="text:AccessText" content="" label="ACCESS｜テキスト">
+	<meta name="text:AccessMap" content="" label="ACCESS｜地図 (Google MapsのHTMLコード)">
+	<!--shopping guide-->
+	<meta name="if:Guide" content="0" label="SHOPPING GUIDE｜表示設定">
+	<meta name="text:GuideTitle" content="SHOPPING GUIDE" label="SHOPPING GUIDE｜見出し">
+	<!--shipping-->
+	<meta name="if:Shipping" content="0" label="配送・送料｜表示設定">
+	<meta name="text:ShippingTitle" content="配送・送料" label="配送・送料｜見出し">
+	<meta name="text:ShippingText" content="" label="配送・送料｜テキスト">
+	<meta name="text:ShippingCharge" content="" label="配送・送料｜送料">
+	<meta name="text:ShippingAnnotation" content="" label="配送・送料｜送料の条件">
+	<!--payment-->
+	<meta name="if:Payment" content="0" label="お支払い方法｜表示設定">
+	<meta name="text:PaymentTitle" content="お支払い方法" label="お支払い方法｜見出し">
+	<meta name="text:PaymentText" content="" label="お支払い方法｜テキスト">
+	<!--cancel-->
+	<meta name="if:CancelReturn" content="0" label="キャンセル・返品・交換｜表示設定">
+	<meta name="text:CancelReturnTitle" content="キャンセル・返品・交換" label="キャンセル・返品・交換｜見出し">
+	<meta name="if:Cancel" content="0" label="キャンセル｜表示設定">
+	<meta name="text:CancelTitle" content="ご注文後の商品のキャンセル" label="キャンセル｜見出し">
+	<meta name="text:CancelText" content="" label="キャンセル｜テキスト">
+	<meta name="if:Return" content="0" label="返品・交換｜表示設定">
+	<meta name="text:ReturnTitle" content="返品・交換" label="返品・交換｜見出し">
+	<meta name="text:ReturnText" content="" label="返品・交換｜テキスト">
+	<!--other-->
+	<meta name="if:Other" content="0" label="その他のご利用ガイド｜表示設定">
+	<meta name="text:OtherTitle" content="その他のご利用ガイド" label="その他のご利用ガイド｜見出し">
+	<meta name="text:OtherText" content="" label="その他のご利用ガイド｜テキスト">
+	<!--faq-->
+	<meta name="if:Faq" content="0" label="FAQ｜表示設定">
+	<meta name="text:FaqTitle" content="FAQ" label="FAQ｜見出し">
+	<meta name="color:FaqColor" content="#000" label="FAQ｜色の設定">
+	<meta name="color:FaqColorQ" content="#fff" label="FAQ｜Qのテキスト色">
+	<meta name="text:Faq01Title" content="" label="FAQ｜質問①">
+	<meta name="text:Faq01Text" content="" label="FAQ｜回答①">
+	<meta name="text:Faq02Title" content="" label="FAQ｜質問②">
+	<meta name="text:Faq02Text" content="" label="FAQ｜回答②">
+	<meta name="text:Faq03Title" content="" label="FAQ｜質問③">
+	<meta name="text:Faq03Text" content="" label="FAQ｜回答③">
+	<meta name="text:Faq04Title" content="" label="FAQ｜質問④">
+	<meta name="text:Faq04Text" content="" label="FAQ｜回答④">
+	<meta name="text:Faq05Title" content="" label="FAQ｜質問⑤">
+	<meta name="text:Faq05Text" content="" label="FAQ｜回答⑤">
+	<meta name="text:Faq06Title" content="" label="FAQ｜質問⑥">
+	<meta name="text:Faq06Text" content="" label="FAQ｜回答⑥">
+	<!--item page-->
+	<meta name="text:ItemDetailCommonText" content="" label="商品ページ｜共通｜テキスト">
+	<meta name="color:ItemDetailCommonColor" content="" label="商品ページ｜共通｜テキスト色">
+	<meta name="text:ReviewTitle" content="ショップの評価" label="商品ページ｜ショップの評価｜見出し">
+	<meta name="text:RelatedTitle" content="関連商品" label="商品ページ｜関連商品｜見出し">
+	<meta name="text:RecentlyTitle" content="最近チェックした商品" label="商品ページ｜最近チェックした商品｜見出し">
+	<meta name="text:RecommendItemTitle" content="おすすめの商品" label="商品ページ｜おすすめの商品｜見出し">
+	<meta name="text:RankingItemTitle" content="人気ランキング" label="商品ページ｜人気ランキング｜見出し">
+	<!--category-->
+	<meta name="if:CategoryLowerHeader" content="0" label="CATEGORY｜ヘッダー画像の表示 ※カテゴリ管理App">
+	<meta name="image:CategoryLowerHeader" content="" label="CATEGORY｜ヘッダー画像 (共通用)">
+	<meta name="if:CategoryLargeImg" content="0" label="CATEGORY｜ナビゲーション｜大カテゴリの画像表示">
+	<meta name="select:CategoryNavLayout" content="img-bg" title="背景" label="CATEGORY｜ナビゲーション｜レイアウト">
+	<meta name="select:CategoryNavLayout" content="img-left" title="テキストの左" label="">
+	<meta name="if:CategorySub" content="0" label="CATEGORY｜ナビゲーション｜中カテゴリを表示 (ヘッダーのみ)">
+	<meta name="text:CategoryMediumBtn" content="VIEW ALL" label="CATEGORY｜ナビゲーション｜中カテゴリのボタンの文言 (ハンバーガーメニュー内)">
+	<!--blog-->
+	<meta name="image:BlogLowerHeader" content="" label="BLOG｜ヘッダー画像 ※BlogApp">
+	<meta name="select:BlogLayout" content="l-row" title="横並び" label="BLOG｜レイアウト">
+	<meta name="select:BlogLayout" content="l-column" title="縦並び" label="">
+	<meta name="select:BlogImgRatio" content="3/2" title="3:2" label="BLOG｜画像の比率">
+	<meta name="select:BlogImgRatio" content="4/3" title="4:3" label="">
+	<meta name="select:BlogImgRatio" content="1/1" title="1:1" label="">
+	<meta name="select:BlogImgRatio" content="3/4" title="3:4" label="">
+	<meta name="if:BlogContent" content="0" label="BLOG｜抜粋文の表示">
+	<meta name="text:BlogBtnText" content="VIEW MORE" label="BLOG｜ボタンのテキスト">
+	<!--community-->
+	<meta name="image:CommunityLowerHeader" content="" label="COMMUNITY｜ヘッダー画像 ※コミュニティApp">
+	<!--membership-->
+	<meta name="image:MembershipLowerHeader" content="" label="MEMBERSHIP｜ヘッダー画像 ※メンバーシップApp">
+	<meta name="select:MembershipRewardImgRatio" content="3/2" title="3:2" label="MEMBERSHIP｜特典画像の比率">
+	<meta name="select:MembershipRewardImgRatio" content="4/3" title="4:3" label="">
+	<meta name="select:MembershipRewardImgRatio" content="1/1" title="1:1" label="">
+	<meta name="select:MembershipRewardImgRatio" content="3/4" title="3:4" label="">
+	<!--search-->
+	<meta name="text:SearchPlaceholder" content="キーワード検索" label="商品検索｜プレースホルダー ※商品検索App">
+	<!--mail magazine-->
+	<meta name="image:MailMagazineImg" content="MAIL MAGAZINE" label="メールマガジン｜背景画像 ※メールマガジンApp">
+	<meta name="text:MailMagazineTitle" content="MAIL MAGAZINE" label="メールマガジン｜見出し">
+	<meta name="text:MailMagazineText" content="" label="メールマガジン｜テキスト">
+	<!--ogp-->
+	<meta name="image:OgpImg" content="" label="OGP画像設定｜OGP画像 ※OGPのキャッシュ削除必須">
+	<!--add css-->
+	<meta name="text:AddCss" content="" label="CSS追加設定｜CSSコード">
+	<!--BOBOBIRD makeshop parts (added)-->
+	<meta name="if:BbParts" content="1" label="【BOBOBIRD追加】メイクショップ由来パーツを表示">
+	<meta name="image:BbSlide1" content="" label="【BOBOBIRD追加】追加スライド1 ※空欄なら標準画像">
+	<meta name="image:BbSlide2" content="" label="【BOBOBIRD追加】追加スライド2 ※空欄なら標準画像">
+	<meta name="image:BbSlide3" content="" label="【BOBOBIRD追加】追加スライド3 ※空欄なら標準画像">
+	<meta name="image:BbBnr1" content="" label="【BOBOBIRD追加】バナー 吉幾三50周年 ※空欄なら標準画像">
+	<meta name="image:BbBnr2" content="" label="【BOBOBIRD追加】バナー 世界の名画 ※空欄なら標準画像">
+	<meta name="image:BbBnr3" content="" label="【BOBOBIRD追加】バナー 長さ調整方法 ※空欄なら標準画像">
+	<meta name="image:BbBnr4" content="" label="【BOBOBIRD追加】バナー 法人様 ※空欄なら標準画像">
+	<meta name="image:BbPop1" content="" label="【BOBOBIRD追加】人気商品1 ※空欄なら標準画像">
+	<meta name="image:BbPop2" content="" label="【BOBOBIRD追加】人気商品2 ※空欄なら標準画像">
+	<meta name="image:BbPop3" content="" label="【BOBOBIRD追加】人気商品3 ※空欄なら標準画像">
+	<meta name="image:BbPop4" content="" label="【BOBOBIRD追加】人気商品4 ※空欄なら標準画像">
+	<meta name="image:BbPop5" content="" label="【BOBOBIRD追加】人気商品5 ※空欄なら標準画像">
+	<meta name="image:BbPop6" content="" label="【BOBOBIRD追加】人気商品6 ※空欄なら標準画像">
+	<meta name="image:BbRead1" content="" label="【BOBOBIRD追加】読み物 木製腕時計の魅力 ※空欄なら標準画像">
+	<meta name="image:BbRead2" content="" label="【BOBOBIRD追加】読み物 正規品と非正規品の違い ※空欄なら標準画像">
+	<meta name="image:BbRead5" content="" label="【BOBOBIRD追加】読み物 セット内容 ※空欄なら標準画像">
+	<meta name="image:BbRead3" content="" label="【BOBOBIRD追加】読み物 プレゼントに最適 ※空欄なら標準画像">
+	<meta name="image:BbRead4" content="" label="【BOBOBIRD追加】読み物 環境へのポリシー ※空欄なら標準画像">
+	<meta name="image:BbCat1" content="" label="【BOBOBIRD追加】商品一覧 メンズ ※空欄なら標準画像">
+	<meta name="image:BbCat2" content="" label="【BOBOBIRD追加】商品一覧 レディース ※空欄なら標準画像">
+	<meta name="image:BbCat3" content="" label="【BOBOBIRD追加】商品一覧 ペア ※空欄なら標準画像">
+	<meta name="image:BbCat4" content="" label="【BOBOBIRD追加】商品一覧 ユニセックス ※空欄なら標準画像">
+	<meta name="image:BbCat5" content="" label="【BOBOBIRD追加】商品一覧 竹製 ※空欄なら標準画像">
+	<meta name="image:BbCat6" content="" label="【BOBOBIRD追加】商品一覧 機械式 ※空欄なら標準画像">
+	<meta name="image:BbLogo" content="" label="【BOBOBIRD追加】正規品ブロック ロゴ ※空欄なら標準画像">
+	{/block:Hidden}
+
+	{block:IndexPage}
+		{HeadLinkNextPrevTag}
+	{/block:IndexPage}
+	{block:ItemPage}
+		{MetaItemInfoTag}
+	{/block:ItemPage}
+	{block:NotItemPage}
+		{block:image-OgpImg}
+		<script>
+			$(function() {
+				$("meta[property ='og:title']").next().remove();
+				$("meta[name ='twitter:description']").next().remove();
+			});
+		</script>
+		<meta property="og:image" content="{image:OgpImg}">
+		{/block:image-OgpImg}
+		{MetaShopInfoTag}
+		{block:image-OgpImg}
+		<meta name="twitter:image" content="{image:OgpImg}">
+		{/block:image-OgpImg}
+	{/block:NotItemPage}
+
+	{block:AppsBlog}
+		<link href="{BlogFeedPageURL}" rel="alternate" type="application/rss+xml" title="Blog | {ShopName}">
+	{/block:AppsBlog}
+	<style>
+		:root {
+			--BodyFontSize: {select:BodyFontSize};
+			--BodyFontColor: {color:BodyFontColor};
+			--BodyLinkColor: {color:BodyLinkColor};
+			--NavBgColor: {color:NavBgColor};
+			--LogoImgSize: {select:LogoImgSize};
+			--LogoChangeText: {color:LogoChangeText};
+			--LogoTextSize: {select:LogoTextSize};
+			--NavTextColor: {color:NavTextColor};
+			--NavTextColorBg: {color:NavTextColorBg};
+			--NavTitleColor: {color:NavTitleColor};
+			--NavFontSize: {select:NavFontSize};
+			--FnavBgColor: {color:FnavBgColor};
+			--FnavFontColor: {color:FnavFontColor};
+			--FnavTitleColor: {color:FnavTitleColor};
+			--CopyrightBgColor: {color:CopyrightBgColor};
+			--CopyrightFontColor: {color:CopyrightFontColor};
+			--TitleColor: {color:TitleColor};
+			--BtnRadius: {select:BtnRadius};
+			--BtnColor: {color:BtnColor};
+			--BtnTextColor: {color:BtnTextColor};
+			--SlideTextColor01: {color:SlideTextColor01};
+			--SlideTextColor02: {color:SlideTextColor02};
+			--SlideTextColor03: {color:SlideTextColor03};
+			--AreaInfo: {text:AreaInfo};
+			--AreaFeature: {text:AreaFeature};
+			--AreaPickup: {text:AreaPickup};
+			--AreaRanking: {text:AreaRanking};
+			--AreaRecommend: {text:AreaRecommend};
+			--AreaCategory: {text:AreaCategory};
+			--AreaBlog: {text:AreaBlog};
+			--AreaItem: {text:AreaItem};
+			--ItemImgRatio: {select:ItemImgRatio};
+			--StatusSaleColor: {color:StatusSaleColor};
+			--StatusColor: {color:StatusColor};
+			--ItemDetailCommonColor: {color:ItemDetailCommonColor};
+			--CategoryLowerHeader: url({image:CategoryLowerHeader});
+			--InfoTextColor: {color:InfoTextColor};
+			--PickUpImgRatio: {select:PickUpImgRatio};
+			--RankingLabelColor: {color:RankingLabelColor};
+			--RankingLabelNumColor: {color:RankingLabelNumColor};
+			--AboutLowerHeader: url({image:AboutLowerHeader});
+			--FaqColor: {color:FaqColor};
+			--FaqColorQ: {color:FaqColorQ};
+			--BlogLowerHeader: url({image:BlogLowerHeader});
+			--BlogImgRatio: {select:BlogImgRatio};
+			--CommunityLowerHeader: url({image:CommunityLowerHeader});
+			--MembershipLowerHeader: url({image:MembershipLowerHeader});
+			--MembershipRewardImgRatio: {select:MembershipRewardImgRatio};
+			--MailMagazineImg: url({image:MailMagazineImg});
+			--MailMagazineTxtColor: {color:MailMagazineTxtColor};
+		}
+	</style>
+	{block:IndexPage}{block:NoIndexPageCategory}{block:NoIndexPageSearch}
+	<link rel="stylesheet" href="https://basefile.akamaized.net/calma-base-shop/661903bcef666/swiper-bundle-8.4.6.min.css">
+	{/block:IndexPage}{/block:NoIndexPageCategory}{/block:NoIndexPageSearch}
+	<link rel="stylesheet" href="https://basefile.akamaized.net/calma-base-shop/6b0d30136c4a6/sm-common.css?{UpdateTime}">
+	{BackgroundTag}
+	<!-- BackgroundTag -->
+
+	{block:IndexPage}
+	<link rel="stylesheet" href="https://basefile.akamaized.net/calma-base-shop/6530902f8f48b/sm-index.css?{UpdateTime}">
+	{/block:IndexPage}
+
+	{block:ItemPage}
+	<link rel="stylesheet" href="https://basefile.akamaized.net/calma-base-shop/661903bcef666/swiper-bundle-8.4.6.min.css">
+	<link rel="stylesheet" href="https://basefile.akamaized.net/calma-base-shop/67d28257cb334/glightbox.min.css?{UpdateTime}">
+	<link rel="stylesheet" href="https://basefile.akamaized.net/calma-base-shop/6b0d2ff3aab31/sm-itemDetail.css?{UpdateTime}">
+	{/block:ItemPage}
+
+	{block:AboutPage}
+	<link rel="stylesheet" href="https://basefile.akamaized.net/calma-base-shop/69fc7825ac831/sm-about.css?{UpdateTime}">
+	{/block:AboutPage}
+
+	{block:BlogPage}
+	<link rel="stylesheet" href="https://basefile.akamaized.net/calma-base-shop/6541c9a1ac1bb/sm-blogPage.css?{UpdateTime}">
+	{/block:BlogPage}
+
+	{block:CommunityPage}
+	<link rel="stylesheet" href="https://basefile.akamaized.net/calma-base-shop/6565cc6fc42df/sm-community.css?{UpdateTime}">
+	{/block:CommunityPage}
+
+	{block:MembershipPage}
+	<link rel="stylesheet" href="https://basefile.akamaized.net/calma-base-shop/65ddc1b143039/sm-membership.css?{UpdateTime}">
+	{/block:MembershipPage}
+	{block:MembershipMyPage}
+	<link rel="stylesheet" href="https://basefile.akamaized.net/calma-base-shop/65ddc1b143039/sm-membership.css?{UpdateTime}">
+	{/block:MembershipMyPage}
+	{block:MembershipLoginPage}
+	<link rel="stylesheet" href="https://basefile.akamaized.net/calma-base-shop/65ddc1b143039/sm-membership.css?{UpdateTime}">
+	{/block:MembershipLoginPage}
+
+	{block:ContactPage}
+	<link rel="stylesheet" href="https://basefile.akamaized.net/calma-base-shop/6565ccaf71826/sm-contact.css?{UpdateTime}">
+	{/block:ContactPage}
+	{block:PrivacyPage}
+	<link rel="stylesheet" href="https://basefile.akamaized.net/calma-base-shop/652fc8603093b/sm-privacyLaw.css?{UpdateTime}">
+	{/block:PrivacyPage}
+
+	{block:LawPage}
+	<link rel="stylesheet" href="https://basefile.akamaized.net/calma-base-shop/652fc8603093b/sm-privacyLaw.css?{UpdateTime}">
+	{/block:LawPage}
+	<!-- css -->
+	<style>
+	body {
+		font-family: {select:FontEn}, {select:FontJa};
+	}
+
+	{block:if-ChangeFontEnDisplay}
+	.font--display .header__logo, .font--display .gnav__link, .font--display .gnav__title, .font--display .mailmagazine__title, .font--display .gnav__menu--child a, .font--display .l-footer a, .font--display .l-footer h2, .font--display .appsItemCategoryTag_child a, .appsItemCategoryTag_child p, .font--display .appsItemCategoryTag_lowerchild a, .font--display .slide__title, .font--display .slide__btn a, .font--display .lower__title, .font--display .sec__title, .font--display .about__title, .font--display#community .communityTitle, .font--display .concept__catch, .font--display .btn, .font--display .purchaseButton__btn, .font--display .salesPeriodModal__btn, .font--display .purchaseButtonModal__btn, .font--display .inquirySection .control-panel input#buttonLeave, .font--display #inquiryCompleteSection a, .font--display .mailMagazineSubscribe_submit, .font--display .communityButton, .font--display .recommend__title, .font--display .itemsub__title, .font--display .review01__title, .font--display#MembershipPage .membership .heading, .font--display#MembershipPage .logo-text, .font--display#MembershipPage .membership .link, .font--display#MembershipPage .membership .edit, .font--display#MembershipPage .membership .mypage .customer-info, .font--display#MembershipPage .membership .mypage .definition-term {
+		font-family: {select:FontEnDisplay}, {select:FontJa} !important;
+	}
+	{/block:if-ChangeFontEnDisplay}
+
+	{block:text-AddCss}
+	{text:AddCss}
+	{/block:text-AddCss}
+	</style>
+
+	<!--BOBOBIRD makeshop parts css (added)-->
+	<style>
+	.bb__wrap img{display:block;width:100%;height:auto}
+	.bb__wrap a{transition:opacity .3s}
+	.bb__wrap a:hover{opacity:.75}
+	.bb-sub{display:block;font-size:12px;letter-spacing:.1em;opacity:.6;margin-top:6px;font-weight:normal}
+	.bb-bnr__list{display:grid;grid-template-columns:1fr;gap:16px;max-width:1100px;margin:0 auto}
+	.bb-pop__list,.bb-cat__list{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;max-width:1100px;margin:0 auto}
+	.bb-read__list{display:grid;grid-template-columns:repeat(2,1fr);gap:16px;max-width:1100px;margin:0 auto}
+	.bb-read.wide{grid-column:1/-1}
+	.bb-read.sq{grid-row:span 3}
+	.bb-read.sq img{height:100%;object-fit:cover}
+	.bb-read{min-height:0}
+	.bb-read img,.bb-pop img,.bb-bnr img{border-radius:8px}
+	.bb-cat{display:block;text-align:center;color:inherit;text-decoration:none}
+	.bb-cat img{border-radius:50%;aspect-ratio:1/1;object-fit:cover;max-width:220px;margin:0 auto}
+	.bb-cat__name{display:block;margin-top:10px;font-weight:bold}
+	.bb-cat__btn{display:inline-block;margin-top:8px;padding:4px 22px;border-radius:var(--BtnRadius);background:var(--BtnColor);color:var(--BtnTextColor);font-size:12px;letter-spacing:.1em}
+	.bb-cert{max-width:640px;margin:0 auto;text-align:center}
+	.bb-cert__logo{width:90px!important;margin:0 auto 16px}
+	.bb-cert__txt{font-weight:bold;margin-bottom:20px}
+	.bb-cert__rakuten{display:inline-block;margin-top:24px}
+	.bb-cert__rakuten img{width:220px!important}
+	.bb-sns__list{display:flex;justify-content:center;gap:24px}
+	.bb-sns img{width:56px!important;border-radius:50%}
+	@media screen and (max-width:767px){
+		.bb-pop__list,.bb-cat__list{grid-template-columns:repeat(2,1fr);gap:12px}
+		.bb-read__list{grid-template-columns:1fr}
+		.bb-read.sq{grid-row:auto}
+	}
+	</style>
+</head>
+
+<body id="{block:IndexPage}home{/block:IndexPage}{block:IndexPageCategory}Category{/block:IndexPageCategory}{block:IndexPageSearch}Search{/block:IndexPageSearch}{block:ItemPage}itemDetail{/block:ItemPage}{block:AboutPage}about{/block:AboutPage}{block:BlogPage}blog{/block:BlogPage}{block:CommunityPage}community{/block:CommunityPage}{block:MembershipPage}MembershipPage{/block:MembershipPage}{block:MembershipLoginPage}MembershipPage{/block:MembershipLoginPage}{block:MembershipMyPage}MembershipPage{/block:MembershipMyPage}{block:ContactPage}contact{/block:ContactPage}{block:PrivacyPage}privacyPage{/block:PrivacyPage}{block:LawPage}lawPage{/block:LawPage}" class="{block:IndexPage}{block:NoIndexPageCategory}{block:NoIndexPageSearch}{block:not_image-SlideImg01}{block:not_image-SlideImg02}{block:not_image-SlideImg03}no-{/block:not_image-SlideImg03}{/block:not_image-SlideImg02}{/block:not_image-SlideImg01}{/block:NoIndexPageSearch}{/block:NoIndexPageCategory}{block:IndexPageCategory}{block:not_if-CategoryLowerHeader}no-{/block:not_if-CategoryLowerHeader}{/block:IndexPageCategory}{block:NoIndexPageSearch}set-bg{/block:NoIndexPageSearch}{/block:IndexPage}{block:AboutPage}{block:image-AboutLowerHeader}set-bg{/block:image-AboutLowerHeader}{/block:AboutPage}{block:BlogPage}blogPage{block:image-BlogLowerHeader} set-bg{/block:image-BlogLowerHeader}{/block:BlogPage}{block:CommunityPage}{block:image-CommunityLowerHeader}set-bg{/block:image-CommunityLowerHeader}{/block:CommunityPage}{block:MembershipPage}{block:image-MembershipLowerHeader}set-bg{/block:image-MembershipLowerHeader}{/block:MembershipPage}{block:MembershipLoginPage}{block:image-MembershipLowerHeader}set-bg{/block:image-MembershipLowerHeader}{/block:MembershipLoginPage}{block:MembershipMyPage}{block:image-MembershipLowerHeader}set-bg{/block:image-MembershipLowerHeader}{/block:MembershipMyPage}{block:if-ChangeFontEnDisplay} font--display{/block:if-ChangeFontEnDisplay}{block:if-RoundedRectangle} set-rounded{/block:if-RoundedRectangle}">
+
+{block:IndexPage}
+<span id="max_page" style="display: none;">{MaxPageNumber}</span>
+<span id="next_page" style="display: none;">{NextPageNumber}</span>
+{/block:IndexPage}
+
+{block:AppsInformationBanner}
+<div class="informationBanner__wrap">
+	{AppsInformationBannerTag}
+</div>
+{/block:AppsInformationBanner}
+
+<div class="gnav__overlay"></div>
+<header class="l-header {select:TitleFontSize} {select:IconCart}{block:color-NavTitleColor} set-color__title{/block:color-NavTitleColor}{block:color-NavTextColorBg} set-color__txt{/block:color-NavTextColorBg}{block:image-CategoryLowerHeader} set-common{/block:image-CategoryLowerHeader}">
+	<div class="header__wrap">
+		<h1 id="js-font" class="header__logo{block:image-LogoChangeImg} set-img{/block:image-LogoChangeImg}">
+			<a href="{IndexPageURL}" id="logo">
+				{LogoTag}
+				{block:image-LogoChangeImg}
+				<img class="logoImage change-img" src="{image:LogoChangeImg}" alt="{ShopName}">
+				{/block:image-LogoChangeImg}
+			</a>
+		</h1>
+		<div class="header__menu">
+			<ul class="gnav__menu--sub">
+				{block:ShopPublic}{block:if-Item}{block:text-ItemTitle}
+				<li class="gnav__listitem gnav--item{block:AppsItemCategory} app-on{/block:AppsItemCategory}"><a class="gnav__link" href="{block:IndexPageCategory}{IndexPageURL}/{/block:IndexPageCategory}{block:IndexPageSearch}{IndexPageURL}/{/block:IndexPageSearch}{block:NotIndexPage}{IndexPageURL}/{/block:NotIndexPage}#anc-item">{text:ItemTitle}</a></li>
+				{/block:text-ItemTitle}{/block:if-Item}{/block:ShopPublic}
+				{block:ShopPublic}{block:AppsItemCategory}
+				<li class="gnav__listitem gnav--category">
+					<p class="gnav__link js-category__trigger">{text:NavCategory}</p>
+					<span class="gnav__arrow">
+						<?xml version="1.0" encoding="utf-8"?>
+						<svg version="1.1" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" x="0px" y="0px" viewBox="0 0 24 24" style="enable-background:new 0 0 24 24;" xml:space="preserve">
+							<polyline class="svg__data" points="19,9.5 12,16.5 5,9.5 "/>
+						</svg>
+					</span>
+					<div class="category__list js-category__nav">
+						<div class="gnav__header">
+							<div class="menu-btn__close js-btn__close">
+								<button type="button" class="menu-btn--bar"></button>
+							</div>
+						</div>
+						<div class="category__inner{block:NotContactPage}{block:if-CategoryLargeImg} {select:CategoryNavLayout}{/block:if-CategoryLargeImg}{/block:NotContactPage}{block:if-CategorySub} show-lowerchild{/block:if-CategorySub}">
+							{AppsItemCategoryCategoriesTag}
+						</div>
+					</div>
+				</li>
+				{/block:AppsItemCategory}{/block:ShopPublic}
+				<li class="gnav__listitem gnav--about"><a class="gnav__link" href="{AboutPageURL}">{text:NavAbout}</a></li>
+				{block:AppsBlog}
+				<li class="gnav__listitem gnav--blog"><a class="gnav__link" href="{BlogPageURL}">{text:NavBlog}</a></li>
+				{/block:AppsBlog}
+			</ul>
+			{block:ShopPublic}{block:AppsSearch}
+			<div class="search-btn__wrap">
+				<button class="search-btn js-search__trigger" type="submit">
+					<span class="search-btn__img">
+						<?xml version="1.0" encoding="UTF-8"?>
+						<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
+							<circle class="svg__data" cx="10.12195" cy="10.12195" r="9.12195"/>
+							<line class="svg__data" x1="16.56098" y1="16.56098" x2="23" y2="23"/>
+						</svg>
+					</span>
+				</button>
+			</div>
+			<div class="search-form__wrap">
+				<div class="gnav__header">
+					<div class="menu-btn__close js-btn__close">
+						<button type="button" class="menu-btn--bar"></button>
+					</div>
+				</div>
+				<form class="search-form" action="{SearchPageURL}" method="get">
+					<input class="search-form__field" type="text" name="q" placeholder="{text:SearchPlaceholder}" value="{IndexPageSearch}">
+					<button class="search-btn" type="submit">
+						<span class="search-btn__img">
+							<?xml version="1.0" encoding="UTF-8"?>
+							<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
+								<circle class="svg__data" cx="10.12195" cy="10.12195" r="9.12195"/>
+								<line class="svg__data" x1="16.56098" y1="16.56098" x2="23" y2="23"/>
+							</svg>
+					</span>
+					</button>
+				</form>
+			</div>
+			{/block:AppsSearch}{/block:ShopPublic}
+			{BASEMenuTag}
+			<div class="menu-btn__wrap js-menu__trigger">
+				<button type="button" class="menu-btn--bar"></button>
+			</div>
+		</div>
+		<nav class="l-gnav">
+			<div class="gnav__wrap">
+				<figure class="gnav__img"><img src="{image:NavImg}"></figure>
+				<div class="gnav__header">
+					<div class="menu-btn__close js-btn__close">
+						<button type="button" class="menu-btn--bar"></button>
+					</div>
+					{block:AppsI18n}{AppsI18nTag}{/block:AppsI18n}
+				</div>
+				<div class="gnav__inner">
+					{block:ShopPublic}{block:if-Feature}{block:text-FeatureLink01}{block:text-FeatureTitle01}
+					<div class="gnav__list">
+						{block:text-FeatureTitle}
+						<h2 class="gnav__title">{text:FeatureTitle}</h2>
+						{/block:text-FeatureTitle}
+						<ul class="gnav__feature">
+							{block:text-FeatureLink01}{block:text-FeatureTitle01}
+							<li class="gnav__listitem">
+								<a class="gnav__link" href="{text:FeatureLink01}">{text:FeatureTitle01}</a>
+							</li>
+							{/block:text-FeatureTitle01}{/block:text-FeatureLink01}
+							{block:text-FeatureLink02}{block:text-FeatureTitle02}
+							<li class="gnav__listitem">
+								<a class="gnav__link" href="{text:FeatureLink02}">{text:FeatureTitle02}</a>
+							</li>
+							{/block:text-FeatureTitle02}{/block:text-FeatureLink02}
+							{block:text-FeatureLink03}{block:text-FeatureTitle03}
+							<li class="gnav__listitem">
+								<a class="gnav__link" href="{text:FeatureLink03}">{text:FeatureTitle03}</a>
+							</li>
+							{/block:text-FeatureTitle03}{/block:text-FeatureLink03}
+							{block:text-FeatureLink04}{block:text-FeatureTitle04}
+							<li class="gnav__listitem">
+								<a class="gnav__link" href="{text:FeatureLink04}">{text:FeatureTitle04}</a>
+							</li>
+							{/block:text-FeatureTitle04}{/block:text-FeatureLink04}
+						</ul>
+					</div>
+					{/block:text-FeatureTitle01}{/block:text-FeatureLink01}{/block:if-Feature}{/block:ShopPublic}
+					{block:ShopPublic}{block:AppsItemCategory}
+					<div class="gnav__list">
+						<h2 class="gnav__title">{text:NavCategory}</h2>
+						<ul class="gnav__category">
+							<li class="gnav__listitem gnav--category">
+								<div class="category__list js-category__list">
+									{AppsItemCategoryCategoriesTag}
+								</div>
+							</li>
+						</ul>
+					</div>
+					{/block:AppsItemCategory}{/block:ShopPublic}
+					<div class="gnav__list">
+						{block:text-NavTitleShopInfo}
+						<h2 class="gnav__title">{text:NavTitleShopInfo}</h2>
+						{/block:text-NavTitleShopInfo}
+						<div class="menu__wrap">
+							<ul class="gnav__menu">
+								<li class="gnav__listitem gnav--home"><a class="gnav__link" href="{IndexPageURL}">{text:NavHome}</a></li>
+								{block:ShopPublic}{block:if-Item}
+								<li class="gnav__listitem gnav--item"><a class="gnav__link" href="{block:IndexPageCategory}{IndexPageURL}/{/block:IndexPageCategory}{block:IndexPageSearch}{IndexPageURL}/{/block:IndexPageSearch}{block:NotIndexPage}{IndexPageURL}/{/block:NotIndexPage}#anc-item">{text:ItemTitle}</a></li>
+								{/block:if-Item}{/block:ShopPublic}
+								<li class="gnav__listitem gnav--about"><a class="gnav__link" href="{AboutPageURL}">{text:NavAbout}</a></li>
+								{block:AppsBlog}
+								<li class="gnav__listitem gnav--blog"><a class="gnav__link" href="{BlogPageURL}">{text:NavBlog}</a></li>
+								{/block:AppsBlog}
+								{block:AppsCommunity}
+								<li class="gnav__listitem gnav--community"><a class="gnav__link" href="{CommunityPageURL}">{text:NavCommunity}</a></li>
+								{/block:AppsCommunity}
+								{block:AppsMembership}
+								<li class="gnav__listitem gnav--membership"><a class="gnav__link" href="{MembershipPageURL}">{text:NavMembership}</a></li>
+								<li class="gnav__listitem gnav--membership"><a class="gnav__link" href="{MembershipMyPageURL}">{text:NavMembershipMyPage} / {text:NavMembershipLogin}</a></li>
+								{/block:AppsMembership}
+								{block:if-Guide}
+								<li class="gnav__listitem gnav--guide"><a class="gnav__link" href="{block:NotAboutPage}{AboutPageURL}/{/block:NotAboutPage}#guide">{text:GuideTitle}</a></li>
+								{/block:if-Guide}
+								{block:if-Faq}
+								<li class="gnav__listitem gnav--faq"><a class="gnav__link" href="{block:NotAboutPage}{AboutPageURL}/{/block:NotAboutPage}#faq">{text:FaqTitle}</a></li>
+								{/block:if-Faq}
+								<li class="gnav__listitem"><a class="gnav__link" href="{ContactPageURL}">{text:NavContact}</a></li>
+							</ul>
+							<ul class="gnav__sub">
+								<li><a class="gnav__link" href="{PrivacyPageURL}">{lang:Privacy}</a></li>
+								<li><a class="gnav__link" href="{LawPageURL}">{lang:Law}</a></li>
+								{block:AppsMembership}
+								<li><a class="gnav__link" href="https://thebase.com/pages/shop_membership_term">会員規約</a></li>
+								{/block:AppsMembership}
+								{block:text-NavCustom1Link}
+								<li><a class="gnav__link" href="{text:NavCustom1Link}" target="_blank" rel="noopener">{text:NavCustom1}</a></li>
+								{/block:text-NavCustom1Link}
+								{block:text-NavCustom2Link}
+								<li><a class="gnav__link" href="{text:NavCustom2Link}" target="_blank" rel="noopener">{text:NavCustom2}</a></li>
+								{/block:text-NavCustom2Link}
+								{block:text-NavCustom3Link}
+								<li><a class="gnav__link" href="{text:NavCustom3Link}" target="_blank" rel="noopener">{text:NavCustom3}</a></li>
+								{/block:text-NavCustom3Link}
+							</ul>
+						</div>
+					</div>
+					{block:ShopPublic}{block:if-NavBnr}
+					<div class="gnav__bnr">
+						{block:image-NavBnrImg01}
+						<figure class="gnav__bnrimg">{block:text-NavBnrLink01}<a href="{text:NavBnrLink01}">{/block:text-NavBnrLink01}<img src="{image:NavBnrImg01}">{block:text-NavBnrLink01}</a>{/block:text-NavBnrLink01}
+						</figure>
+						{/block:image-NavBnrImg01}
+						{block:image-NavBnrImg02}
+						<figure class="gnav__bnrimg">{block:text-NavBnrLink02}<a href="{text:NavBnrLink02}">{/block:text-NavBnrLink02}<img src="{image:NavBnrImg02}">{block:text-NavBnrLink02}</a>{/block:text-NavBnrLink02}
+						</figure>
+						{/block:image-NavBnrImg02}
+					</div>
+					{/block:if-NavBnr}{/block:ShopPublic}
+					<div class="gnav__list list__followus">
+						<div class="sns__wrap">
+							{block:text-NavTitleFollowUs}
+							<h2 class="gnav__title">{text:NavTitleFollowUs}</h2>
+							{/block:text-NavTitleFollowUs}
+							<ul class="sns__list">
+								{block:ShopTwitterId}
+								<li><a href="https://twitter.com/{ShopTwitterId}" target="_blank" rel="noopener"><img src="/img/shop/twicon.png"></a></li>
+								{/block:ShopTwitterId}
+								{block:ShopFacebookId}
+								<li><a href="https://www.facebook.com/{ShopFacebookId}" target="_blank" rel="noopener"><img src="/img/shop/fbicon.png" ></a></li>
+								{/block:ShopFacebookId}
+								{block:ShopInstagramId}
+								<li><a href="https://www.instagram.com/{ShopInstagramId}" target="_blank" rel="noopener"><img src="/img/shop/igicon.png"></a></li>
+								{/block:ShopInstagramId}
+								{block:ShopLineId}
+								<li><a href="https://line.me/R/ti/p/%40{ShopLineId}" target="_blank" rel="noopener"><img src="/img/shop/lineicon.png"></a></li>
+								{/block:ShopLineId}
+								{block:ShopYoutubeId}
+								<li><a href="{ShopYoutubeId}" target="_blank" rel="noopener"><img src="/img/shop/youtubeicon.png"></a></li>
+								{/block:ShopYoutubeId}
+								{block:ShopTiktokId}
+								<li><a href="https://www.tiktok.com/@{ShopTiktokId}" target="_blank" rel="noopener"><img src="/img/shop/tiktokicon_black.png"></a></li>
+								{/block:ShopTiktokId}
+								{block:ShopNoteId}
+								<li><a href="https://note.com/{ShopNoteId}" target="_blank" rel="noopener"><img src="/img/shop/noteicon.png"></a></li>
+								{/block:ShopNoteId}
+								{block:ShopAmebaId}
+								<li><a href="https://ameblo.jp/{ShopAmebaId}" target="_blank" rel="noopener"><img src="/img/shop/ambicon.png"></a></li>
+								{/block:ShopAmebaId}
+							</ul>
+						</div>
+					</div>
+				</div>
+			</div>
+		</nav>
+	</div>
+</header>
+
+<main class="l-main {select:TitleFontSize}{block:color-StatusSaleColor} set-status__sale{/block:color-StatusSaleColor}{block:color-StatusColor} set-status__other{/block:color-StatusColor}{block:IndexPage}{block:NoIndexPageCategory}{block:NoIndexPageSearch}{block:not_image-SlideImg01}{block:not_image-SlideImg02}{block:not_image-SlideImg03} no-slide{/block:not_image-SlideImg03}{/block:not_image-SlideImg02}{/block:not_image-SlideImg01}{/block:NoIndexPageSearch}{/block:NoIndexPageCategory}{/block:IndexPage}">
+	{block:IndexPage}
+	{block:NoIndexPageCategory}
+	{block:NoIndexPageSearch}
+	<div class="slide__wrap{block:if-SlideTypeSlide} js-slide{/block:if-SlideTypeSlide}{block:if-SlideTypeFade} js-fade{/block:if-SlideTypeFade}{block:if-SlideTypeInfinite}{block:not_if-SlideTypeSlide}{block:not_if-SlideTypeFade} js-infinite{/block:not_if-SlideTypeFade}{/block:not_if-SlideTypeSlide}{/block:if-SlideTypeInfinite}">
+		{block:not_if-SlideTypeVideo}
+		<div class="swiper-container slide__container">
+			{block:if-SlideTypeInfinite}
+			<div id="js-infinite__wrap" class="infinite__wrap">
+			{/block:if-SlideTypeInfinite}
+				<div class="swiper-wrapper slide__list">
+					{block:image-SlideImg01}
+					<div class="swiper-slide slide__listitem slide--01"{block:if-SlideTypeSlide} data-swiper-autoplay="4750"{/block:if-SlideTypeSlide}{block:if-SlideTypeFade} data-swiper-autoplay="5500"{/block:if-SlideTypeFade}>
+						<picture class="slide__img">
+							{block:image-SlideImg01Portrait}
+							<source srcset="{image:SlideImg01Portrait}" media="(orientation: portrait)">
+							{/block:image-SlideImg01Portrait}
+							<img src="{image:SlideImg01}"{block:if-SlideTypeSlide} data-swiper-parallax-x="80%"{/block:if-SlideTypeSlide}>
+						</picture>
+						{block:not_if-SlideTypeInfinite}
+						<div class="slide__contents"{block:if-SlideTypeSlide} data-swiper-parallax-x="100%" data-swiper-parallax-opacity="0"{/block:if-SlideTypeSlide}>
+							{block:text-SlideTitle01}
+							<h2 class="slide__title {select:SlideTitleSize}">{text:SlideTitle01}</h2>
+							{/block:text-SlideTitle01}
+							{block:ShopPublic}{block:text-SlideLink01}
+							<p class="slide__btn {select:BtnType}"><a href="{text:SlideLink01}"><span>{text:SlideBtnText01}</span></a></p>
+							{/block:text-SlideLink01}{/block:ShopPublic}
+						</div>
+						{/block:not_if-SlideTypeInfinite}
+					</div>
+					{/block:image-SlideImg01}
+					{block:image-SlideImg02}
+					<div class="swiper-slide slide__listitem slide--02"{block:not_image-SlideImg01}{block:if-SlideTypeSlide} data-swiper-autoplay="4750"{/block:if-SlideTypeSlide}{/block:not_image-SlideImg01}{block:not_image-SlideImg01}{block:if-SlideTypeFade} data-swiper-autoplay="5500"{/block:if-SlideTypeFade}{/block:not_image-SlideImg01}>
+						<picture class="slide__img">
+							{block:image-SlideImg02Portrait}
+							<source srcset="{image:SlideImg02Portrait}" media="(orientation: portrait)">
+							{/block:image-SlideImg02Portrait}
+							<img src="{image:SlideImg02}"{block:if-SlideTypeSlide} data-swiper-parallax-x="80%"{/block:if-SlideTypeSlide}>
+						</picture>
+						{block:not_if-SlideTypeInfinite}
+						<div class="slide__contents"{block:if-SlideTypeSlide} data-swiper-parallax-x="100%" data-swiper-parallax-opacity="0"{/block:if-SlideTypeSlide}>
+							{block:text-SlideTitle02}
+							<h2 class="slide__title {select:SlideTitleSize}">{text:SlideTitle02}</h2>
+							{/block:text-SlideTitle02}
+							{block:ShopPublic}{block:text-SlideLink02}
+							<p class="slide__btn {select:BtnType}"><a href="{text:SlideLink02}"><span>{text:SlideBtnText02}</span></a></p>
+							{/block:text-SlideLink02}{/block:ShopPublic}
+						</div>
+						{/block:not_if-SlideTypeInfinite}
+					</div>
+					{/block:image-SlideImg02}
+					{block:image-SlideImg03}
+					<div class="swiper-slide slide__listitem slide--03">
+						<picture class="slide__img">
+							{block:image-SlideImg03Portrait}
+							<source srcset="{image:SlideImg03Portrait}" media="(orientation: portrait)">
+							{/block:image-SlideImg03Portrait}
+							<img src="{image:SlideImg03}"{block:if-SlideTypeSlide} data-swiper-parallax-x="80%"{/block:if-SlideTypeSlide}>
+						</picture>
+						{block:not_if-SlideTypeInfinite}
+						<div class="slide__contents"{block:if-SlideTypeSlide} data-swiper-parallax-x="100%" data-swiper-parallax-opacity="0"{/block:if-SlideTypeSlide}>
+							{block:text-SlideTitle03}
+							<h2 class="slide__title {select:SlideTitleSize}">{text:SlideTitle03}</h2>
+							{/block:text-SlideTitle03}
+							{block:ShopPublic}{block:text-SlideLink03}
+							<p class="slide__btn {select:BtnType}"><a href="{text:SlideLink03}"><span>{text:SlideBtnText03}</span></a></p>
+							{/block:text-SlideLink03}{/block:ShopPublic}
+						</div>
+						{/block:not_if-SlideTypeInfinite}
+					</div>
+					{/block:image-SlideImg03}
+					{block:if-BbParts}
+					<div class="swiper-slide slide__listitem slide--bb1">
+						<picture class="slide__img"><img src="{block:image-BbSlide1}{image:BbSlide1}{/block:image-BbSlide1}{block:not_image-BbSlide1}https://cdn.jsdelivr.net/gh/asdflkj0724-blip/kmk-imgs@38249e1ebd2ef484abbbe3baf5bb3fb302f318b7/bobobird-base/base-theme/img/slide1.jpg{/block:not_image-BbSlide1}"{block:if-SlideTypeSlide} data-swiper-parallax-x="80%"{/block:if-SlideTypeSlide} alt=""></picture>
+					</div>
+					{/block:if-BbParts}
+					{block:if-BbParts}
+					<div class="swiper-slide slide__listitem slide--bb2">
+						<picture class="slide__img"><img src="{block:image-BbSlide2}{image:BbSlide2}{/block:image-BbSlide2}{block:not_image-BbSlide2}https://cdn.jsdelivr.net/gh/asdflkj0724-blip/kmk-imgs@38249e1ebd2ef484abbbe3baf5bb3fb302f318b7/bobobird-base/base-theme/img/slide2.jpg{/block:not_image-BbSlide2}"{block:if-SlideTypeSlide} data-swiper-parallax-x="80%"{/block:if-SlideTypeSlide} alt=""></picture>
+					</div>
+					{/block:if-BbParts}
+					{block:if-BbParts}
+					<div class="swiper-slide slide__listitem slide--bb3">
+						<picture class="slide__img"><img src="{block:image-BbSlide3}{image:BbSlide3}{/block:image-BbSlide3}{block:not_image-BbSlide3}https://cdn.jsdelivr.net/gh/asdflkj0724-blip/kmk-imgs@38249e1ebd2ef484abbbe3baf5bb3fb302f318b7/bobobird-base/base-theme/img/slide3.jpg{/block:not_image-BbSlide3}"{block:if-SlideTypeSlide} data-swiper-parallax-x="80%"{/block:if-SlideTypeSlide} alt=""></picture>
+					</div>
+					{/block:if-BbParts}
+				</div>
+
+				{block:if-SlideTypeInfinite}
+				<div class="swiper-wrapper slide__list">
+					{block:image-SlideImg01}
+					<div class="swiper-slide slide__listitem slide--01">
+						<picture class="slide__img">
+							{block:image-SlideImg01Portrait}
+							<source srcset="{image:SlideImg01Portrait}" media="(orientation: portrait)">
+							{/block:image-SlideImg01Portrait}
+							<img src="{image:SlideImg01}">
+						</picture>
+					</div>
+					{/block:image-SlideImg01}
+					{block:image-SlideImg02}
+					<div class="swiper-slide slide__listitem slide--02">
+						<picture class="slide__img">
+							{block:image-SlideImg02Portrait}
+							<source srcset="{image:SlideImg02Portrait}" media="(orientation: portrait)">
+							{/block:image-SlideImg02Portrait}
+							<img src="{image:SlideImg02}">
+						</picture>
+					</div>
+					{/block:image-SlideImg02}
+					{block:image-SlideImg03}
+					<div class="swiper-slide slide__listitem slide--03">
+						<picture class="slide__img">
+							{block:image-SlideImg03Portrait}
+							<source srcset="{image:SlideImg03Portrait}" media="(orientation: portrait)">
+							{/block:image-SlideImg03Portrait}
+							<img src="{image:SlideImg03}">
+						</picture>
+					</div>
+					{/block:image-SlideImg03}
+					{block:if-BbParts}
+					<div class="swiper-slide slide__listitem slide--bb1">
+						<picture class="slide__img"><img src="{block:image-BbSlide1}{image:BbSlide1}{/block:image-BbSlide1}{block:not_image-BbSlide1}https://cdn.jsdelivr.net/gh/asdflkj0724-blip/kmk-imgs@38249e1ebd2ef484abbbe3baf5bb3fb302f318b7/bobobird-base/base-theme/img/slide1.jpg{/block:not_image-BbSlide1}"{block:if-SlideTypeSlide} data-swiper-parallax-x="80%"{/block:if-SlideTypeSlide} alt=""></picture>
+					</div>
+					{/block:if-BbParts}
+					{block:if-BbParts}
+					<div class="swiper-slide slide__listitem slide--bb2">
+						<picture class="slide__img"><img src="{block:image-BbSlide2}{image:BbSlide2}{/block:image-BbSlide2}{block:not_image-BbSlide2}https://cdn.jsdelivr.net/gh/asdflkj0724-blip/kmk-imgs@38249e1ebd2ef484abbbe3baf5bb3fb302f318b7/bobobird-base/base-theme/img/slide2.jpg{/block:not_image-BbSlide2}"{block:if-SlideTypeSlide} data-swiper-parallax-x="80%"{/block:if-SlideTypeSlide} alt=""></picture>
+					</div>
+					{/block:if-BbParts}
+					{block:if-BbParts}
+					<div class="swiper-slide slide__listitem slide--bb3">
+						<picture class="slide__img"><img src="{block:image-BbSlide3}{image:BbSlide3}{/block:image-BbSlide3}{block:not_image-BbSlide3}https://cdn.jsdelivr.net/gh/asdflkj0724-blip/kmk-imgs@38249e1ebd2ef484abbbe3baf5bb3fb302f318b7/bobobird-base/base-theme/img/slide3.jpg{/block:not_image-BbSlide3}"{block:if-SlideTypeSlide} data-swiper-parallax-x="80%"{/block:if-SlideTypeSlide} alt=""></picture>
+					</div>
+					{/block:if-BbParts}
+				</div>
+				{/block:if-SlideTypeInfinite}
+
+			{block:if-SlideTypeInfinite}
+			</div>
+			{/block:if-SlideTypeInfinite}
+			{block:not_if-SlideTypeInfinite}
+			<div class="slide__nav">
+				<div class="swiper-pagination"></div>
+			</div>
+			{/block:not_if-SlideTypeInfinite}
+		</div>
+		{block:if-SlideTypeInfinite}
+		{block:not_image-SlideImgFront}
+		<div class="slide__contents slide--01 js-inview">
+			{block:text-SlideTitle01}
+			<h2 class="slide__title {select:SlideTitleSize}">{text:SlideTitle01}</h2>
+			{/block:text-SlideTitle01}
+			{block:ShopPublic}{block:text-SlideLink01}
+			<p class="slide__btn {select:BtnType}"><a href="{text:SlideLink01}"><span>{text:SlideBtnText01}</span></a></p>
+			{/block:text-SlideLink01}{/block:ShopPublic}
+		</div>
+		{/block:not_image-SlideImgFront}
+		{block:image-SlideImgFront}
+		<picture class="slide__img--front js-inview">
+			<img src="{image:SlideImgFront}">
+		</picture>
+		{/block:image-SlideImgFront}
+		{/block:if-SlideTypeInfinite}
+		{/block:not_if-SlideTypeVideo}
+	</div>
+	{/block:NoIndexPageCategory}
+	{/block:NoIndexPageSearch}
+	{/block:IndexPage}
+
+	{block:NotIndexPage}
+	{block:NotItemPage}
+
+	<div class="lower__wrap">
+		<div class="lower__header">
+			<h2 class="lower__title">
+				{block:AboutPage}
+				{text:NavAbout}
+				{/block:AboutPage}
+
+				{block:BlogPage}
+				{text:NavBlog}
+				{/block:BlogPage}
+
+				{block:CommunityPage}
+				{text:NavCommunity}
+				{/block:CommunityPage}
+
+				{block:MembershipPage}
+				{text:NavMembership}
+				{/block:MembershipPage}
+
+				{block:MembershipLoginPage}
+				{text:NavMembershipLogin}
+				{/block:MembershipLoginPage}
+
+				{block:MembershipMyPage}
+				{text:NavMembershipMyPage}
+				{/block:MembershipMyPage}
+
+				{block:ContactPage}
+				{text:NavContact}
+				{/block:ContactPage}
+
+				{block:PrivacyPage}
+				{lang:Privacy}
+				{/block:PrivacyPage}
+
+				{block:LawPage}
+				{lang:Law}
+				{/block:LawPage}
+			</h2>
+		</div>
+	</div>
+	{/block:NotItemPage}
+	{/block:NotIndexPage}
+
+	{block:ShopPublic}{block:IndexPageCategory}
+	<div class="lower__wrap">
+		<div class="lower__header">
+			<h2 class="lower__title">
+				{IndexPageCategory}
+			</h2>
+		</div>
+	</div>
+	{/block:IndexPageCategory}{/block:ShopPublic}
+
+	{block:ShopPublic}{block:IndexPageSearch}
+	<div class="lower__wrap">
+		<div class="lower__header">
+			<h2 class="lower__title">
+				{lang:ItemSearchResult}
+			</h2>
+		</div>
+	</div>
+	{/block:IndexPageSearch}{/block:ShopPublic}
+
+	{block:IndexPage}
+	{block:NoIndexPageCategory}
+	{block:NoIndexPageSearch}
+	{block:if-Concept}
+	<div class="concept__wrap js-inview {select:ConceptImgType}">
+		<div class="concept__contents">
+			<div class="concept__inner">
+				<h3 class="concept__catch {select:ConceptCatchSize}">{text:ConceptCatch}</h3>
+				<p class="concept__txt">{text:ConceptText}</p>
+				{block:text-ConceptBtnText}
+				<p class="btn__wrap {select:BtnType}">
+					<a class="btn" href="{AboutPageURL}"><span>{text:ConceptBtnText}</span></a>
+				</p>
+				{/block:text-ConceptBtnText}
+			</div>
+		</div>
+		<div class="concept__overlay"></div>
+		<picture class="concept__img">
+			{block:image-ConceptImgPortrait}
+			<source srcset="{image:ConceptImgPortrait}" media="(orientation: portrait)">
+			{/block:image-ConceptImgPortrait}
+			<img src="{image:ConceptImgLandscape}">
+		</picture>
+		{block:text-ConceptYouTubeId}
+		<div class="concept__video">
+			<div id="js-youtube"></div>
+		</div>
+		{/block:text-ConceptYouTubeId}
+	</div>
+	{/block:if-Concept}
+	{/block:NoIndexPageSearch}
+	{/block:NoIndexPageCategory}
+	{/block:IndexPage}
+
+	<div class="project__wrap js-target__project">
+		<div class="project__main">
+			{block:IndexPage}
+			{block:NoIndexPageCategory}
+			{block:NoIndexPageSearch}
+
+			{block:if-Info}
+			<div class="sec__wrap info__wrap js-inview">
+				<div class="info__box">
+					<h2 class="sec__title">{text:InfoTitle}</h2>
+					<div class="sec__inner info__contents">
+						{block:text-InfoText01}
+						<dl class="info__list">
+							<dt class="info__title">
+								{block:text-InfoLabel01}
+								<span class="info__label">{text:InfoLabel01}</span>
+								{/block:text-InfoLabel01}
+								<time class="info__date">{text:InfoDate01}</time>
+							</dt>
+							<dd class="info__txt">
+								{block:text-InfoLink01}
+								<a href="{text:InfoLink01}">
+								{/block:text-InfoLink01}
+									{text:InfoText01}
+								{block:text-InfoLink01}
+								</a>
+								{/block:text-InfoLink01}
+							</dd>
+						</dl>
+						{/block:text-InfoText01}
+						{block:text-InfoText02}
+						<dl class="info__list">
+							<dt class="info__title">
+								{block:text-InfoLabel02}
+								<span class="info__label">{text:InfoLabel02}</span>
+								{/block:text-InfoLabel02}
+								<time class="info__date">{text:InfoDate02}</time>
+							</dt>
+							<dd class="info__txt">
+								{block:text-InfoLink02}
+								<a href="{text:InfoLink02}">
+								{/block:text-InfoLink02}
+									{text:InfoText02}
+								{block:text-InfoLink02}
+								</a>
+								{/block:text-InfoLink02}
+							</dd>
+						</dl>
+						{/block:text-InfoText02}
+						{block:text-InfoText03}
+						<dl class="info__list">
+							<dt class="info__title">
+								{block:text-InfoLabel03}
+								<span class="info__label">{text:InfoLabel03}</span>
+								{/block:text-InfoLabel03}
+								<time class="info__date">{text:InfoDate03}</time>
+							</dt>
+							<dd class="info__txt">
+								{block:text-InfoLink03}
+								<a href="{text:InfoLink03}">
+								{/block:text-InfoLink03}
+									{text:InfoText03}
+								{block:text-InfoLink03}
+								</a>
+								{/block:text-InfoLink03}
+							</dd>
+						</dl>
+						{/block:text-InfoText03}
+					</div>
+				</div>
+			</div>
+			{/block:if-Info}
+
+			{block:if-BbParts}
+			<div class="sec__wrap bb__wrap bb-bnr__wrap js-inview">
+				<h2 class="sec__title">SPECIAL</h2>
+				<div class="bb-bnr__list">
+					<a class="bb-bnr" href="{BlogPageURL}"><img loading="lazy" src="{block:image-BbBnr1}{image:BbBnr1}{/block:image-BbBnr1}{block:not_image-BbBnr1}https://cdn.jsdelivr.net/gh/asdflkj0724-blip/kmk-imgs@38249e1ebd2ef484abbbe3baf5bb3fb302f318b7/bobobird-base/base-theme/img/bnr1.jpg{/block:not_image-BbBnr1}" alt="吉幾三50周年"></a>
+					<a class="bb-bnr" href="/search?q=%E3%82%AA%E3%83%AA%E3%82%B8%E3%83%8A%E3%83%AB%E6%96%87%E8%A8%80%E5%8F%AF"><img loading="lazy" src="{block:image-BbBnr2}{image:BbBnr2}{/block:image-BbBnr2}{block:not_image-BbBnr2}https://cdn.jsdelivr.net/gh/asdflkj0724-blip/kmk-imgs@38249e1ebd2ef484abbbe3baf5bb3fb302f318b7/bobobird-base/base-theme/img/bnr2.jpg{/block:not_image-BbBnr2}" alt="世界の名画"></a>
+					<a class="bb-bnr" href="https://www.youtube.com/watch?v=33VmKJDBWkA&t=6s" target="_blank" rel="noopener"><img loading="lazy" src="{block:image-BbBnr3}{image:BbBnr3}{/block:image-BbBnr3}{block:not_image-BbBnr3}https://cdn.jsdelivr.net/gh/asdflkj0724-blip/kmk-imgs@38249e1ebd2ef484abbbe3baf5bb3fb302f318b7/bobobird-base/base-theme/img/bnr3.jpg{/block:not_image-BbBnr3}" alt="長さ調整方法"></a>
+					<a class="bb-bnr" href="https://thebase.com/inquiry/bobobird-shopselect-net" target="_blank" rel="noopener"><img loading="lazy" src="{block:image-BbBnr4}{image:BbBnr4}{/block:image-BbBnr4}{block:not_image-BbBnr4}https://cdn.jsdelivr.net/gh/asdflkj0724-blip/kmk-imgs@38249e1ebd2ef484abbbe3baf5bb3fb302f318b7/bobobird-base/base-theme/img/bnr4.jpg{/block:not_image-BbBnr4}" alt="法人様"></a>
+				</div>
+			</div>
+			{/block:if-BbParts}
+
+			{block:ShopPublic}{block:if-Feature}
+				<div class="sec__wrap feature__wrap js-inview">
+					{block:text-FeatureTitle}
+					<h2 class="sec__title">{text:FeatureTitle}</h2>
+					{/block:text-FeatureTitle}
+					<div class="feature__inner">
+						{block:image-FeatureImg01}
+						<div class="feature__contents">
+							<figure class="img__wrap">
+								{block:text-FeatureLink01}
+								<a href="{text:FeatureLink01}">
+								{/block:text-FeatureLink01}
+									<img loading="lazy" src="{image:FeatureImg01}">
+								{block:text-FeatureLink01}
+								</a>{/block:text-FeatureLink01}
+							</figure>
+							{block:text-FeatureTitle01}
+							<h2 class="sec__inner feature__title">{text:FeatureTitle01}</h2>
+							{/block:text-FeatureTitle01}
+							{block:text-FeatureText01}
+							<p class="sec__inner feature__txt">{text:FeatureText01}</p>
+							{/block:text-FeatureText01}
+						</div>
+						{/block:image-FeatureImg01}
+						{block:image-FeatureImg02}
+						<div class="feature__contents">
+							<figure class="img__wrap">
+								{block:text-FeatureLink02}
+								<a href="{text:FeatureLink02}">
+								{/block:text-FeatureLink02}
+									<img loading="lazy" src="{image:FeatureImg02}">
+								{block:text-FeatureLink02}
+								</a>{/block:text-FeatureLink02}
+							</figure>
+							{block:text-FeatureTitle02}
+							<h2 class="sec__inner feature__title">{text:FeatureTitle02}</h2>
+							{/block:text-FeatureTitle02}
+							{block:text-FeatureText02}
+							<p class="sec__inner feature__txt">{text:FeatureText02}</p>
+							{/block:text-FeatureText02}
+						</div>
+						{/block:image-FeatureImg03}
+						{block:image-FeatureImg03}
+						<div class="feature__contents">
+							<figure class="img__wrap">
+								{block:text-FeatureLink03}
+								<a href="{text:FeatureLink03}">
+								{/block:text-FeatureLink03}
+									<img loading="lazy" src="{image:FeatureImg03}">
+								{block:text-FeatureLink03}
+								</a>{/block:text-FeatureLink03}
+							</figure>
+							{block:text-FeatureTitle03}
+							<h2 class="sec__inner feature__title">{text:FeatureTitle03}</h2>
+							{/block:text-FeatureTitle03}
+							{block:text-FeatureText03}
+							<p class="sec__inner feature__txt">{text:FeatureText03}</p>
+							{/block:text-FeatureText03}
+						</div>
+						{/block:image-FeatureImg03}
+						{block:image-FeatureImg04}
+						<div class="feature__contents">
+							<figure class="img__wrap">
+								{block:text-FeatureLink04}
+								<a href="{text:FeatureLink04}">
+								{/block:text-FeatureLink04}
+									<img loading="lazy" src="{image:FeatureImg04}">
+								{block:text-FeatureLink04}
+								</a>{/block:text-FeatureLink04}
+							</figure>
+							{block:text-FeatureTitle04}
+							<h2 class="sec__inner feature__title">{text:FeatureTitle04}</h2>
+							{/block:text-FeatureTitle04}
+							{block:text-FeatureText04}
+							<p class="sec__inner feature__txt">{text:FeatureText04}</p>
+							{/block:text-FeatureText04}
+						</div>
+						{/block:image-FeatureImg04}
+					</div>
+				</div>
+				{/block:if-Feature}{/block:ShopPublic}
+
+				{block:ShopPublic}{block:if-PickUp}
+				<div class="sec__wrap pickup__wrap js-inview">
+					<div class="pickup__inner js-pickup__inner">
+						<h2 class="sec__title">{text:PickUpTitle}</h2>
+						<div class="pickup__list js-pickup__list">
+							{block:image-PickUpImg01}
+							<div class="pickup__listitem js-pickup__item">
+								<figure class="pickup__img img__wrap">
+									<a href="{text:PickUpLink01}">
+										<img loading="lazy" src="{image:PickUpImg01}">
+									</a>
+								</figure>
+								<div class="sec__inner pickup__contents">
+									<h3 class="pickup__title">{text:PickUpTitle01}</h3>
+									<div class="pickup__info">
+										{block:text-PickUpPrice01}
+										<p class="pickup__price">{text:PickUpPrice01}</p>
+										{/block:text-PickUpPrice01}
+										{block:text-PickUpStatus01}
+										<span class="item__status">{text:PickUpStatus01}</span>
+										{/block:text-PickUpStatus01}
+									</div>
+									<p class="pickup__txt">{text:PickUpText01}</p>
+									<p class="btn__wrap {select:BtnType}"><a class="btn" href="{text:PickUpLink01}">{text:PickUpBtnText}</a></p>
+								</div>
+							</div>
+							{/block:image-PickUpImg01}
+							{block:image-PickUpImg02}
+							<div class="pickup__listitem js-pickup__item">
+								<figure class="pickup__img img__wrap">
+									<a href="{text:PickUpLink02}">
+										<img loading="lazy" src="{image:PickUpImg02}">
+									</a>
+								</figure>
+								<div class="sec__inner pickup__contents">
+									<h3 class="pickup__title">{text:PickUpTitle02}</h3>
+									<div class="pickup__info">
+										{block:text-PickUpPrice02}
+										<p class="pickup__price">{text:PickUpPrice02}</p>
+										{/block:text-PickUpPrice02}
+										{block:text-PickUpStatus02}
+										<span class="item__status">{text:PickUpStatus02}</span>
+										{/block:text-PickUpStatus02}
+									</div>
+									<p class="pickup__txt">{text:PickUpText02}</p>
+									<p class="btn__wrap {select:BtnType}"><a class="btn" href="{text:PickUpLink02}">{text:PickUpBtnText}</a></p>
+								</div>
+							</div>
+							{/block:image-PickUpImg02}
+						</div>
+					</div>
+				</div>
+				{/block:if-PickUp}{/block:ShopPublic}
+
+				{block:ShopPublic}{block:if-Ranking}
+				<div class="ranking__wrap js-inview">
+					<h2 class="sec__title">{text:RankingTitle}</h2>
+					<div class="ranking__inner">
+						<div class="ranking__contents">
+							<div class="ranking__header">
+								<div class="slide__nav">
+									<div class="swiper-button-prev"></div>
+									<div class="swiper-button-next"></div>
+								</div>
+							</div>
+							<div class="swiper-container ranking__container">
+								<div class="swiper-wrapper ranking__list">
+									{block:text-RankingItemID01}
+									<div id="ranking__item01" class="swiper-slide item__listitem ranking__listitem num--01">
+										{block:if-RankingLabel}
+										<span class="ranking__label"></span>
+										{/block:if-RankingLabel}
+									</div>
+									{/block:text-RankingItemID01}
+									{block:text-RankingItemID02}
+									<div id="ranking__item02" class="swiper-slide item__listitem ranking__listitem num--02">
+										{block:if-RankingLabel}
+										<span class="ranking__label"></span>
+										{/block:if-RankingLabel}
+									</div>
+									{/block:text-RankingItemID02}
+									{block:text-RankingItemID03}
+									<div id="ranking__item03" class="swiper-slide item__listitem ranking__listitem num--03">
+										{block:if-RankingLabel}
+										<span class="ranking__label"></span>
+										{/block:if-RankingLabel}
+									</div>
+									{/block:text-RankingItemID03}
+									{block:text-RankingItemID04}
+									<div id="ranking__item04" class="swiper-slide item__listitem ranking__listitem num--04">
+										{block:if-RankingLabel}
+										<span class="ranking__label"></span>
+										{/block:if-RankingLabel}
+									</div>
+									{/block:text-RankingItemID04}
+									{block:text-RankingItemID05}
+									<div id="ranking__item05" class="swiper-slide item__listitem ranking__listitem num--05">
+										{block:if-RankingLabel}
+										<span class="ranking__label"></span>
+										{/block:if-RankingLabel}
+									</div>
+									{/block:text-RankingItemID05}
+									{block:text-RankingItemID06}
+									<div id="ranking__item06" class="swiper-slide item__listitem ranking__listitem num--06">
+										{block:if-RankingLabel}
+										<span class="ranking__label"></span>
+										{/block:if-RankingLabel}
+									</div>
+									{/block:text-RankingItemID06}
+									{block:text-RankingItemID07}
+									<div id="ranking__item07" class="swiper-slide item__listitem ranking__listitem num--07">
+										{block:if-RankingLabel}
+										<span class="ranking__label"></span>
+										{/block:if-RankingLabel}
+									</div>
+									{/block:text-RankingItemID07}
+									{block:text-RankingItemID08}
+									<div id="ranking__item08" class="swiper-slide item__listitem ranking__listitem num--08">
+										{block:if-RankingLabel}
+										<span class="ranking__label"></span>
+										{/block:if-RankingLabel}
+									</div>
+									{/block:text-RankingItemID08}
+									{block:text-RankingItemID09}
+									<div id="ranking__item09" class="swiper-slide item__listitem ranking__listitem num--09">
+										{block:if-RankingLabel}
+										<span class="ranking__label"></span>
+										{/block:if-RankingLabel}
+									</div>
+									{/block:text-RankingItemID09}
+									{block:text-RankingItemID10}
+									<div id="ranking__item10" class="swiper-slide item__listitem ranking__listitem num--10">
+										{block:if-RankingLabel}
+										<span class="ranking__label"></span>
+										{/block:if-RankingLabel}
+									</div>
+									{/block:text-RankingItemID10}
+								</div>
+							</div>
+						</div>
+					</div>
+					<div class="loading__wrap"></div>
+				</div>
+				{/block:if-Ranking}{/block:ShopPublic}
+
+				{block:ShopPublic}{block:if-Recommend}
+				<div class="recommend__wrap js-inview">
+					<h2 class="sec__title">{text:RecommendTitle}</h2>
+					<div class="recommend__inner">
+						{block:text-RecommendId01}
+						<div id="cat__item01" class="recommend__contents">
+							<div class="recommend__header">
+								<div class="slide__nav">
+									<div class="swiper-button-prev"></div>
+									<div class="swiper-button-next"></div>
+								</div>
+							</div>
+							<div class="swiper-container recommend__container recommend--01"></div>
+							<p class="btn__wrap {select:BtnType}">
+								<a class="btn btn__recommend" href="">{text:RecommendBtn01}</a>
+							</p>
+						</div>
+						{/block:text-RecommendId01}
+						{block:text-RecommendId02}
+						<div id="cat__item02" class="recommend__contents">
+							<div class="recommend__header">
+								<div class="slide__nav">
+									<div class="swiper-button-prev"></div>
+									<div class="swiper-button-next"></div>
+								</div>
+							</div>
+							<div class="swiper-container recommend__container recommend--02"></div>
+							<p class="btn__wrap {select:BtnType}">
+								<a class="btn btn__recommend" href="">{text:RecommendBtn02}</a>
+							</p>
+						</div>
+						{/block:text-RecommendId02}
+						{block:text-RecommendId03}
+						<div id="cat__item03" class="recommend__contents">
+							<div class="recommend__header">
+								<div class="slide__nav">
+									<div class="swiper-button-prev"></div>
+									<div class="swiper-button-next"></div>
+								</div>
+							</div>
+							<div class="swiper-container recommend__container recommend--03"></div>
+							<p class="btn__wrap {select:BtnType}">
+								<a class="btn btn__recommend" href="">{text:RecommendBtn03}</a>
+							</p>
+						</div>
+						{/block:text-RecommendId03}
+						{block:text-RecommendId04}
+						<div id="cat__item04" class="recommend__contents">
+							<div class="recommend__header">
+								<div class="slide__nav">
+									<div class="swiper-button-prev"></div>
+									<div class="swiper-button-next"></div>
+								</div>
+							</div>
+							<div class="swiper-container recommend__container recommend--04"></div>
+							<p class="btn__wrap {select:BtnType}">
+								<a class="btn btn__recommend" href="">{text:RecommendBtn04}</a>
+							</p>
+						</div>
+						{/block:text-RecommendId04}
+						{block:text-RecommendId05}
+						<div id="cat__item05" class="recommend__contents">
+							<div class="recommend__header">
+								<div class="slide__nav">
+									<div class="swiper-button-prev"></div>
+									<div class="swiper-button-next"></div>
+								</div>
+							</div>
+							<div class="swiper-container recommend__container recommend--05"></div>
+							<p class="btn__wrap {select:BtnType}">
+								<a class="btn btn__recommend" href="">{text:RecommendBtn05}</a>
+							</p>
+						</div>
+						{/block:text-RecommendId05}
+					</div>
+					<div class="loading__wrap"></div>
+				</div>
+				{/block:if-Recommend}{/block:ShopPublic}
+
+				{block:if-BbParts}{block:ShopPublic}
+				<div class="sec__wrap bb__wrap bb-pop__wrap js-inview">
+					<h2 class="sec__title">人気商品</h2>
+					<div class="bb-pop__list">
+					<a class="bb-pop" href="/items/104653937"><img loading="lazy" src="{block:image-BbPop1}{image:BbPop1}{/block:image-BbPop1}{block:not_image-BbPop1}https://cdn.jsdelivr.net/gh/asdflkj0724-blip/kmk-imgs@38249e1ebd2ef484abbbe3baf5bb3fb302f318b7/bobobird-base/base-theme/img/pop1.jpg{/block:not_image-BbPop1}" alt=""></a>
+					<a class="bb-pop" href="/items/104653919"><img loading="lazy" src="{block:image-BbPop2}{image:BbPop2}{/block:image-BbPop2}{block:not_image-BbPop2}https://cdn.jsdelivr.net/gh/asdflkj0724-blip/kmk-imgs@38249e1ebd2ef484abbbe3baf5bb3fb302f318b7/bobobird-base/base-theme/img/pop2.jpg{/block:not_image-BbPop2}" alt=""></a>
+					<a class="bb-pop" href="/items/104653946"><img loading="lazy" src="{block:image-BbPop3}{image:BbPop3}{/block:image-BbPop3}{block:not_image-BbPop3}https://cdn.jsdelivr.net/gh/asdflkj0724-blip/kmk-imgs@38249e1ebd2ef484abbbe3baf5bb3fb302f318b7/bobobird-base/base-theme/img/pop3.jpg{/block:not_image-BbPop3}" alt=""></a>
+					<a class="bb-pop" href="/items/104653925"><img loading="lazy" src="{block:image-BbPop4}{image:BbPop4}{/block:image-BbPop4}{block:not_image-BbPop4}https://cdn.jsdelivr.net/gh/asdflkj0724-blip/kmk-imgs@38249e1ebd2ef484abbbe3baf5bb3fb302f318b7/bobobird-base/base-theme/img/pop4.jpg{/block:not_image-BbPop4}" alt=""></a>
+					<a class="bb-pop" href="/items/104653921"><img loading="lazy" src="{block:image-BbPop5}{image:BbPop5}{/block:image-BbPop5}{block:not_image-BbPop5}https://cdn.jsdelivr.net/gh/asdflkj0724-blip/kmk-imgs@38249e1ebd2ef484abbbe3baf5bb3fb302f318b7/bobobird-base/base-theme/img/pop5.jpg{/block:not_image-BbPop5}" alt=""></a>
+					<a class="bb-pop" href="/items/104653926"><img loading="lazy" src="{block:image-BbPop6}{image:BbPop6}{/block:image-BbPop6}{block:not_image-BbPop6}https://cdn.jsdelivr.net/gh/asdflkj0724-blip/kmk-imgs@38249e1ebd2ef484abbbe3baf5bb3fb302f318b7/bobobird-base/base-theme/img/pop6.jpg{/block:not_image-BbPop6}" alt=""></a>
+					</div>
+				</div>
+				<div class="sec__wrap bb__wrap bb-read__wrap js-inview">
+					<h2 class="sec__title">BOBOBIRDを知る</h2>
+					<div class="bb-read__list">
+					<a class="bb-read wide" href="{BlogPageURL}"><img loading="lazy" src="{block:image-BbRead1}{image:BbRead1}{/block:image-BbRead1}{block:not_image-BbRead1}https://cdn.jsdelivr.net/gh/asdflkj0724-blip/kmk-imgs@38249e1ebd2ef484abbbe3baf5bb3fb302f318b7/bobobird-base/base-theme/img/read1.jpg{/block:not_image-BbRead1}" alt="木製腕時計の魅力"></a>
+					<a class="bb-read " href="{BlogPageURL}"><img loading="lazy" src="{block:image-BbRead2}{image:BbRead2}{/block:image-BbRead2}{block:not_image-BbRead2}https://cdn.jsdelivr.net/gh/asdflkj0724-blip/kmk-imgs@38249e1ebd2ef484abbbe3baf5bb3fb302f318b7/bobobird-base/base-theme/img/read2.jpg{/block:not_image-BbRead2}" alt="正規品と非正規品の違い"></a>
+					<a class="bb-read sq" href="{BlogPageURL}"><img loading="lazy" src="{block:image-BbRead5}{image:BbRead5}{/block:image-BbRead5}{block:not_image-BbRead5}https://cdn.jsdelivr.net/gh/asdflkj0724-blip/kmk-imgs@38249e1ebd2ef484abbbe3baf5bb3fb302f318b7/bobobird-base/base-theme/img/read5.jpg{/block:not_image-BbRead5}" alt="セット内容"></a>
+					<a class="bb-read " href="{BlogPageURL}"><img loading="lazy" src="{block:image-BbRead3}{image:BbRead3}{/block:image-BbRead3}{block:not_image-BbRead3}https://cdn.jsdelivr.net/gh/asdflkj0724-blip/kmk-imgs@38249e1ebd2ef484abbbe3baf5bb3fb302f318b7/bobobird-base/base-theme/img/read3.jpg{/block:not_image-BbRead3}" alt="プレゼントに最適"></a>
+					<a class="bb-read " href="{BlogPageURL}"><img loading="lazy" src="{block:image-BbRead4}{image:BbRead4}{/block:image-BbRead4}{block:not_image-BbRead4}https://cdn.jsdelivr.net/gh/asdflkj0724-blip/kmk-imgs@38249e1ebd2ef484abbbe3baf5bb3fb302f318b7/bobobird-base/base-theme/img/read4.jpg{/block:not_image-BbRead4}" alt="環境へのポリシー"></a>
+					</div>
+				</div>
+				{/block:ShopPublic}{/block:if-BbParts}
+
+
+				{block:ShopPublic}{block:AppsItemCategory}
+				<div class="sec__wrap category__wrap{block:not_if-CategoryLargeImg} no-img{/block:if-CategoryLargeImg} js-inview">
+					<div class="category__list js-category__nav">
+						<h2 class="sec__title">{text:NavCategory}</h2>
+						<div class="category__inner{block:if-CategoryLargeImg} {select:CategoryNavLayout}{/block:if-CategoryLargeImg}">
+							{AppsItemCategoryCategoriesTag}
+						</div>
+					</div>
+					<div class="loading__wrap"></div>
+				</div>
+				{/block:AppsItemCategory}{/block:ShopPublic}
+
+				{block:if-BbParts}{block:ShopPublic}
+				<div class="sec__wrap bb__wrap bb-cat__wrap js-inview">
+					<h2 class="sec__title">BOBOBIRD商品一覧<span class="bb-sub">List of products</span></h2>
+					<div class="bb-cat__list">
+					<a class="bb-cat" href="/search?q=%E3%83%A1%E3%83%B3%E3%82%BA"><img loading="lazy" src="{block:image-BbCat1}{image:BbCat1}{/block:image-BbCat1}{block:not_image-BbCat1}https://cdn.jsdelivr.net/gh/asdflkj0724-blip/kmk-imgs@38249e1ebd2ef484abbbe3baf5bb3fb302f318b7/bobobird-base/base-theme/img/cat1.jpg{/block:not_image-BbCat1}" alt="メンズ腕時計"><span class="bb-cat__name">メンズ腕時計</span><span class="bb-cat__btn">BUY</span></a>
+					<a class="bb-cat" href="/search?q=%E3%83%AC%E3%83%87%E3%82%A3%E3%83%BC%E3%82%B9"><img loading="lazy" src="{block:image-BbCat2}{image:BbCat2}{/block:image-BbCat2}{block:not_image-BbCat2}https://cdn.jsdelivr.net/gh/asdflkj0724-blip/kmk-imgs@38249e1ebd2ef484abbbe3baf5bb3fb302f318b7/bobobird-base/base-theme/img/cat2.jpg{/block:not_image-BbCat2}" alt="レディース腕時計"><span class="bb-cat__name">レディース腕時計</span><span class="bb-cat__btn">BUY</span></a>
+					<a class="bb-cat" href="/search?q=%E3%83%9A%E3%82%A2"><img loading="lazy" src="{block:image-BbCat3}{image:BbCat3}{/block:image-BbCat3}{block:not_image-BbCat3}https://cdn.jsdelivr.net/gh/asdflkj0724-blip/kmk-imgs@38249e1ebd2ef484abbbe3baf5bb3fb302f318b7/bobobird-base/base-theme/img/cat3.jpg{/block:not_image-BbCat3}" alt="ペア腕時計"><span class="bb-cat__name">ペア腕時計</span><span class="bb-cat__btn">BUY</span></a>
+					<a class="bb-cat" href="/search?q=%E3%83%A6%E3%83%8B%E3%82%BB%E3%83%83%E3%82%AF%E3%82%B9"><img loading="lazy" src="{block:image-BbCat4}{image:BbCat4}{/block:image-BbCat4}{block:not_image-BbCat4}https://cdn.jsdelivr.net/gh/asdflkj0724-blip/kmk-imgs@38249e1ebd2ef484abbbe3baf5bb3fb302f318b7/bobobird-base/base-theme/img/cat4.jpg{/block:not_image-BbCat4}" alt="ユニセックス腕時計"><span class="bb-cat__name">ユニセックス腕時計</span><span class="bb-cat__btn">BUY</span></a>
+					<a class="bb-cat" href="/search?q=%E7%AB%B9%E8%A3%BD"><img loading="lazy" src="{block:image-BbCat5}{image:BbCat5}{/block:image-BbCat5}{block:not_image-BbCat5}https://cdn.jsdelivr.net/gh/asdflkj0724-blip/kmk-imgs@38249e1ebd2ef484abbbe3baf5bb3fb302f318b7/bobobird-base/base-theme/img/cat5.jpg{/block:not_image-BbCat5}" alt="竹製腕時計"><span class="bb-cat__name">竹製腕時計</span><span class="bb-cat__btn">BUY</span></a>
+					<a class="bb-cat" href="/search?q=%E6%A9%9F%E6%A2%B0%E5%BC%8F"><img loading="lazy" src="{block:image-BbCat6}{image:BbCat6}{/block:image-BbCat6}{block:not_image-BbCat6}https://cdn.jsdelivr.net/gh/asdflkj0724-blip/kmk-imgs@38249e1ebd2ef484abbbe3baf5bb3fb302f318b7/bobobird-base/base-theme/img/cat6.jpg{/block:not_image-BbCat6}" alt="機械式腕時計"><span class="bb-cat__name">機械式腕時計</span><span class="bb-cat__btn">BUY</span></a>
+					</div>
+				</div>
+				<div class="sec__wrap bb__wrap bb-cert__wrap js-inview">
+					<div class="bb-cert">
+						<img class="bb-cert__logo" loading="lazy" src="{block:image-BbLogo}{image:BbLogo}{/block:image-BbLogo}{block:not_image-BbLogo}https://cdn.jsdelivr.net/gh/asdflkj0724-blip/kmk-imgs@38249e1ebd2ef484abbbe3baf5bb3fb302f318b7/bobobird-base/base-theme/img/logo.png{/block:not_image-BbLogo}" alt="BOBOBIRD">
+						<p class="bb-cert__txt">正規品は100%本物であるという「安心」。</p>
+						<p class="btn__wrap {select:BtnType}"><a class="btn" href="#anc-item">商品一覧を見る</a></p>
+						<a class="bb-cert__rakuten" href="https://www.rakuten.ne.jp/gold/mikkunnoudedokei/event/bobobird/" target="_blank" rel="noopener"><img loading="lazy" src="https://cdn.jsdelivr.net/gh/asdflkj0724-blip/kmk-imgs@38249e1ebd2ef484abbbe3baf5bb3fb302f318b7/bobobird-base/base-theme/img/rakuten.png" alt="楽天市場店"></a>
+					</div>
+				</div>
+				<div class="sec__wrap bb__wrap bb-sns__wrap js-inview">
+					<h2 class="sec__title">FOLLOW US</h2>
+					<div class="bb-sns__list">
+						<a class="bb-sns" href="https://www.youtube.com/channel/UC4uW_Gy82e0L9Uj-EcH6PdA" target="_blank" rel="noopener"><img loading="lazy" src="https://cdn.jsdelivr.net/gh/asdflkj0724-blip/kmk-imgs@38249e1ebd2ef484abbbe3baf5bb3fb302f318b7/bobobird-base/base-theme/img/sns-youtube.jpg" alt="YouTube"></a>
+						<a class="bb-sns" href="https://www.instagram.com/bobobird_jp/" target="_blank" rel="noopener"><img loading="lazy" src="https://cdn.jsdelivr.net/gh/asdflkj0724-blip/kmk-imgs@38249e1ebd2ef484abbbe3baf5bb3fb302f318b7/bobobird-base/base-theme/img/sns-instagram.jpg" alt="Instagram"></a>
+						<a class="bb-sns" href="https://www.facebook.com/bobobird.jp" target="_blank" rel="noopener"><img loading="lazy" src="https://cdn.jsdelivr.net/gh/asdflkj0724-blip/kmk-imgs@38249e1ebd2ef484abbbe3baf5bb3fb302f318b7/bobobird-base/base-theme/img/sns-facebook.jpg" alt="Facebook"></a>
+					</div>
+				</div>
+				{/block:ShopPublic}{/block:if-BbParts}
+
+				{block:AppsBlog}
+				<div class="sec__wrap blog__wrap{block:if-BlogContent} set-content{/block:if-BlogContent} {select:BlogLayout} js-inview">
+					<h2 class="sec__title">{text:NavBlog}</h2>
+					<div id="js-rss"></div>
+					<p class="btn__wrap {select:BtnType}"><a class="btn" href="{BlogPageURL}">{text:BlogBtnText}</a></p>
+				</div>
+				{/block:AppsBlog}
+				{/block:NoIndexPageSearch}
+				{/block:NoIndexPageCategory}
+
+				{block:NotShopPublic}
+				<div class="sec__wrap item__wrap js-inview">
+					<h2 class="sec__title">公開準備中</h2>
+					<p class="message__txt">{lang:NotShopPublicMessage}</p>
+				</div>
+				{/block:NotShopPublic}
+
+				{block:ShopPublic}
+				<div class="sec__wrap item__wrap{block:not_if-Item} area-hide{/block:not_if-Item} js-inview">
+					{block:HasItems}
+						{block:NoIndexPageCategory}{block:NoIndexPageSearch}{block:text-ItemTitle}
+						<h2 id="anc-item" class="sec__title anc__point">{text:ItemTitle}</h2>
+						{/block:text-ItemTitle}{/block:NoIndexPageSearch}{/block:NoIndexPageCategory}
+
+						{block:BreadcrumbTag}
+							{BreadcrumbTag}
+						{/block:BreadcrumbTag}
+
+						{block:AppsItemCategory}
+						{block:IndexPageCategory}
+							{block:HasAppsItemCategoryChildCategories}
+							<ul class="category-child__list">
+								{block:AppsItemCategoryChildCategories}
+								<li class="category-child__listitem"><a href="{AppsItemCategoryChildCategoryPageURL}" class="category-child__link">{AppsItemCategoryChildCategoryName}</a></li>
+								{/block:AppsItemCategoryChildCategories}
+							</ul>
+							{/block:HasAppsItemCategoryChildCategories}
+						{/block:IndexPageCategory}
+						{/block:AppsItemCategory}
+
+						<div id="itemIndex" class="item__list">
+							{block:Items}
+							<div class="item__listitem">
+								<div class="item__img">
+									{block:AppsItemLabel}
+										{AppsItemLabelTag}
+									{/block:AppsItemLabel}
+									<figure class="img__wrap"><a href="{ItemPageURL}"><img loading="lazy" src="{block:ItemImage1}{ItemImage1URL-640}{/block:ItemImage1}{block:NoItemImage1}{ItemNoImageURL}{/block:NoItemImage1}" alt="{ItemTitle}" title="{ItemTitle}" class="image-resize"></a></figure>
+								</div>
+								<a class="item__contents" href="{ItemPageURL}">
+									<h2 class="item__title">{ItemTitle}</h2>
+									{block:NoSubscriptionInitialPrice}
+									<ul class="item__detail">
+										{block:NoItemProperPrice}
+										<li class="item__price">{ItemPrice}</li>
+										{/block:NoItemProperPrice}
+										{block:HasItemProperPrice}
+										<li class="discountPrice">
+											<span class="discountPrice__calcPrice">{ItemPrice}</span>
+											<span class="discountPrice__ratio">{ItemDiscountRate}</span>
+										</li>
+										{/block:HasItemProperPrice}
+									</ul>
+									{/block:NoSubscriptionInitialPrice}
+									{block:HasSubscriptionInitialPrice}
+									<ul class="item__detail">
+										{block:NoSubscriptionInitialProperPrice}
+										<li class="item__price">{lang:SubscriptionInitialPrice}: {SubscriptionInitialPrice}</li>
+										{/block:NoSubscriptionInitialProperPrice}
+										{block:HasSubscriptionInitialProperPrice}
+										<li class="discountPrice">
+											<span class="discountPrice__calcPrice">{lang:SubscriptionInitialPrice}: {SubscriptionInitialPrice}</span>
+											<span class="discountPrice__ratio">{ItemDiscountRate}</span>
+										</li>
+										{/block:HasSubscriptionInitialProperPrice}
+										{block:NoSubscriptionRepeatProperPrice}
+										<li class="item__price repeat">{lang:SubscriptionRepeatPrice}: {SubscriptionRepeatPrice}</li>
+										{/block:NoSubscriptionRepeatProperPrice}
+										{block:HasSubscriptionRepeatProperPrice}
+										<li class="discountPrice repeat">
+											<span class="discountPrice__calcPrice">{lang:SubscriptionRepeatPrice}: {SubscriptionRepeatPrice}</span>
+											<span class="discountPrice__ratio">{ItemDiscountRate}</span>
+										</li>
+										{/block:HasSubscriptionRepeatProperPrice}
+									</ul>
+									{/block:HasSubscriptionInitialPrice}
+									{block:ItemNowOnSale}
+										{block:NoItemStock}
+											<p class="soldout_cover">SOLD OUT</p>
+										{/block:NoItemStock}
+									{/block:ItemNowOnSale}
+									{block:ItemEndOfSale}
+										<p class="soldout_cover">SOLD OUT</p>
+									{/block:ItemEndOfSale}
+
+									{block:HasItemStock}
+										{block:ItemWatingForSale}
+											<p class="comingSoon">COMING SOON</p>
+										{/block:ItemWatingForSale}
+										{block:ItemNowOnSale}{block:ItemPreOrder}
+											<p class="preOrder">{lang:PreOrderItem}</p>
+										{/block:ItemPreOrder}{block:ItemLottery}
+											<p class="lottery">{lang:LotteryItem}</p>
+										{/block:ItemLottery}{block:ItemTakeout}
+											<p class="takeout">{lang:TakeoutItem}</p>
+										{/block:ItemTakeout}{block:ItemCommunityLimited}
+											<p class="community">{lang:CommunityLimitedItem}</p>
+										{/block:ItemCommunityLimited}{/block:ItemNowOnSale}
+									{/block:HasItemStock}
+									{block:NoItemStock}
+										{block:ItemWatingForSale}
+											<p class="comingSoon">COMING SOON</p>
+										{/block:ItemWatingForSale}
+									{/block:NoItemStock}
+								</a>
+							</div>
+							{/block:Items}
+						</div>
+						<p id="js-more" class="btn__wrap {select:BtnType}"><a class="btn" href="#">{text:ItemBtnText}</a></p>
+						<div id="loading"></div>
+					{/block:HasItems}
+
+					{block:NoItems}
+						{block:BreadcrumbTag}
+							{BreadcrumbTag}
+						{/block:BreadcrumbTag}
+						{block:NoIndexPageCategory}{block:NoIndexPageSearch}{block:text-ItemTitle}
+						<h2 id="anc-item" class="sec__title anc__point">{text:ItemTitle}</h2>
+						{/block:text-ItemTitle}{/block:NoIndexPageSearch}{/block:NoIndexPageCategory}
+						<p class="message__txt">{lang:NoItemsMessage}</p>
+					{/block:NoItems}
+				</div>
+				{/block:ShopPublic}
+		{/block:IndexPage}
+
+		{block:NotIndexPage}
+			{block:ItemPage}
+				<div class="sec__wrap itempage__wrap">
+					{IllegalReportMessageTag}
+					<div id="js-target__ranking" class="row__wrap js-inview">
+						<div class="itemimg__wrap">
+							<div class="swiper-container itemimg__container">
+								{block:AppsItemLabel}
+									{AppsItemLabelTag}
+								{/block:AppsItemLabel}
+								<div class="swiper-wrapper itemimg__list">
+									<div class="swiper-slide itemimg__listitem img__wrap"><a href="{block:ItemImage1}{ItemImage1URL-origin}{/block:ItemImage1}{block:NoItemImage1}{ItemNoImageURL}{/block:NoItemImage1}" data-glightbox="gallery: itemimg"><img class="js-item__img" src="{block:ItemImage1}{ItemImage1URL-1280}{/block:ItemImage1}{block:NoItemImage1}{ItemNoImageURL}{/block:NoItemImage1}" alt="{ItemTitle}"></a></div>
+									{block:ItemImage2} <div class="swiper-slide itemimg__listitem img__wrap"><a href="{ItemImage2URL-origin}" data-glightbox="gallery: itemimg"><img src="{ItemImage2URL-1280}" alt="{ItemTitle}"></a></div>{/block:ItemImage2}
+									{block:ItemImage3} <div class="swiper-slide itemimg__listitem img__wrap"><a href="{ItemImage3URL-origin}" data-glightbox="gallery: itemimg"><img src="{ItemImage3URL-1280}" alt="{ItemTitle}"></a></div>{/block:ItemImage3}
+									{block:ItemImage4} <div class="swiper-slide itemimg__listitem img__wrap"><a href="{ItemImage4URL-origin}" data-glightbox="gallery: itemimg"><img src="{ItemImage4URL-1280}" alt="{ItemTitle}"></a></div>{/block:ItemImage4}
+									{block:ItemImage5} <div class="swiper-slide itemimg__listitem img__wrap"><a href="{ItemImage5URL-origin}" data-glightbox="gallery: itemimg"><img src="{ItemImage5URL-1280}" alt="{ItemTitle}"></a></div>{/block:ItemImage5}
+									{block:ItemImage6} <div class="swiper-slide itemimg__listitem img__wrap"><a href="{ItemImage6URL-origin}" data-glightbox="gallery: itemimg"><img src="{ItemImage6URL-1280}" alt="{ItemTitle}"></a></div>{/block:ItemImage6}
+									{block:ItemImage7} <div class="swiper-slide itemimg__listitem img__wrap"><a href="{ItemImage7URL-origin}" data-glightbox="gallery: itemimg"><img src="{ItemImage7URL-1280}" alt="{ItemTitle}"></a></div>{/block:ItemImage7}
+									{block:ItemImage8} <div class="swiper-slide itemimg__listitem img__wrap"><a href="{ItemImage8URL-origin}" data-glightbox="gallery: itemimg"><img src="{ItemImage8URL-1280}" alt="{ItemTitle}"></a></div>{/block:ItemImage8}
+									{block:ItemImage9} <div class="swiper-slide itemimg__listitem img__wrap"><a href="{ItemImage9URL-origin}" data-glightbox="gallery: itemimg"><img src="{ItemImage9URL-1280}" alt="{ItemTitle}"></a></div>{/block:ItemImage9}
+									{block:ItemImage10}<div class="swiper-slide itemimg__listitem img__wrap"><a href="{ItemImage10URL-origin}" data-glightbox="gallery: itemimg"><img src="{ItemImage10URL-1280}" alt="{ItemTitle}"></a></div>{/block:ItemImage10}
+									{block:ItemImage11}<div class="swiper-slide itemimg__listitem img__wrap"><a href="{ItemImage11URL-origin}" data-glightbox="gallery: itemimg"><img src="{ItemImage11URL-1280}" alt="{ItemTitle}"></a></div>{/block:ItemImage11}
+									{block:ItemImage12}<div class="swiper-slide itemimg__listitem img__wrap"><a href="{ItemImage12URL-origin}" data-glightbox="gallery: itemimg"><img src="{ItemImage12URL-1280}" alt="{ItemTitle}"></a></div>{/block:ItemImage12}
+									{block:ItemImage13}<div class="swiper-slide itemimg__listitem img__wrap"><a href="{ItemImage13URL-origin}" data-glightbox="gallery: itemimg"><img src="{ItemImage13URL-1280}" alt="{ItemTitle}"></a></div>{/block:ItemImage13}
+									{block:ItemImage14}<div class="swiper-slide itemimg__listitem img__wrap"><a href="{ItemImage14URL-origin}" data-glightbox="gallery: itemimg"><img src="{ItemImage14URL-1280}" alt="{ItemTitle}"></a></div>{/block:ItemImage14}
+									{block:ItemImage15}<div class="swiper-slide itemimg__listitem img__wrap"><a href="{ItemImage15URL-origin}" data-glightbox="gallery: itemimg"><img src="{ItemImage15URL-1280}" alt="{ItemTitle}"></a></div>{/block:ItemImage15}
+									{block:ItemImage16}<div class="swiper-slide itemimg__listitem img__wrap"><a href="{ItemImage16URL-origin}" data-glightbox="gallery: itemimg"><img src="{ItemImage16URL-1280}" alt="{ItemTitle}"></a></div>{/block:ItemImage16}
+									{block:ItemImage17}<div class="swiper-slide itemimg__listitem img__wrap"><a href="{ItemImage17URL-origin}" data-glightbox="gallery: itemimg"><img src="{ItemImage17URL-1280}" alt="{ItemTitle}"></a></div>{/block:ItemImage17}
+									{block:ItemImage18}<div class="swiper-slide itemimg__listitem img__wrap"><a href="{ItemImage18URL-origin}" data-glightbox="gallery: itemimg"><img src="{ItemImage18URL-1280}" alt="{ItemTitle}"></a></div>{/block:ItemImage18}
+									{block:ItemImage19}<div class="swiper-slide itemimg__listitem img__wrap"><a href="{ItemImage19URL-origin}" data-glightbox="gallery: itemimg"><img src="{ItemImage19URL-1280}" alt="{ItemTitle}"></a></div>{/block:ItemImage19}
+									{block:ItemImage20}<div class="swiper-slide itemimg__listitem img__wrap"><a href="{ItemImage20URL-origin}" data-glightbox="gallery: itemimg"><img src="{ItemImage20URL-1280}" alt="{ItemTitle}"></a></div>{/block:ItemImage20}
+								</div>
+								<div class="slide__nav">
+									<div class="swiper-button-prev"></div>
+									<div class="swiper-button-next"></div>
+								</div>
+								<div class="swiper-pagination"></div>
+							</div>
+						</div>
+						<div class="purchase__wrap {select:BtnType}">
+							<h1 class="item__title">{ItemTitle}{block:AppsDownload}{block:ItemDigitalContent}({ItemDigitalContent}){/block:ItemDigitalContent}{/block:AppsDownload}</h1>
+							<div class="item__price{block:NoItemProperPrice} default{/block:NoItemProperPrice}{block:ItemNowOnSale}{block:NoItemStock} itemPrice_soldout{/block:NoItemStock}{/block:ItemNowOnSale}{block:ItemEndOfSale} itemPrice_soldout{/block:ItemEndOfSale}">
+								{block:NoSubscriptionInitialPrice}
+								{block:NoItemProperPrice}
+								<h2>{ItemPrice}</h2>
+								{/block:NoItemProperPrice}
+								{block:HasItemProperPrice}
+								<h2 class="discountPrice">
+									<span class="discountPrice__default">{ItemProperPrice}</span><span class="discountPrice__ratio">{ItemDiscountRate}</span>
+									<span class="discountPrice__calcPrice">{ItemPrice}</span>
+								</h2>
+								{/block:HasItemProperPrice}
+								{/block:NoSubscriptionInitialPrice}
+
+								{block:HasSubscriptionInitialPrice}
+									{block:NoSubscriptionInitialProperPrice}
+									<h2>{lang:SubscriptionInitialPrice}: {SubscriptionInitialPrice}</h2>
+									{/block:NoSubscriptionInitialProperPrice}
+									{block:HasSubscriptionInitialProperPrice}
+									<h2 class="discountPrice first">
+										<span class="discountPrice__default">{SubscriptionInitialProperPrice}</span>
+										<span class="discountPrice__ratio">{ItemDiscountRate}</span>
+										<span class="discountPrice__calcPrice">{lang:SubscriptionInitialPrice}: {SubscriptionInitialPrice}</span>
+									</h2>
+									{/block:HasSubscriptionInitialProperPrice}
+									{block:NoSubscriptionRepeatProperPrice}
+									<h2>{lang:SubscriptionRepeatPrice}: {SubscriptionRepeatPrice}</h2>
+									{/block:NoSubscriptionRepeatProperPrice}
+									{block:HasSubscriptionRepeatProperPrice}
+									<h2 class="discountPrice repeat">
+										<span class="discountPrice__default">{SubscriptionRepeatProperPrice}</span>
+										<span class="discountPrice__ratio">{ItemDiscountRate}</span>
+										<span class="discountPrice__calcPrice">{lang:SubscriptionRepeatPrice}: {SubscriptionRepeatPrice}</span>
+									</h2>
+									{/block:HasSubscriptionRepeatProperPrice}
+								{/block:HasSubscriptionInitialPrice}
+								{ItemBnplBannerTag}
+								{block:ItemNowOnSale}{block:NoItemStock}
+									<span class="soldout__label">SOLD OUT</span>
+								{/block:NoItemStock}{/block:ItemNowOnSale}
+								{block:ItemEndOfSale}
+									<span class="soldout__label">SOLD OUT</span>
+								{/block:ItemEndOfSale}
+								{block:ItemWatingForSale}
+									<p class="comingSoon">{ItemSaleStatusTag}</p>
+								{/block:ItemWatingForSale}
+							</div>
+							{ItemAttentionTag}
+							{block:PurchaseForm}
+								{ItemSelectTag}
+								{block:AppsCommunity}
+									{CommunityPurchaseButton}
+								{/block:AppsCommunity}
+								{AppsAgeVerificationWarningTag}
+								{PurchaseButton}
+							{/block:PurchaseForm}
+							{ItemFavoriteInAppTag}
+							<div class="detail__order">
+								{block:text-ItemDetailCommonText}
+								<div class="item__common--txt">
+									<p>{text:ItemDetailCommonText}</p>
+								</div>
+								{/block:text-ItemDetailCommonText}
+								<div class="item__description">
+									<p>{ItemDetail}</p>
+								</div>
+								{block:AppsItemDetailCustom}
+									{AdditionalItemDetail}
+									{AdditionalItemDetailDefaultCssAndJs}
+								{/block:AppsItemDetailCustom}
+							</div>
+							<div class="item__action">
+								<div class="shareButtons">
+									<h3>SHARE</h3>
+									<div class="sns__icon">
+										<a href="https://twitter.com/share?text={ItemTitle}&url={ItemRedirectUrl}&hashtags={TwitterDataHashtags}%20by%20@{TwitterDataVia}%0A" target="_blank" rel="nofollow noopener"><img src="/img/shop/twicon.png"></a>
+									</div>
+									<div class="sns__icon">
+										<a href="https://www.facebook.com/share.php?u={ItemRedirectUrl}" target="_blank" rel="nofollow noopener"><img src="/img/shop/fbicon.png" ></a>
+									</div>
+									<div class="sns__icon">
+										<a href="https://line.me/R/msg/text/?{ItemTitle}%0A{ItemRedirectUrl}" target="_blank" rel="nofollow noopener"><img src="/img/shop/lineicon.png"></a>
+									</div>
+								</div>
+								<div class="report__btn">{IllegalReportTag}</div>
+							</div>
+						</div>
+					</div>
+				</div>
+				{block:AppsReview}
+				<div class="sec__wrap review__wrap js-inview">
+					{AppsReviewTag}
+				</div>
+				{/block:AppsReview}
+				<div class="itempage__sub">
+					{block:HasRelatedItems}
+					<div class="related__wrap itemsub__wrap js-inview">
+						<div class="itemsub__inner">
+							<div class="itemsub__contents">
+								<div class="itemsub__header">
+									<h2 class="itemsub__title">{text:RelatedTitle}</h2>
+									<div class="slide__nav">
+										<div class="swiper-button-prev"></div>
+										<div class="swiper-button-next"></div>
+									</div>
+								</div>
+								<div class="swiper-container related__container itemsub__container">
+									<div class="swiper-wrapper related__list">
+										{block:RelatedItems}
+										<div class="swiper-slide related__listitem">
+											<div class="item__img">
+												<figure class="related__img img__wrap">
+													<a href="{RelatedItemPageURL}">
+														<img src="{RelatedItemImageURL-640}">
+													</a>
+												</figure>
+											</div>
+											<h2 class="item__title">{RelatedItemTitle}</h2>
+											<ul class="item__detail">
+												<li class="item__price">
+													<h2 class="default">{RelatedItemPrice}</h2>
+												</li>
+											</ul>
+										</div>
+										{/block:RelatedItems}
+									</div>
+								</div>
+							</div>
+						</div>
+					</div>
+					{/block:HasRelatedItems}
+					<div class="recently__wrap itemsub__wrap js-inview">
+						<div class="itemsub__inner">
+							<div class="itemsub__contents">
+								<div class="itemsub__header">
+									<h2 class="itemsub__title">{text:RecentlyTitle}</h2>
+									<div class="slide__nav">
+										<div class="swiper-button-prev"></div>
+										<div class="swiper-button-next"></div>
+									</div>
+								</div>
+								<div class="swiper-container recently__container itemsub__container">
+									<div id="js-recently__item" class="swiper-wrapper recently__list"></div>
+								</div>
+							</div>
+						</div>
+					</div>
+					{block:ShopPublic}{block:if-Recommend}{block:text-RecommendId01}
+					<div class="recommend__wrap itemsub__wrap js-inview">
+						<div class="itemsub__inner">
+							<div id="cat__item01" class="itemsub__contents recommend__contents">
+								<div class="itemsub__header">
+									<h2 class="itemsub__title">{text:RecommendItemTitle}</h2>
+									<div class="slide__nav">
+										<div class="swiper-button-prev"></div>
+										<div class="swiper-button-next"></div>
+									</div>
+								</div>
+								<div class="swiper-container recommend__container recommend--01 itemsub__container"></div>
+							</div>
+						</div>
+						<div class="loading__wrap"></div>
+					</div>
+					{/block:text-RecommendId01}{/block:if-Recommend}{/block:ShopPublic}
+					{block:ShopPublic}{block:if-Ranking}
+					<div class="ranking__wrap itemsub__wrap js-inview">
+						<div class="itemsub__inner">
+							<div class="itemsub__contents ranking__contents">
+								<div class="itemsub__header">
+									<h2 class="itemsub__title">{text:RankingItemTitle}</h2>
+									<div class="slide__nav">
+										<div class="swiper-button-prev"></div>
+										<div class="swiper-button-next"></div>
+									</div>
+								</div>
+								<div class="swiper-container ranking__container itemsub__container">
+									<div class="swiper-wrapper ranking__list">
+										{block:text-RankingItemID01}
+										<div id="ranking__item01" class="swiper-slide item__listitem ranking__listitem num--01">
+											{block:if-RankingLabel}
+											<span class="ranking__label"></span>
+											{/block:if-RankingLabel}
+										</div>
+										{/block:text-RankingItemID01}
+										{block:text-RankingItemID02}
+										<div id="ranking__item02" class="swiper-slide item__listitem ranking__listitem num--02">
+											{block:if-RankingLabel}
+											<span class="ranking__label"></span>
+											{/block:if-RankingLabel}
+										</div>
+										{/block:text-RankingItemID02}
+										{block:text-RankingItemID03}
+										<div id="ranking__item03" class="swiper-slide item__listitem ranking__listitem num--03">
+											{block:if-RankingLabel}
+											<span class="ranking__label"></span>
+											{/block:if-RankingLabel}
+										</div>
+										{/block:text-RankingItemID03}
+										{block:text-RankingItemID04}
+										<div id="ranking__item04" class="swiper-slide item__listitem ranking__listitem num--04">
+											{block:if-RankingLabel}
+											<span class="ranking__label"></span>
+											{/block:if-RankingLabel}
+										</div>
+										{/block:text-RankingItemID04}
+										{block:text-RankingItemID05}
+										<div id="ranking__item05" class="swiper-slide item__listitem ranking__listitem num--05">
+											{block:if-RankingLabel}
+											<span class="ranking__label"></span>
+											{/block:if-RankingLabel}
+										</div>
+										{/block:text-RankingItemID05}
+										{block:text-RankingItemID06}
+										<div id="ranking__item06" class="swiper-slide item__listitem ranking__listitem num--06">
+											{block:if-RankingLabel}
+											<span class="ranking__label"></span>
+											{/block:if-RankingLabel}
+										</div>
+										{/block:text-RankingItemID06}
+										{block:text-RankingItemID07}
+										<div id="ranking__item07" class="swiper-slide item__listitem ranking__listitem num--07">
+											{block:if-RankingLabel}
+											<span class="ranking__label"></span>
+											{/block:if-RankingLabel}
+										</div>
+										{/block:text-RankingItemID07}
+										{block:text-RankingItemID08}
+										<div id="ranking__item08" class="swiper-slide item__listitem ranking__listitem num--08">
+											{block:if-RankingLabel}
+											<span class="ranking__label"></span>
+											{/block:if-RankingLabel}
+										</div>
+										{/block:text-RankingItemID08}
+										{block:text-RankingItemID09}
+										<div id="ranking__item09" class="swiper-slide item__listitem ranking__listitem num--09">
+											{block:if-RankingLabel}
+											<span class="ranking__label"></span>
+											{/block:if-RankingLabel}
+										</div>
+										{/block:text-RankingItemID09}
+										{block:text-RankingItemID10}
+										<div id="ranking__item10" class="swiper-slide item__listitem ranking__listitem num--10">
+											{block:if-RankingLabel}
+											<span class="ranking__label"></span>
+											{/block:if-RankingLabel}
+										</div>
+										{/block:text-RankingItemID10}
+									</div>
+								</div>
+							</div>
+						</div>
+						<div class="loading__wrap"></div>
+					</div>
+					{/block:if-Ranking}{/block:ShopPublic}
+				</div>
+
+				{block:ShopPublic}{block:AppsItemCategory}
+				<div class="sec__wrap category__wrap{block:not_if-CategoryLargeImg} no-img{/block:if-CategoryLargeImg} js-inview">
+					<div class="category__list js-category__nav">
+						<h2 class="sec__title">{text:NavCategory}</h2>
+						<div class="category__inner{block:if-CategoryLargeImg} {select:CategoryNavLayout}{/block:if-CategoryLargeImg}">
+							{AppsItemCategoryCategoriesTag}
+						</div>
+					</div>
+					<div class="loading__wrap"></div>
+				</div>
+				{/block:AppsItemCategory}{/block:ShopPublic}
+			{/block:ItemPage}
+
+			{block:AboutPage}
+				<div class="sec__wrap about__wrap">
+					<p class="shop__description js-inview">{ShopIntroduction}</p>
+					{block:if-AboutArea01}
+					<div class="about__contents js-inview">
+						<div class="about__detail">
+							{block:text-AboutTitle01}
+							<h3 class="about__title">{text:AboutTitle01}</h3>
+							{/block:text-AboutTitle01}
+							{block:text-AboutText01}
+							<p class="about__txt">{text:AboutText01}</p>
+							{/block:text-AboutText01}
+						</div>
+						{block:image-AboutImg01}
+						<div class="about__img">
+							<figure class="img__wrap"><img src="{image:AboutImg01}"></figure>
+						</div>
+						{/block:image-AboutImg01}
+					</div>
+					{/block:if-AboutArea01}
+					{block:if-AboutArea02}
+					<div class="about__contents js-inview">
+						<div class="about__detail">
+							{block:text-AboutTitle02}
+							<h3 class="about__title">{text:AboutTitle02}</h3>
+							{/block:text-AboutTitle02}
+							{block:text-AboutText02}
+							<p class="about__txt">{text:AboutText02}</p>
+							{/block:text-AboutText02}
+						</div>
+						{block:image-AboutImg02}
+						<div class="about__img">
+							<figure class="img__wrap"><img src="{image:AboutImg02}"></figure>
+						</div>
+						{/block:image-AboutImg02}
+					</div>
+					{/block:if-AboutArea02}
+					{block:if-AboutArea03}
+					<div class="about__contents js-inview">
+						<div class="about__detail">
+							{block:text-AboutTitle03}
+							<h3 class="about__title">{text:AboutTitle03}</h3>
+							{/block:text-AboutTitle03}
+							{block:text-AboutText03}
+							<p class="about__txt">{text:AboutText03}</p>
+							{/block:text-AboutText03}
+						</div>
+						{block:image-AboutImg03}
+						<div class="about__img">
+							<figure class="img__wrap"><img src="{image:AboutImg03}"></figure>
+						</div>
+						{/block:image-AboutImg03}
+					</div>
+					{/block:if-AboutArea03}
+					{block:if-AboutArea04}
+					<div class="about__contents js-inview">
+						<div class="about__detail">
+							{block:text-AboutTitle04}
+							<h3 class="about__title">{text:AboutTitle04}</h3>
+							{/block:text-AboutTitle04}
+							{block:text-AboutText04}
+							<p class="about__txt">{text:AboutText04}</p>
+							{/block:text-AboutText04}
+						</div>
+						{block:image-AboutImg04}
+						<div class="about__img">
+							<figure class="img__wrap"><img src="{image:AboutImg04}"></figure>
+						</div>
+						{/block:image-AboutImg04}
+					</div>
+					{/block:if-AboutArea04}
+					{block:if-AboutArea05}
+					<div class="about__contents js-inview">
+						<div class="about__detail">
+							{block:text-AboutTitle05}
+							<h3 class="about__title">{text:AboutTitle05}</h3>
+							{/block:text-AboutTitle05}
+							{block:text-AboutText05}
+							<p class="about__txt">{text:AboutText05}</p>
+							{/block:text-AboutText05}
+						</div>
+						{block:image-AboutImg05}
+						<div class="about__img">
+							<figure class="img__wrap"><img src="{image:AboutImg05}"></figure>
+						</div>
+						{/block:image-AboutImg05}
+					</div>
+					{/block:if-AboutArea05}
+					{block:if-AboutArea06}
+					<div class="about__contents js-inview">
+						<div class="about__detail">
+							{block:text-AboutTitle06}
+							<h3 class="about__title">{text:AboutTitle06}</h3>
+							{/block:text-AboutTitle06}
+							{block:text-AboutText06}
+							<p class="about__txt">{text:AboutText06}</p>
+							{/block:text-AboutText06}
+						</div>
+						{block:image-AboutImg06}
+						<div class="about__img">
+							<figure class="img__wrap"><img src="{image:AboutImg06}"></figure>
+						</div>
+						{/block:image-AboutImg06}
+					</div>
+					{/block:if-AboutArea06}
+				</div>
+				{block:if-ShopInfo}
+				<div class="sec__wrap shopinfo__wrap js-inview">
+					<h2 id="shopinfo" class="sec__title anc__point">{text:ShopInfoHeading}</h2>
+					<div class="shopinfo__inner">
+						<div class="shopinfo__contents">
+							<div class="shopinfo__txt">
+								{block:text-ShopInfoTitle}
+								<h3 class="about__title">{text:ShopInfoTitle}</h3>
+								{/block:text-ShopInfoTitle}
+								{block:text-ShopInfoText}
+								<p class="shopinfo__description">{text:ShopInfoText}</p>
+								{/block:text-ShopInfoText}
+							</div>
+							{block:image-ShopInfoImg}
+							<figure class="shopinfo__img"><img src="{image:ShopInfoImg}"></figure>
+							{/block:image-ShopInfoImg}
+						</div>
+						{block:if-Access}
+						<div id="access" class="shopinfo__contents anc__point">
+							<div class="shopinfo__txt">
+								{block:text-AccessTitle}
+								<h3 class="about__title">{text:AccessTitle}</h3>
+								{/block:text-AccessTitle}
+								{block:text-AccessText}
+								<p class="access__txt">{text:AccessText}</p>
+								{/block:text-AccessText}
+							</div>
+							{block:text-AccessMap}
+							<div class="access__map">{text:AccessMap}</div>
+							{/block:text-AccessMap}
+						</div>
+						{/block:if-Access}
+					</div>
+				</div>
+				{/block:if-ShopInfo}
+				{block:if-Guide}
+				<div class="sec__wrap guide__wrap js-inview">
+					<h2 id="guide" class="sec__title anc__point">{text:GuideTitle}</h2>
+					{block:if-Shipping}
+					<div id="shipping" class="guide__content">
+						<h3 class="guide__title anc__point">{text:ShippingTitle}</h3>
+						<p class="guide__txt">{text:ShippingText}</p>
+						{block:text-ShippingCharge}
+						<div class="shipping__terms">
+							<p class="shipping__charge">{text:ShippingCharge}</p>
+							<p class="shipping__annotation">{text:ShippingAnnotation}</p>
+						</div>
+						{/block:text-ShippingCharge}
+					</div>
+					{/block:if-Shipping}
+					{block:if-Payment}
+					<div id="payment" class="guide__content">
+						<h3 class="guide__title anc__point">{text:PaymentTitle}</h3>
+						<p class="guide__txt">{text:PaymentText}</p>
+						{PaymentMethodsLogoTag}
+					</div>
+					{/block:if-Payment}
+					{block:if-CancelReturn}
+					<div class="guide__content">
+						<h3 class="guide__title">{text:CancelReturnTitle}</h3>
+						{block:if-Cancel}
+						<div class="cancelreturn__wrap"><h4 class="cancelreturn__title">{text:CancelTitle}</h4><p class="guide__txt">{text:CancelText}</p></div>
+						{/block:if-Cancel}
+						{block:if-Return}
+						<div class="cancelreturn__wrap"><h4 class="cancelreturn__title">{text:ReturnTitle}</h4><p class="guide__txt">{text:ReturnText}</p></div>
+						{/block:if-Return}
+					</div>
+					{/block:if-CancelReturn}
+					{block:if-Other}
+					<div class="guide__content">
+						<h3 class="guide__title">{text:OtherTitle}</h3>
+						<p class="guide__txt">{text:OtherText}</p>
+					</div>
+					{/block:if-Other}
+				</div>
+				{/block:if-Guide}
+				{block:if-Faq}
+				<div class="sec__wrap faq__wrap js-inview">
+					<h2 id="faq" class="sec__title anc__point">{text:FaqTitle}</h2>
+					{block:text-Faq01Title}
+					<dl class="faq__content">
+						<dt class="faq__title"><span class="faq__icon--q"></span><p class="guide__txt">{text:Faq01Title}</p></dt>
+						<dd class="faq__detail"><span class="faq__icon--a"></span><p class="guide__txt">{text:Faq01Text}</p></dd>
+					</dl>
+					{/block:text-Faq01Title}
+					{block:text-Faq02Title}
+					<dl class="faq__content">
+						<dt class="faq__title"><span class="faq__icon--q"></span><p class="guide__txt">{text:Faq02Title}</p></dt>
+						<dd class="faq__detail"><span class="faq__icon--a"></span><p class="guide__txt">{text:Faq02Text}</p></dd>
+					</dl>
+					{/block:text-Faq02Title}
+					{block:text-Faq03Title}
+					<dl class="faq__content">
+						<dt class="faq__title"><span class="faq__icon--q"></span><p class="guide__txt">{text:Faq03Title}</p></dt>
+						<dd class="faq__detail"><span class="faq__icon--a"></span><p class="guide__txt">{text:Faq03Text}</p></dd>
+					</dl>
+					{/block:text-Faq03Title}
+					{block:text-Faq04Title}
+					<dl class="faq__content">
+						<dt class="faq__title"><span class="faq__icon--q"></span><p class="guide__txt">{text:Faq04Title}</p></dt>
+						<dd class="faq__detail"><span class="faq__icon--a"></span><p class="guide__txt">{text:Faq04Text}</p></dd>
+					</dl>
+					{/block:text-Faq04Title}
+					{block:text-Faq05Title}
+					<dl class="faq__content">
+						<dt class="faq__title"><span class="faq__icon--q"></span><p class="guide__txt">{text:Faq05Title}</p></dt>
+						<dd class="faq__detail"><span class="faq__icon--a"></span><p class="guide__txt">{text:Faq05Text}</p></dd>
+					</dl>
+					{/block:text-Faq05Title}
+					{block:text-Faq06Title}
+					<dl class="faq__content">
+						<dt class="faq__title"><span class="faq__icon--q"></span><p class="guide__txt">{text:Faq06Title}</p></dt>
+						<dd class="faq__detail"><span class="faq__icon--a"></span><p class="guide__txt">{text:Faq06Text}</p></dd>
+					</dl>
+					{/block:text-Faq06Title}
+				</div>
+				{/block:if-Faq}
+			{/block:AboutPage}
+
+			{block:ContactPage}
+				<div class="sec__wrap js-inview {select:BtnType}">{PageContents}</div>
+			{/block:ContactPage}
+
+			{block:PrivacyPage}
+				<div class="sec__wrap js-inview">{PageContents}</div>
+			{/block:PrivacyPage}
+
+			{block:LawPage}
+				<div class="sec__wrap js-inview">{PageContents}</div>
+			{/block:LawPage}
+
+			{block:BlogPage}
+				<div class="sec__wrap js-inview blogpage__wrap{block:if-BlogContent} set-content{/block:if-BlogContent} {select:BlogLayout}">{PageContents}</div>
+			{/block:BlogPage}
+
+			{block:CommunityPage}
+				<div class="sec__wrap js-inview">{PageContents}</div>
+			{/block:CommunityPage}
+
+			{block:MembershipPage}
+				<div class="sec__wrap js-inview {select:BtnType}">{PageContents}</div>
+			{/block:MembershipPage}
+
+			{block:MembershipMyPage}
+				<div class="sec__wrap js-inview {select:BtnType}">{PageContents}</div>
+			{/block:MembershipMyPage}
+
+			{block:MembershipLoginPage}
+				<div class="sec__wrap js-inview {select:BtnType}">{PageContents}</div>
+			{/block:MembershipLoginPage}
+
+		{/block:NotIndexPage}
+
+			{block:ShopPublic}{block:IndexPageCategory}{block:AppsItemCategory}
+			<div class="sec__wrap category__wrap{block:not_if-CategoryLargeImg} no-img{/block:if-CategoryLargeImg} js-inview">
+				<div class="category__list js-category__nav">
+					<h2 class="sec__title">{text:NavCategory}</h2>
+					<div class="category__inner{block:if-CategoryLargeImg} {select:CategoryNavLayout}{/block:if-CategoryLargeImg}">
+						{AppsItemCategoryCategoriesTag}
+					</div>
+				</div>
+				<div class="loading__wrap"></div>
+			</div>
+			{/block:AppsItemCategory}{/block:IndexPageCategory}{/block:ShopPublic}
+
+			{block:if-Instagram}
+			<div class="instagram__wrap{block:not_if-InstagramFullSize} not-full{/block:not_if-InstagramFullSize} js-inview">
+				<h2 class="sec__title">{text:InstagramTitle}</h2>
+				{text:InstagramCode}
+				{block:text-InstagramLink}<p class="btn__wrap {select:BtnType}"><a class="btn" href="{text:InstagramLink}" target="_blank" rel="noopener">{text:InstagramBtnText}</a></p>{/block:text-InstagramLink}</div>
+			</div>
+			{/block:if-Instagram}
+
+			{block:IndexPage}{block:NoIndexPageCategory}{block:NoIndexPageSearch}{block:if-FloatingBnr}
+			<div id="js-floating" class="floating__wrap">
+				<div class="menu-btn__close js-btn__floating">
+					<button type="button" class="menu-btn--bar"></button>
+				</div>
+				<figure class="floating__bnr">
+					{block:text-NavBnrLink01}
+					<a href="{text:NavBnrLink01}">
+					{/block:text-NavBnrLink01}
+						<img src="{image:NavBnrImg01}">
+					{block:text-NavBnrLink01}
+					</a>
+					{/block:text-NavBnrLink01}
+				</figure>
+			</div>
+			{/block:if-FloatingBnr}{/block:NoIndexPageSearch}{/block:NoIndexPageCategory}{/block:IndexPage}
+		</div>
+		{block:AppsMailMagazine}
+		<div class="mailmagazine__wrap">
+			<div class="mailmagazine__inner">
+				<h2 class="sec__title">{text:MailMagazineTitle}</h2>
+				<p class="mailmagazine__txt">{text:MailMagazineText}</p>
+				{MailMagazineSubscribeTag}
+			</div>
+		</div>
+		{/block:AppsMailMagazine}
+	</div>
+</main>
+
+<footer class="l-footer{block:color-FnavBgColor} set-color__bg{/block:color-FnavBgColor}{block:color-FnavFontColor} set-color__txt{/block:color-FnavFontColor}{block:color-FnavTitleColor} set-color__title{/block:color-FnavTitleColor}">
+	<div class="footer__inner js-inview">
+		<nav class="fnav">
+			<div class="fnav__inner">
+				<div class="fnav__wrap list__info">
+					{block:not_image-FnavLogoChangeImg}
+					<h1 class="footer__logo"><a href="{IndexPageURL}">{LogoTag}</a></h1>
+					{/block:not_image-FnavLogoChangeImg}
+					{block:image-FnavLogoChangeImg}
+					<h1 class="footer__logo"><a href="{IndexPageURL}"><img src="{image:FnavLogoChangeImg}" alt="{ShopName}"></a></h1>
+					{/block:image-FnavLogoChangeImg}
+					{block:if-ShopInfo}
+						{block:text-ShopInfoText}
+						<p class="shopinfo__description">{text:ShopInfoText}</p>
+						{/block:text-ShopInfoText}
+						<a class="fnav__txt__link" href="{block:NotAboutPage}{AboutPageURL}/{/block:NotAboutPage}#shopinfo"><span></span>{text:ShopInfoHeading}</a>
+						{block:if-Access}
+						<a class="fnav__txt__link" href="{block:NotAboutPage}{AboutPageURL}/{/block:NotAboutPage}#access"><span></span>{text:AccessTitle}</a>
+						{/block:if-Access}
+					{/block:if-ShopInfo}
+				</div>
+				<div class="fnav__wrap list__guide">
+					{block:if-Shipping}
+					<div class="fnav__guide">
+						<h3 class="fnav__title">{text:ShippingTitle}</h3>
+						<p class="fnav__txt">{text:ShippingText}</p>
+						{block:text-ShippingCharge}
+						<div class="shipping__terms">
+							<p class="shipping__charge">{text:ShippingCharge}</p>
+							<p class="shipping__annotation">{text:ShippingAnnotation}</p>
+						</div>
+						{/block:text-ShippingCharge}
+						<a class="fnav__txt__link" href="{block:NotAboutPage}{AboutPageURL}/{/block:NotAboutPage}#shipping"><span></span>{text:ShippingTitle}</a>
+					</div>
+					{/block:if-Shipping}
+					{block:if-Payment}
+					<div class="fnav__payment">
+						<h3 class="fnav__title">{text:PaymentTitle}</h3>
+						<p class="fnav__txt">{text:PaymentText}</p>
+						{PaymentMethodsTextTag}
+						<a class="fnav__txt__link" href="{block:NotAboutPage}{AboutPageURL}/{/block:NotAboutPage}#payment"><span></span>{text:PaymentTitle}</a>
+					</div>
+					{/block:if-Payment}
+				</div>
+				<div class="fnav__wrap list__menu">
+					{block:text-NavTitleShopInfo}
+					<h2 class="fnav__title">{text:NavTitleShopInfo}</h2>
+					{/block:text-NavTitleShopInfo}
+					<div class="fnav__list">
+						<ul class="fnav__menu">
+							<li class="fnav__listitem"><a class="fnav__link" href="{IndexPageURL}">{text:NavHome}</a></li>
+							{block:ShopPublic}{block:if-Item}
+							<li class="fnav__listitem"><a class="fnav__link" href="{block:IndexPageCategory}{IndexPageURL}/{/block:IndexPageCategory}{block:IndexPageSearch}{IndexPageURL}/{/block:IndexPageSearch}{block:NotIndexPage}{IndexPageURL}/{/block:NotIndexPage}#anc-item">{text:ItemTitle}</a></li>
+							{/block:if-Item}{/block:ShopPublic}
+							<li class="fnav__listitem"><a class="fnav__link" href="{AboutPageURL}">{text:NavAbout}</a></li>
+							{block:AppsBlog}
+							<li class="fnav__listitem"><a class="fnav__link" href="{BlogPageURL}">{text:NavBlog}</a></li>
+							{/block:AppsBlog}
+							{block:AppsCommunity}
+							<li class="fnav__listitem"><a class="fnav__link" href="{CommunityPageURL}">{text:NavCommunity}</a></li>
+							{/block:AppsCommunity}
+							{block:AppsMembership}
+							<li class="fnav__listitem"><a class="fnav__link" href="{MembershipPageURL}">{text:NavMembership}</a></li>
+							<li class="fnav__listitem"><a class="fnav__link" href="{MembershipMyPageURL}">{text:NavMembershipMyPage} / {text:NavMembershipLogin}</a></li>
+							{/block:AppsMembership}
+							{block:if-Guide}
+							<li class="fnav__listitem"><a class="fnav__link" href="{block:NotAboutPage}{AboutPageURL}/{/block:NotAboutPage}#guide">{text:GuideTitle}</a></li>
+							{/block:if-Guide}
+							{block:if-Faq}
+							<li class="fnav__listitem"><a class="fnav__link" href="{block:NotAboutPage}{AboutPageURL}/{/block:NotAboutPage}#faq">{text:FaqTitle}</a></li>
+							{/block:if-Faq}
+							<li class="fnav__listitem"><a class="fnav__link" href="{ContactPageURL}">{text:NavContact}</a></li>
+						</ul>
+						<ul class="fnav__sub">
+							<li><a class="fnav__link" href="{PrivacyPageURL}">{lang:Privacy}</a></li>
+							<li><a class="fnav__link" href="{LawPageURL}">{lang:Law}</a></li>
+							{block:AppsMembership}
+							<li><a class="fnav__link" href="https://thebase.com/pages/shop_membership_term">会員規約</a></li>
+							{/block:AppsMembership}
+							{block:text-NavCustom1Link}
+							<li><a class="fnav__link" href="{text:NavCustom1Link}" target="_blank" rel="noopener">{text:NavCustom1}</a></li>
+							{/block:text-NavCustom1Link}
+							{block:text-NavCustom2Link}
+							<li><a class="fnav__link" href="{text:NavCustom2Link}" target="_blank" rel="noopener">{text:NavCustom2}</a></li>
+							{/block:text-NavCustom2Link}
+							{block:text-NavCustom3Link}
+							<li><a class="fnav__link" href="{text:NavCustom3Link}" target="_blank" rel="noopener">{text:NavCustom3}</a></li>
+							{/block:text-NavCustom3Link}
+						</ul>
+					</div>
+				</div>
+				<div class="fnav__wrap list__followus">
+					<div class="sns__wrap">
+						<ul class="sns__list">
+							{block:ShopTwitterId}
+							<li><a href="https://twitter.com/{ShopTwitterId}" target="_blank" rel="noopener"><img src="/img/shop/twicon.png"></a></li>
+							{/block:ShopTwitterId}
+							{block:ShopFacebookId}
+							<li><a href="https://www.facebook.com/{ShopFacebookId}" target="_blank" rel="noopener"><img src="/img/shop/fbicon.png" ></a></li>
+							{/block:ShopFacebookId}
+							{block:ShopInstagramId}
+							<li><a href="https://www.instagram.com/{ShopInstagramId}" target="_blank" rel="noopener"><img src="/img/shop/igicon.png"></a></li>
+							{/block:ShopInstagramId}
+							{block:ShopLineId}
+							<li><a href="https://line.me/R/ti/p/%40{ShopLineId}" target="_blank" rel="noopener"><img src="/img/shop/lineicon.png"></a></li>
+							{/block:ShopLineId}
+							{block:ShopYoutubeId}
+							<li><a href="{ShopYoutubeId}" target="_blank" rel="noopener"><img src="/img/shop/youtubeicon.png"></a></li>
+							{/block:ShopYoutubeId}
+							{block:ShopTiktokId}
+							<li><a href="https://www.tiktok.com/@{ShopTiktokId}" target="_blank" rel="noopener"><img src="/img/shop/tiktokicon_black.png"></a></li>
+							{/block:ShopTiktokId}
+							{block:ShopNoteId}
+							<li><a href="https://note.com/{ShopNoteId}" target="_blank" rel="noopener"><img src="/img/shop/noteicon.png"></a></li>
+							{/block:ShopNoteId}
+							{block:ShopAmebaId}
+							<li><a href="https://ameblo.jp/{ShopAmebaId}" target="_blank" rel="noopener"><img src="/img/shop/ambicon.png"></a></li>
+							{/block:ShopAmebaId}
+						</ul>
+					</div>
+				</div>
+			</div>
+		</nav>
+	</div>
+	<div class="copyright__wrap{block:color-CopyrightFontColor} set-color__txt{/block:color-CopyrightFontColor}">
+		<p class="copyright">© {ShopName}</p>
+		<div class="copyright__contents">
+			{block:AppsI18n}
+			<div class="fnav__wrap list__i18">
+				{AppsI18nTag}
+			</div>
+			{/block:AppsI18n}
+			{BASEMenuTag}
+		</div>
+	</div>
+</footer>
+<input id="base_url" type="hidden" value="{ShopURL}">
+</body>
+</html>
+{/block:NotLoadItemsPage}
+{block:LoadItemsPage}
+{block:Items}
+	<div class="item__listitem part">
+		<div class="item__img">
+			{block:AppsItemLabel}
+				{AppsItemLabelTag}
+			{/block:AppsItemLabel}
+			<figure class="img__wrap"><a href="{ItemPageURL}"><img src="{block:ItemImage1}{ItemImage1URL-640}{/block:ItemImage1}{block:NoItemImage1}{ItemNoImageURL}{/block:NoItemImage1}" alt="{ItemTitle}" title="{ItemTitle}" class="image-resize"></a></figure>
+		</div>
+		<a class="item__contents" href="{ItemPageURL}">
+			<h2 class="item__title">{ItemTitle}</h2>
+				{block:NoSubscriptionInitialPrice}
+				<ul class="item__detail">
+					{block:NoItemProperPrice}
+					<li class="item__price">{ItemPrice}</li>
+					{/block:NoItemProperPrice}
+					{block:HasItemProperPrice}
+					<li class="discountPrice">
+						<span class="discountPrice__calcPrice">{ItemPrice}</span>
+						<span class="discountPrice__ratio">{ItemDiscountRate}</span>
+					</li>
+					{/block:HasItemProperPrice}
+				</ul>
+				{/block:NoSubscriptionInitialPrice}
+				{block:HasSubscriptionInitialPrice}
+				<ul class="item__detail">
+					{block:NoSubscriptionInitialProperPrice}
+					<li class="item__price">{lang:SubscriptionInitialPrice}: {SubscriptionInitialPrice}</li>
+					{/block:NoSubscriptionInitialProperPrice}
+					{block:HasSubscriptionInitialProperPrice}
+					<li class="discountPrice">
+						<span class="discountPrice__calcPrice">{lang:SubscriptionInitialPrice}: {SubscriptionInitialPrice}</span>
+						<s class="discountPrice__ProperPrice">{SubscriptionInitialProperPrice}</s>
+						<span class="discountPrice__ratio">{ItemDiscountRate}</span>
+					</li>
+					{/block:HasSubscriptionInitialProperPrice}
+					{block:NoSubscriptionRepeatProperPrice}
+					<li class="item__price repeat">{lang:SubscriptionRepeatPrice}: {SubscriptionRepeatPrice}</li>
+					{/block:NoSubscriptionRepeatProperPrice}
+					{block:HasSubscriptionRepeatProperPrice}
+					<li class="discountPrice repeat">
+						<span class="discountPrice__calcPrice">{lang:SubscriptionRepeatPrice}: {SubscriptionRepeatPrice}</span>
+						<s class="discountPrice__ProperPrice">{SubscriptionRepeatProperPrice}</s>
+						<span class="discountPrice__ratio">{ItemDiscountRate}</span>
+					</li>
+					{/block:HasSubscriptionRepeatProperPrice}
+				</ul>
+				{/block:HasSubscriptionInitialPrice}
+			{block:ItemNowOnSale}{block:NoItemStock}
+				<div class="soldout_cover"><p>SOLD OUT</p></div>
+			{/block:NoItemStock}{/block:ItemNowOnSale}
+			{block:ItemEndOfSale}
+				<div class="soldout_cover"><p>SOLD OUT</p></div>
+			{/block:ItemEndOfSale}
+			{block:HasItemStock}
+				{block:ItemWatingForSale}
+					<p class="comingSoon">COMING SOON</p>
+				{/block:ItemWatingForSale}
+				{block:ItemNowOnSale}{block:ItemPreOrder}
+					<p class="preOrder">{lang:PreOrderItem}</p>
+				{/block:ItemPreOrder}{block:ItemLottery}
+					<p class="lottery">{lang:LotteryItem}</p>
+				{/block:ItemLottery}{block:ItemTakeout}
+					<p class="takeout">{lang:TakeoutItem}</p>
+				{/block:ItemTakeout}{block:ItemCommunityLimited}
+					<p class="community">{lang:CommunityLimitedItem}</p>
+				{/block:ItemCommunityLimited}{/block:ItemNowOnSale}
+			{/block:HasItemStock}
+			{block:NoItemStock}
+				{block:ItemWatingForSale}
+					<p class="comingSoon">COMING SOON</p>
+				{/block:ItemWatingForSale}
+			{/block:NoItemStock}
+		</a>
+	</div>
+{/block:Items}
+{/block:LoadItemsPage}
