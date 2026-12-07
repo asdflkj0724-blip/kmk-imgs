@@ -82,6 +82,8 @@ test('拡張機能を読み込み、ログイン → 商品を選ぶ → 確認�
     await p.goto(`chrome-extension://${id}/sidepanel.html`);
     await p.waitForSelector('#login:not([hidden])');
     assert.match(await p.textContent('#platforms'), /メルカリShops（準備中）/);
+    assert.match(await p.textContent('#aiOff'), /AI出品サポート」は\s*オフにしてください/);
+    assert.equal(await p.locator('#aiOff').isVisible(), true, 'AI をオフにするお願いを、いちばん上に大きく出す');
     await p.fill('#email', 'friend@example.com');
     await p.click('#sendCode');
     await p.waitForSelector('#codeBox:not([hidden])');

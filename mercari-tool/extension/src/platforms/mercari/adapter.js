@@ -78,6 +78,12 @@
     return !!u && /^\/sell\/edit\/m\d{6,}\/?$/.test(u.pathname);
   }
 
+  /** 「商品の状態」を選ぶ画面（出品画面の「商品の状態」を押すと開く） */
+  function isConditionPage(url) {
+    const u = parse(url);
+    return !!u && /^\/sell\/conditions\/?$/.test(u.pathname);
+  }
+
   /** 商品ページ・編集画面のどちらからでも、同じ商品なら同じ URL（商品ページの URL）にそろえる */
   function itemUrlOf(url) {
     const u = parse(url);
@@ -131,6 +137,7 @@
     isSellPage,
     isItemPage,
     isEditPage,
+    isConditionPage,
     itemUrlOf,
     check,
     sellUrl: 'https://jp.mercari.com/sell/create',

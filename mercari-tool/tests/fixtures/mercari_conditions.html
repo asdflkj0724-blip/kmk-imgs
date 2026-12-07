@@ -1,0 +1,11 @@
+<!doctype html>
+<html lang="ja"><head><meta charset="utf-8"><title>商品の状態 - メルカリ（テスト用の見本）</title></head>
+<body>
+<!-- テスト用：2026年12月にパソコンで保存した本物の「商品の状態」を選ぶ画面（/sell/conditions）から <main> だけを取り出し、
+     見た目の指定（class・style）とスクリプトを除いたもの。最後のスクリプトは、行が押されたかを記録するためのテスト用 -->
+<main id="main" tabindex="-1" class="layout__Main-sc-587de433-0 cfoVBe"><div data-testid="conditions-heading"><div><h1>商品の状態</h1></div></div><hr aria-hidden="true"><ul><li><a href="https://jp.mercari.com/sell/create" data-location="listing_condition_select:link" data-testid="condition-1-row"><div><p>新品、未使用</p><p><span>新品で購入し、一度も使用していない</span></p></div></a><hr aria-hidden="true"></li><li><a href="https://jp.mercari.com/sell/create" data-location="listing_condition_select:link" data-testid="condition-2-row"><div><p>未使用に近い</p><p><span>数回使用し、あまり使用感がない</span></p></div></a><hr aria-hidden="true"></li><li><a href="https://jp.mercari.com/sell/create" data-location="listing_condition_select:link" data-testid="condition-3-row"><div><p>目立った傷や汚れなし</p><p><span>細かな使用感・傷・汚れはあるが、目立たない</span></p></div></a><hr aria-hidden="true"></li><li><a href="https://jp.mercari.com/sell/create" data-location="listing_condition_select:link" data-testid="condition-4-row"><div><p>やや傷や汚れあり</p><p><span>目につく傷や汚れがある</span></p></div></a><hr aria-hidden="true"></li><li><a href="https://jp.mercari.com/sell/create" data-location="listing_condition_select:link" data-testid="condition-5-row"><div><p>傷や汚れあり</p><p><span>多くの人が見てわかるような傷や汚れがある</span></p></div></a><hr aria-hidden="true"></li><li><a href="https://jp.mercari.com/sell/create" data-location="listing_condition_select:link" data-testid="condition-6-row"><div><p>全体的に状態が悪い</p><p><span>商品の全体に目立つ傷や汚れ、ダメージがある</span></p></div></a><hr aria-hidden="true"></li></ul></main>
+<script>
+  window.__clicked = null;
+  document.addEventListener('click', (e) => { const b = e.target.closest('button, a'); if (b) { e.preventDefault(); window.__clicked = b.textContent.trim(); } }, true);
+</script>
+</body></html>

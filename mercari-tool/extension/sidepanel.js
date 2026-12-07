@@ -363,6 +363,7 @@ function closeDetail() {
   $('itemList').hidden = false;
   $('search').hidden = false;
   state.editor = null;
+  refreshContext();
 }
 
 // ---------------------------------------------------------------- 出品画面への入力
@@ -661,7 +662,33 @@ async function refreshContext() {
   else if (url && ad.isItemPage(url)) text = isOwner() ? '商品ページが開いています。自分の出品なら「登録」タブの「このページを読み取る」で取り込めます（編集画面からだと、より正確です）。' : '';
   box.hidden = !text;
   box.textContent = text;
+  // 「商品の状態」を選ぶ画面：開いている商品の状態に印を付けるボタン（押すのは本人）
+  const want = state.editor && ad.isConditionPage && url && ad.isConditionPage(url) ? state.editor.read().condition : '';
+  if (want) {
+    box.hidden = false;
+    box.textContent = `商品の状態を選ぶ画面です。コピー元は「${want}」です。`;
+    const btn = h('button', { class: 'ghost', onclick: () => markCondition(btn, want) }, `「${want}」に印を付ける`);
+    box.append(btn);
+  }
   if (state.editor) state.editor.setFillEnabled(sell);
+}
+
+async function markCondition(btn, want) {
+  await busy(btn, '印を付けています…', async () => {
+    const tab = await activeTab();
+    const ad = adapter();
+    if (!tab || !ad.isConditionPage(tab.url)) throw new Error('商品の状態を選ぶ画面を開いてから押してください。');
+    const overrides = await settings.overrides();
+    await chrome.scripting.executeScript({ target: { tabId: tab.id }, files: ad.pageFiles });
+    const [res] = await chrome.scripting.executeScript({
+      target: { tabId: tab.id },
+      func: (g, w, ov) => globalThis[g].markCondition(document, w, ov),
+      args: [ad.pageGlobal, want, overrides],
+    });
+    const r = (res && res.result) || { found: false };
+    if (r.found) setStatus(`「${want}」に赤い印を付けました。その行を押して選んでください。`, 'ok');
+    else setStatus(`「${want}」が見つかりませんでした。画面の中から近いものを選んでください。`, 'err');
+  });
 }
 
 // ---------------------------------------------------------------- はじめ

@@ -307,6 +307,41 @@
     }, 2000);
   }
 
+  // ---------------------------------------------------------------- 選ぶ画面で印を付ける
+
+  /**
+   * 「商品の状態」を選ぶ画面で、コピー元と同じ行に印を付ける（押すのは本人。ここでは押さない）
+   * 戻り値：{ found, choices }
+   */
+  function markCondition(doc, want, overrides) {
+    const cfg = cfgOf(overrides).sell;
+    const rows = Array.from(doc.querySelectorAll(cfg.conditionRows || 'a'));
+    const nameOf = (row) => {
+      const p = row.querySelector('p');
+      return ownText(p || row);
+    };
+    for (const old of doc.querySelectorAll('[data-frima-mark]')) {
+      old.style.outline = '';
+      old.style.background = '';
+      old.removeAttribute('data-frima-mark');
+      const tag = old.querySelector('.frima-mark-tag');
+      if (tag) tag.remove();
+    }
+    const row = rows.find((r) => same(nameOf(r), want));
+    if (row) {
+      row.setAttribute('data-frima-mark', '1');
+      row.style.outline = '4px solid #d63a3a';
+      row.style.background = '#fff2f0';
+      const tag = doc.createElement('span');
+      tag.className = 'frima-mark-tag';
+      tag.textContent = '← コピー元はこれ（押して選んでください）';
+      tag.style.cssText = 'display:inline-block;margin-left:8px;padding:2px 6px;border-radius:4px;background:#d63a3a;color:#fff;font-size:12px;font-weight:bold;';
+      (row.querySelector('p') || row).appendChild(tag);
+      if (row.scrollIntoView) row.scrollIntoView({ block: 'center' });
+    }
+    return { found: !!row, choices: rows.map(nameOf) };
+  }
+
   // ---------------------------------------------------------------- 編集画面から読む
 
   function blobToDataUrl(blob) {
@@ -361,7 +396,7 @@
     return { isOwn: true, item, images: await editPhotos(doc, cfg, all0.item.imageHost) };
   }
 
-  const api = { readItem, readEditForm, fill, photoUrl, jsonLdProduct };
+  const api = { readItem, readEditForm, fill, markCondition, photoUrl, jsonLdProduct };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   root.FrimaMercariPage = api;
 })(typeof globalThis !== 'undefined' ? globalThis : this);

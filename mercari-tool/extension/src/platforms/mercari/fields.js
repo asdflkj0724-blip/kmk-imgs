@@ -31,6 +31,8 @@
       photoImages: '[data-testid="photo-thumbnail"] img',
       /** メルカリの「AI出品サポート」の切り替え（オンだと写真から商品名などを書き換えることがある。押さずに見るだけ） */
       aiToggle: '[data-testid="ai-listing-toggle"] [role="switch"]',
+      /** 「商品の状態」を選ぶ画面（/sell/conditions）の1行ずつ。2026年12月に保存した本物の画面で確かめたもの */
+      conditionRows: '[data-testid^="condition-"][data-testid$="-row"]',
     },
     item: {
       /** 自分の出品のときだけ出るボタンの文字 */
