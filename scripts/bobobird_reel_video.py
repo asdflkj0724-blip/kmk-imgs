@@ -232,7 +232,7 @@ class Reel:
         return problems
 
     def encode(self, out: Path) -> None:
-        cmd = ["ffmpeg", "-y", "-loglevel", "error", "-f", "rawvideo", "-pix_fmt", "rgb24",
+        cmd = ["ffmpeg", "-y", "-nostdin", "-loglevel", "error", "-f", "rawvideo", "-pix_fmt", "rgb24",
                "-s", f"{W}x{H}", "-r", str(FPS), "-i", "-",
                "-c:v", "libx264", "-preset", "medium", "-crf", "18", "-pix_fmt", "yuv420p", str(out)]
         proc = subprocess.Popen(cmd, stdin=subprocess.PIPE)
@@ -292,8 +292,10 @@ def finish(front: Path, out: Path, bgm: Path | None, outro: Path | None) -> dict
     music_len = FRONT if outro_audio else total
     if bgm:
         bi = len(inputs) // 2
-        inputs += ["-stream_loop", "-1", "-i", str(bgm)]
-        graph.append(f"[{bi}:a]atrim=0:{music_len:.3f},asetpts=PTS-STARTPTS,afade=t=in:d=0.2,"
+        # 曲の繰り返し（-stream_loop）は ffmpeg の版によって終わらなくなるので使わない。
+        # 曲が短いときは無音で長さを足す（apad）
+        inputs += ["-i", str(bgm)]
+        graph.append(f"[{bi}:a]apad,atrim=0:{music_len:.3f},asetpts=PTS-STARTPTS,afade=t=in:d=0.2,"
                      f"afade=t=out:st={max(0.0, music_len - 1.0):.3f}:d=1.0,"
                      "aformat=sample_rates=44100:channel_layouts=stereo[m]")
     else:
@@ -303,11 +305,14 @@ def finish(front: Path, out: Path, bgm: Path | None, outro: Path | None) -> dict
         graph.append("[m][oa]concat=n=2:v=0:a=1[a]")
     else:
         graph.append("[m]anull[a]")
-    cmd = ["ffmpeg", "-y", "-loglevel", "error", *inputs, "-filter_complex", ";".join(graph),
+    cmd = ["ffmpeg", "-y", "-nostdin", "-loglevel", "error", *inputs, "-filter_complex", ";".join(graph),
            "-map", "[v]", "-map", "[a]", "-c:v", "libx264", "-preset", "medium", "-crf", "20",
            "-pix_fmt", "yuv420p", "-c:a", "aac", "-b:a", "192k", "-ar", "44100",
            "-t", f"{total:.3f}", "-movflags", "+faststart", str(out)]
-    res = subprocess.run(cmd, capture_output=True, text=True)
+    try:
+        res = subprocess.run(cmd, capture_output=True, text=True, timeout=300)
+    except subprocess.TimeoutExpired:
+        raise RuntimeError("動画の仕上げ（BGM・後半の動画）が5分以内に終わりませんでした。") from None
     if res.returncode != 0:
         raise RuntimeError(f"動画の仕上げ（BGM・後半の動画）に失敗しました: {res.stderr[-400:]}")
     meta = probe(out)
