@@ -1,12 +1,12 @@
 import sys,re
 SRC,DST=sys.argv[1],sys.argv[2]
-CDN='https://cdn.jsdelivr.net/gh/asdflkj0724-blip/kmk-imgs@38249e1ebd2ef484abbbe3baf5bb3fb302f318b7/bobobird-base/base-theme/img/'
+CDN='https://cdn.jsdelivr.net/gh/asdflkj0724-blip/kmk-imgs@v1/i/'
 t=open(SRC).read()
 metas=['\t<!--BOBOBIRD makeshop parts (added)-->',
  '\t<meta name="if:BbParts" content="1" label="【BOBOBIRD追加】メイクショップ由来パーツを表示">']
 def img(name,file,label):
-    metas.append(f'\t<meta name="image:Bb{name}" content="" label="【BOBOBIRD追加】{label} ※空欄なら標準画像">')
-    return f'{{block:image-Bb{name}}}{{image:Bb{name}}}{{/block:image-Bb{name}}}{{block:not_image-Bb{name}}}{CDN}{file}{{/block:not_image-Bb{name}}}'
+    return CDN+file
+
 def a(href,ext=False):
     return f'href="{href}"'+(' target="_blank" rel="noopener"' if ext else '')
 S=lambda q:'{SearchPageURL}?q='+q  # placeholder, replaced below
@@ -137,7 +137,7 @@ import json as _j
 PG=_j.load(open('/tmp/claude-0/s/912828699142/scratchpad/pages.json'))['pages']
 PMAP=_j.load(open('/tmp/claude-0/s/912828699142/scratchpad/pageimg_map.json'))
 ITEMMAP=_j.load(open('/tmp/claude-0/s/912828699142/scratchpad/itemmap.json'))
-CDN2='https://cdn.jsdelivr.net/gh/asdflkj0724-blip/kmk-imgs@2295af0e349da0c51acb13a8f5f3f69be578cf8a/bobobird-base/base-theme/img/pages/'
+CDN2=CDN+'p/'
 def pg_html(h):
     h=re.sub(r'IMG:([^"]+)',lambda m:CDN2+PMAP[m.group(1)],h)
     h=re.sub(r'ITEM:(\d+)',lambda m:('/items/'+str(ITEMMAP[m.group(1)])) if m.group(1) in ITEMMAP else '/',h)
@@ -199,5 +199,9 @@ rep('\t{/block:Hidden}','\n'.join(metas)+'\n\t{/block:Hidden}')
 rep('</head>',CSS+'</head>')
 # 元テーマの閉じタグ誤り（FEATURE②）を修正
 rep('{/block:image-FeatureImg03}\n\t\t\t\t\t\t{block:image-FeatureImg03}','{/block:image-FeatureImg02}\n\t\t\t\t\t\t{block:image-FeatureImg03}')
+# 文字数制限(150000)対策: 行頭/行末の空白・空行・HTMLコメントを削除
+t=re.sub(r'<!--(?!\[).*?-->','',t,flags=re.S)
+t='\n'.join(l.strip() for l in t.split('\n') if l.strip())+'\n'
+assert len(t)<150000, len(t)
 open(DST,'w').write(t)
 print('ok',len(t))
