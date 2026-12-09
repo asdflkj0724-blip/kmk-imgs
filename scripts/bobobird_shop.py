@@ -31,8 +31,8 @@ SHOP_URL = "https://bobobird.shopselect.net"
 CATALOG_JSON = ROOT / "bobobird_products.json"
 USER_AGENT = "BOBOBIRD-autopost/1.0 (+https://github.com/asdflkj0724-blip/kmk-imgs)"
 
-MAX_LIST_PAGES = 10      # 一覧ページを何ページまで見るか
-MAX_ITEMS = 60           # 1回に開く商品ページの上限
+MAX_LIST_PAGES = 15      # 一覧ページを何ページまで見るか
+MAX_ITEMS = 150          # 1回に開く商品ページの上限
 PAUSE = 1.5              # ページを読む間隔（秒）
 CACHE_MAX_AGE = timedelta(days=3)
 
