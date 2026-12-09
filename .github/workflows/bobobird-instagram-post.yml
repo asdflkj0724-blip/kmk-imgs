@@ -1,0 +1,179 @@
+# BOBOBIRD の Instagram（@bobobird_jp）自動投稿ワークフロー。
+# BASE ショップ（https://bobobird.shopselect.net/）から在庫のある商品を選び、
+# 前半（商品の映像）＋後半（共通の動画）のリールを作って、毎日20:00（日本時間）に投稿します。
+# MAMC のワークフロー・Secrets・履歴とは完全に別物です。
+name: BOBOBIRD Instagram Auto Post
+
+on:
+  schedule:
+    # 1日1回の「投稿枠」= 毎日 19:30 〜 翌日 19:30（日本時間）。1枠につき1回だけ投稿します。
+    # GitHub Actions の定期実行は数時間遅れることがあるため、早めの起動と予備の起動を入れています。
+    # 早く起動した回は 20:00 まで待ち、予備の回はその枠でまだ投稿していないときだけ投稿します。
+    - cron: '13 9 * * *'    # 18:13 JST（20:00 まで待つ）
+    - cron: '43 9 * * *'    # 18:43 JST（20:00 まで待つ）
+    - cron: '17 10 * * *'   # 19:17 JST（20:00 まで待つ）
+    - cron: '46 10 * * *'   # 19:46 JST（本番）
+    - cron: '26 11 * * *'   # 20:26 JST（予備）
+    - cron: '26 12 * * *'   # 21:26 JST（予備）
+    - cron: '26 14 * * *'   # 23:26 JST（予備）
+    - cron: '26 2 * * *'    # 11:26 JST（予備）
+    - cron: '26 6 * * *'    # 15:26 JST（予備）
+
+  # 手動テスト用（Actions タブから実行できます）
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: 'テスト実行（実際には投稿しない・動画はダウンロードして確認できます）'
+        type: boolean
+        default: true
+      verify_auth:
+        description: 'トークンと権限の確認だけを行う（投稿しない）'
+        type: boolean
+        default: false
+      force_post:
+        description: '本番投稿のとき、今日すでに投稿済みでも投稿する（直前30分以内の投稿があれば中止）'
+        type: boolean
+        default: false
+      item:
+        description: '商品ID（商品ページのURLの /items/ のあとの数字）を指定して試す（空欄なら自動）'
+        type: string
+        default: ''
+
+permissions:
+  contents: write
+
+concurrency:
+  group: bobobird-instagram-post
+  cancel-in-progress: false
+
+jobs:
+  post:
+    runs-on: ubuntu-latest
+    timeout-minutes: 200
+
+    # ★自動投稿の安全スイッチ★
+    # 準備ができるまで、毎日の自動実行は動きません。開始するときは
+    # Settings > Secrets and variables > Actions > Variables で
+    # BOBOBIRD_IG_POSTING_ENABLED = true を追加してください。
+    # 手動実行（workflow_dispatch）は、この設定がなくてもテストできます。
+    if: ${{ github.event_name == 'workflow_dispatch' || vars.BOBOBIRD_IG_POSTING_ENABLED == 'true' }}
+
+    env:
+      IS_REAL_POST: ${{ github.event_name == 'schedule' || (inputs.dry_run != true && inputs.verify_auth != true) }}
+
+    steps:
+      # 本番投稿は最新の履歴を使うため既定ブランチ（main）を、テスト実行は実行したブランチを使う
+      - name: リポジトリを取得
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ (github.event_name == 'workflow_dispatch' && inputs.dry_run) && github.ref || github.event.repository.default_branch }}
+
+      - name: Python を準備
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: 20:00 まで待つ（早く起動したとき）
+        if: ${{ github.event_name == 'schedule' }}
+        timeout-minutes: 160
+        env:
+          DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
+        run: python scripts/mamc_wait_until_post_time.py
+
+      - name: この投稿枠で投稿済みか確認
+        id: status
+        if: ${{ github.event_name == 'schedule' }}
+        run: python scripts/bobobird_post_to_instagram.py --status
+
+      - name: 必要なライブラリをインストール
+        if: ${{ steps.status.outputs.done != 'true' }}
+        timeout-minutes: 12
+        env:
+          FFMPEG_WHEEL: ffmpeg-binaries==1.1.0
+          FFMPEG_WHEEL_SHA256: b8a6d67f5895a8a105e25746db3bb3a4d6b76629cde22814f9866fd9af76a399
+        run: |
+          have_ffmpeg() {
+            local enc
+            enc=$(ffmpeg -hide_banner -encoders 2>/dev/null || true)
+            command -v ffprobe >/dev/null && [[ "$enc" == *" libx264 "* ]] && [[ "$enc" == *" aac "* ]]
+          }
+          if ! have_ffmpeg; then
+            BIN="$RUNNER_TEMP/ffmpeg-bin"
+            mkdir -p "$BIN" "$RUNNER_TEMP/ffmpeg-dl"
+            for i in 1 2 3; do
+              timeout 180 pip download --no-deps --progress-bar off --timeout 60 -d "$RUNNER_TEMP/ffmpeg-dl" "$FFMPEG_WHEEL" && break
+              sleep $((i * 10))
+            done
+            wheel=$(ls "$RUNNER_TEMP"/ffmpeg-dl/ffmpeg_binaries-*.whl 2>/dev/null || true)
+            if [ -n "$wheel" ]; then
+              echo "$FFMPEG_WHEEL_SHA256  $wheel" | sha256sum -c -
+              unzip -q -o -j "$wheel" 'ffmpeg/binaries/ffmpeg' 'ffmpeg/binaries/ffprobe' -d "$BIN"
+              chmod +x "$BIN/ffmpeg" "$BIN/ffprobe"
+              export PATH="$BIN:$PATH"
+              echo "$BIN" >> "$GITHUB_PATH"
+            fi
+          fi
+          if ! have_ffmpeg; then
+            sudo timeout 120 apt-get update -q || true
+            sudo timeout 420 apt-get install -y -q --no-install-recommends ffmpeg || true
+          fi
+          have_ffmpeg || { echo "::error::ffmpeg を用意できませんでした"; exit 1; }
+          timeout 300 pip install --progress-bar off --retries 3 --timeout 60 requests Pillow numpy anthropic
+
+      - name: トークンと権限を確認（投稿しません）
+        if: ${{ inputs.verify_auth == true }}
+        env:
+          BOBOBIRD_IG_ACCESS_TOKEN: ${{ secrets.BOBOBIRD_IG_ACCESS_TOKEN }}
+          # 専用のトークンが無いときは、MAMC と同じトークン（同じビジネスで @bobobird_jp も割り当てた場合）を使う
+          MAMC_IG_ACCESS_TOKEN: ${{ secrets.MAMC_IG_ACCESS_TOKEN }}
+          BOBOBIRD_IG_USER_ID: ${{ secrets.BOBOBIRD_IG_USER_ID }}
+        run: python scripts/bobobird_post_to_instagram.py --verify-auth
+
+      - name: Instagram（@bobobird_jp）へ投稿
+        if: ${{ inputs.verify_auth != true && steps.status.outputs.done != 'true' }}
+        env:
+          BOBOBIRD_IG_ACCESS_TOKEN: ${{ secrets.BOBOBIRD_IG_ACCESS_TOKEN }}
+          # 専用のトークンが無いときは、MAMC と同じトークン（同じビジネスで @bobobird_jp も割り当てた場合）を使う
+          MAMC_IG_ACCESS_TOKEN: ${{ secrets.MAMC_IG_ACCESS_TOKEN }}
+          BOBOBIRD_IG_USER_ID: ${{ secrets.BOBOBIRD_IG_USER_ID }}
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          DRY_RUN: ${{ inputs.dry_run }}
+          FORCE_POST: ${{ inputs.force_post }}
+          ITEM: ${{ inputs.item }}
+          EVENT: ${{ github.event_name }}
+        run: |
+          ARGS=(--work-dir "$RUNNER_TEMP/bobobird")
+          if [ "$DRY_RUN" = "true" ]; then ARGS+=(--dry-run); fi
+          if [ "$EVENT" = "schedule" ]; then ARGS+=(--scheduled); fi
+          if [ "$FORCE_POST" = "true" ]; then ARGS+=(--force-post); fi
+          if [ -n "$ITEM" ]; then ARGS+=(--item "$ITEM"); fi
+          python scripts/bobobird_post_to_instagram.py "${ARGS[@]}"
+
+      - name: 作成した動画を保存（Actions の画面からダウンロードできます）
+        if: ${{ always() && inputs.verify_auth != true && steps.status.outputs.done != 'true' }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: bobobird-reel-${{ github.run_id }}
+          path: ${{ runner.temp }}/bobobird/bobobird_reel.mp4
+          if-no-files-found: ignore
+          retention-days: 14
+
+      - name: 投稿履歴・商品一覧を保存
+        if: ${{ always() && env.IS_REAL_POST == 'true' && steps.status.outputs.done != 'true' }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          for f in bobobird_instagram_history.json bobobird_products.json; do
+            [ -f "$f" ] && git add "$f"
+          done
+          if git diff --cached --quiet; then
+            echo "履歴に変更はありません"
+            exit 0
+          fi
+          git commit -m "BOBOBIRD Instagram投稿履歴を更新"
+          for i in 1 2 3 4; do
+            if git push origin HEAD; then exit 0; fi
+            sleep $((2 ** i))
+            git pull --rebase origin "${{ github.event.repository.default_branch }}" || true
+          done
+          git push origin HEAD
