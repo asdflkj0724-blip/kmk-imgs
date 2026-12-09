@@ -116,6 +116,13 @@ def build_stage(path: Path) -> Stage:
         left, top = (sw - stage_w) / 2, (sh - stage_h) * 0.62
     # 舞台を出力の大きさの画素で描く（写真を拡大しすぎないよう、元の解像度も考慮）
     scale = W / stage_w
+    if scale > MAX_UPSCALE:
+        # 商品が小さく写った写真は、拡大しすぎない（粗くなる・重くなる）。そのぶん商品は小さめに映す
+        grow = scale / MAX_UPSCALE
+        left -= stage_w * (grow - 1) / 2
+        top -= stage_h * (grow - 1) / 2
+        stage_w, stage_h = stage_w * grow, stage_h * grow
+        scale = W / stage_w
     canvas = Image.new("RGB", (W, H), tuple(int(c) for c in bg))
     pw, ph = round(sw * scale), round(sh * scale)
     photo = src.resize((pw, ph), Image.LANCZOS)

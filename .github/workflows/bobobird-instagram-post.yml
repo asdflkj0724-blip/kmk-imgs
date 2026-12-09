@@ -59,6 +59,7 @@ jobs:
     if: ${{ github.event_name == 'workflow_dispatch' || vars.BOBOBIRD_IG_POSTING_ENABLED == 'true' }}
 
     env:
+      PYTHONUNBUFFERED: '1'   # ログをその場で出す（途中で止まったときも原因が分かるように）
       IS_REAL_POST: ${{ github.event_name == 'schedule' || (inputs.dry_run != true && inputs.verify_auth != true) }}
 
     steps:

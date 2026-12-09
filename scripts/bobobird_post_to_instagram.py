@@ -298,7 +298,7 @@ def ask_claude(item: dict, images: list[Path], recent: list[str], problems: list
         lines += ["", "=== 前回の案の問題点（直してください）==="] + [f"- {p}" for p in problems]
     content = [image_block(p) for p in images[:3]] + [{"type": "text", "text": "\n".join(lines)}]
     try:
-        client = anthropic.Anthropic(api_key=api_key)
+        client = anthropic.Anthropic(api_key=api_key, timeout=90.0, max_retries=1)
         response = client.beta.messages.create(
             model=MODEL,
             max_tokens=2000,
@@ -548,6 +548,7 @@ def wait_for_post_time(now: datetime) -> None:
 # --------------------------------------------------------------------------
 def make_post(history: dict, now: datetime, work: Path, item_id: str | None) -> dict:
     import bobobird_reel_video as video
+    from PIL import Image
 
     items = get_catalog()
     if item_id:
@@ -557,6 +558,9 @@ def make_post(history: dict, now: datetime, work: Path, item_id: str | None) -> 
     for item in pick_items(items, history, seed)[:5]:
         print(f"\n[商品] {item['name']}（{item['url']}）")
         images = download_images(item, work / "images")
+        for path in images:
+            with Image.open(path) as im:
+                print(f"[情報] 画像 {path.name}: {im.size[0]}x{im.size[1]}")
         if not images:
             last_error = "商品の画像を読めませんでした"
             continue
@@ -566,13 +570,18 @@ def make_post(history: dict, now: datetime, work: Path, item_id: str | None) -> 
         bgm = tracks[(names.index(last_bgm) + 1) % len(tracks)] if last_bgm in names else (
             tracks[0] if tracks else None)
         out = work / "bobobird_reel.mp4"
+        started = time.time()
+        print(f"[情報] 画像 {len(images)} 枚で動画を作ります。")
         try:
             info = video.make_reel(images, out, bgm)
+            print(f"[情報] 動画ができました（{time.time() - started:.0f}秒）: {info}")
         except (ValueError, RuntimeError, OSError) as exc:
             last_error = f"動画を作れませんでした: {exc}"
             print(f"[注意] {last_error} → 別の商品で試します", file=sys.stderr)
             continue
+        started = time.time()
         cap = make_caption(item, images, history, seed)
+        print(f"[情報] 投稿文ができました（{cap['source']}・{time.time() - started:.0f}秒）")
         return {"item": item, "video": out, "video_info": info, "cap": cap,
                 "caption": build_caption(item, cap), "images": [str(p) for p in images]}
     raise RuntimeError(last_error or "投稿できる商品がありませんでした。")
