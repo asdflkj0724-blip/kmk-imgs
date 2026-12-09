@@ -1,6 +1,6 @@
 import sys,re
 SRC,DST=sys.argv[1],sys.argv[2]
-CDN='https://cdn.jsdelivr.net/gh/asdflkj0724-blip/kmk-imgs@v1/i/'
+CDN='https://cdn.jsdelivr.net/gh/asdflkj0724-blip/kmk-imgs@d6b22c5c9e9d200da839cd758ab641db439d6a39/i/'
 t=open(SRC).read()
 metas=['\t<!--BOBOBIRD makeshop parts (added)-->',
  '\t<meta name="if:BbParts" content="1" label="【BOBOBIRD追加】メイクショップ由来パーツを表示">']
@@ -202,6 +202,15 @@ rep('{/block:image-FeatureImg03}\n\t\t\t\t\t\t{block:image-FeatureImg03}','{/blo
 # 文字数制限(150000)対策: 行頭/行末の空白・空行・HTMLコメントを削除
 t=re.sub(r'<!--(?!\[).*?-->','',t,flags=re.S)
 t='\n'.join(l.strip() for l in t.split('\n') if l.strip())+'\n'
+t=re.sub(r' alt=""','',t)
+t=t.replace('<img loading="lazy" ','<img ')
+# CSS内の余分な空白
+def _mini(m):
+    c=m.group(0)
+    c=re.sub(r'\s*([{};:,])\s*',r'\1',c)
+    return c
+t=re.sub(r'(?s)<!--BOBOBIRD makeshop parts css \(added\)-->\s*<style>.*?</style>',lambda m:m.group(0),t)
+t=re.sub(r'(?s)(?<=<style>\n)\.bb__wrap img.*?(?=</style>)',_mini,t)
 assert len(t)<150000, len(t)
 open(DST,'w').write(t)
 print('ok',len(t))
