@@ -18,10 +18,10 @@ def slide_html(i,src,first):
             f'\t\t\t\t\t\t<picture class="slide__img"><img src="{src}"{{block:if-SlideTypeSlide}} data-swiper-parallax-x="80%"{{/block:if-SlideTypeSlide}} alt=""></picture>\n'
             f'\t\t\t\t\t</div>\n\t\t\t\t\t{{/block:if-BbParts}}')
 # --- banners
-bn=[('Bnr1','bnr1.jpg','バナー 吉幾三50周年','{BlogPageURL}',False),
-    ('Bnr2','bnr2.jpg','バナー 世界の名画','/search?q=%E3%82%AA%E3%83%AA%E3%82%B8%E3%83%8A%E3%83%AB%E6%96%87%E8%A8%80%E5%8F%AF',False),
+bn=[('Bnr1','bnr1.jpg','バナー 吉幾三50周年','{AboutPageURL}#bbp-yoshi50th_anniversary',False),
+    ('Bnr2','bnr2.jpg','バナー 世界の名画','{AboutPageURL}#bbp-worldfamouspainting',False),
     ('Bnr3','bnr3.jpg','バナー 長さ調整方法','https://www.youtube.com/watch?v=33VmKJDBWkA&t=6s',True),
-    ('Bnr4','bnr4.jpg','バナー 法人様','https://thebase.com/inquiry/bobobird-shopselect-net',True)]
+    ('Bnr4','bnr4.jpg','バナー 法人様','{AboutPageURL}#bbp-original-production',False)]
 banners='\n'.join(f'\t\t\t\t\t<a class="bb-bnr" {a(h,e)}><img loading="lazy" src="{img(n,f,l)}" alt="{l[4:]}"></a>' for n,f,l,h,e in bn)
 SEC_BNR=f'''
 			{{block:if-BbParts}}
@@ -35,9 +35,9 @@ SEC_BNR=f'''
 '''
 pop=['104653937','104653919','104653946','104653925','104653921','104653926']
 pops='\n'.join(f'\t\t\t\t\t<a class="bb-pop" href="/items/{p}"><img loading="lazy" src="{img(f"Pop{i}",f"pop{i}.jpg",f"人気商品{i}")}" alt=""></a>' for i,p in enumerate(pop,1))
-rd=[('Read1','read1.jpg','読み物 木製腕時計の魅力','wide'),('Read2','read2.jpg','読み物 正規品と非正規品の違い',''),
-    ('Read5','read5.jpg','読み物 セット内容','sq'),('Read3','read3.jpg','読み物 プレゼントに最適',''),('Read4','read4.jpg','読み物 環境へのポリシー','')]
-reads='\n'.join(f'\t\t\t\t\t<a class="bb-read {c}" href="{{BlogPageURL}}"><img loading="lazy" src="{img(n,f,l)}" alt="{l[4:]}"></a>' for n,f,l,c in rd)
+rd=[('Read1','read1.jpg','読み物 木製腕時計の魅力','wide','recommend'),('Read2','read2.jpg','読み物 正規品と非正規品の違い','','genuine'),
+    ('Read5','read5.jpg','読み物 セット内容','sq','ourstory'),('Read3','read3.jpg','読み物 プレゼントに最適','','present'),('Read4','read4.jpg','読み物 環境へのポリシー','','environment')]
+reads='\n'.join(f'\t\t\t\t\t<a class="bb-read {c}" href="{{AboutPageURL}}#bbp-{a}"><img loading="lazy" src="{img(n,f,l)}" alt="{l[4:]}"></a>' for n,f,l,c,a in rd)
 SEC_POP=f'''
 				{{block:if-BbParts}}{{block:ShopPublic}}
 				<div class="sec__wrap bb__wrap bb-pop__wrap js-inview">
@@ -109,6 +109,22 @@ CSS='''
 	.bb-cert__rakuten img{width:220px!important}
 	.bb-sns__list{display:flex;justify-content:center;gap:24px}
 	.bb-sns img{width:56px!important;border-radius:50%}
+	.bb-toc{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;max-width:900px;margin:0 auto 40px}
+	.bb-toc a{padding:6px 14px;border:1px solid currentColor;border-radius:99px;font-size:13px;text-decoration:none;color:inherit}
+	.bb-page{max-width:900px;margin:0 auto 80px;scroll-margin-top:90px}
+	.bb-page__body{line-height:2}
+	.bb-page__body p{margin:0 0 1.2em}
+	.bb-page__body h2{font-size:1.3em;font-weight:bold;margin:2em 0 .8em;text-align:center}
+	.bb-page__body h3{font-size:1.1em;font-weight:bold;margin:1.6em 0 .6em}
+	.bb-page__body img{max-width:min(100%,560px);height:auto;display:block;margin:1.2em auto;border-radius:8px}
+	.bb-page__body img.bb-icon{max-width:160px}
+	.bb-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:1.2em 0}
+	.bb-grid img{max-width:100%!important;margin:0!important}
+	@media screen and (max-width:767px){.bb-grid{grid-template-columns:repeat(2,1fr)}}
+	.bb-page__body ul{padding-left:1.4em;margin:0 0 1.2em;list-style:disc}
+	.bb-page__body a{text-decoration:underline}
+	.bb-yt{display:block;width:100%;max-width:720px;aspect-ratio:16/9;height:auto;margin:1.2em auto;border:0}
+	.bb-pages__wrap .bb-cert{margin-top:40px}
 	@media screen and (max-width:767px){
 		.bb-pop__list,.bb-cat__list{grid-template-columns:repeat(2,1fr);gap:12px}
 		.bb-read__list{grid-template-columns:1fr}
@@ -116,6 +132,40 @@ CSS='''
 	}
 	</style>
 '''
+import json as _j
+PG=_j.load(open('/tmp/claude-0/s/912828699142/scratchpad/pages.json'))['pages']
+PMAP=_j.load(open('/tmp/claude-0/s/912828699142/scratchpad/pageimg_map.json'))
+ITEMMAP=_j.load(open('/tmp/claude-0/s/912828699142/scratchpad/itemmap.json'))
+CDN2='https://cdn.jsdelivr.net/gh/asdflkj0724-blip/kmk-imgs@2295af0e349da0c51acb13a8f5f3f69be578cf8a/bobobird-base/base-theme/img/pages/'
+def pg_html(h):
+    h=re.sub(r'IMG:([^"]+)',lambda m:CDN2+PMAP[m.group(1)],h)
+    h=re.sub(r'ITEM:(\d+)',lambda m:('/items/'+str(ITEMMAP[m.group(1)])) if m.group(1) in ITEMMAP else '/',h)
+    h=h.replace('<a>','<a href="/">').replace('<img ','<img loading="lazy" ')
+    h=h.replace('<iframe ','<iframe class="bb-yt" ')
+    h=re.sub(r'<img loading="lazy" alt="" src="([^"]*/(?:e-0\d|tree|shyokujyu)[^"]*)"',r'<img loading="lazy" class="bb-icon" alt="" src="\1"',h)
+    # 連続する「リンク付き画像」はグリッドにまとめる
+    h=re.sub(r'((?:\s*<a href="[^"]*"[^>]*>\s*<img [^>]+/>\s*</a>){2,})',lambda m:'<div class="bb-grid">'+m.group(1)+'</div>',h)
+    # 連続する画像（リンクなし）もグリッド
+    h=re.sub(r'((?:\s*<img loading="lazy" alt=""[^>]+/>){2,})',lambda m:'<div class="bb-grid">'+m.group(1)+'</div>',h)
+    return h
+toc='\n'.join(f'\t\t\t\t\t<a href="#bbp-{k}">{v["title"]}</a>' for k,v in PG.items())
+secs='\n'.join(f'\t\t\t\t<section id="bbp-{k}" class="bb-page">\n\t\t\t\t\t<h2 class="sec__title">{v["title"]}</h2>\n\t\t\t\t\t<div class="bb-page__body">\n{pg_html(v["html"])}\n\t\t\t\t\t</div>\n\t\t\t\t</section>' for k,v in PG.items())
+SEC_ABOUT=f"""
+				{{block:if-BbParts}}
+				<div class="sec__wrap bb__wrap bb-pages__wrap">
+					<nav class="bb-toc">
+{toc}
+					</nav>
+{secs}
+					<div class="bb-cert">
+						<img class="bb-cert__logo" loading="lazy" src="{CDN}logo.png" alt="BOBOBIRD">
+						<p class="bb-cert__txt">正規品は100%本物であるという「安心」。<br>アフターフォロー(保証)を受けられることはもちろん、<br>商品をご購入いただけると自動的に植樹プロジェクトにもご参加いただけます。</p>
+						<p class="btn__wrap {{select:BtnType}}"><a class="btn" href="{{IndexPageURL}}">BOBOBIRD商品一覧はこちら</a></p>
+						<a class="bb-cert__rakuten" href="https://www.rakuten.ne.jp/gold/mikkunnoudedokei/event/bobobird/" target="_blank" rel="noopener"><img loading="lazy" src="{CDN}rakuten.png" alt="楽天市場店"></a>
+					</div>
+				</div>
+				{{/block:if-BbParts}}
+"""
 def rep(old,new,count=1,nth=None):
     global t
     c=t.count(old)
@@ -143,6 +193,7 @@ t=t[:o]+'\n'+SEC_POP+t[o:]
 anc='\t\t\t\t{block:AppsBlog}\n\t\t\t\t<div class="sec__wrap blog__wrap'
 assert t.count(anc)==1
 t=t.replace(anc,SEC_LIST.lstrip('\n')+'\n'+anc)
+rep('\t\t\t\t\t{/block:if-AboutArea06}\n\t\t\t\t</div>\n','\t\t\t\t\t{/block:if-AboutArea06}\n\t\t\t\t</div>\n'+SEC_ABOUT)
 rep('\t{/block:Hidden}','\n'.join(metas)+'\n\t{/block:Hidden}')
 rep('</head>',CSS+'</head>')
 open(DST,'w').write(t)

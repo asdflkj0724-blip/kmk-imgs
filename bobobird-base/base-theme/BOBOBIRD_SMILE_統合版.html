@@ -828,6 +828,22 @@
 	.bb-cert__rakuten img{width:220px!important}
 	.bb-sns__list{display:flex;justify-content:center;gap:24px}
 	.bb-sns img{width:56px!important;border-radius:50%}
+	.bb-toc{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;max-width:900px;margin:0 auto 40px}
+	.bb-toc a{padding:6px 14px;border:1px solid currentColor;border-radius:99px;font-size:13px;text-decoration:none;color:inherit}
+	.bb-page{max-width:900px;margin:0 auto 80px;scroll-margin-top:90px}
+	.bb-page__body{line-height:2}
+	.bb-page__body p{margin:0 0 1.2em}
+	.bb-page__body h2{font-size:1.3em;font-weight:bold;margin:2em 0 .8em;text-align:center}
+	.bb-page__body h3{font-size:1.1em;font-weight:bold;margin:1.6em 0 .6em}
+	.bb-page__body img{max-width:min(100%,560px);height:auto;display:block;margin:1.2em auto;border-radius:8px}
+	.bb-page__body img.bb-icon{max-width:160px}
+	.bb-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:1.2em 0}
+	.bb-grid img{max-width:100%!important;margin:0!important}
+	@media screen and (max-width:767px){.bb-grid{grid-template-columns:repeat(2,1fr)}}
+	.bb-page__body ul{padding-left:1.4em;margin:0 0 1.2em;list-style:disc}
+	.bb-page__body a{text-decoration:underline}
+	.bb-yt{display:block;width:100%;max-width:720px;aspect-ratio:16/9;height:auto;margin:1.2em auto;border:0}
+	.bb-pages__wrap .bb-cert{margin-top:40px}
 	@media screen and (max-width:767px){
 		.bb-pop__list,.bb-cat__list{grid-template-columns:repeat(2,1fr);gap:12px}
 		.bb-read__list{grid-template-columns:1fr}
@@ -1425,10 +1441,10 @@
 			<div class="sec__wrap bb__wrap bb-bnr__wrap js-inview">
 				<h2 class="sec__title">SPECIAL</h2>
 				<div class="bb-bnr__list">
-					<a class="bb-bnr" href="{BlogPageURL}"><img loading="lazy" src="{block:image-BbBnr1}{image:BbBnr1}{/block:image-BbBnr1}{block:not_image-BbBnr1}https://cdn.jsdelivr.net/gh/asdflkj0724-blip/kmk-imgs@38249e1ebd2ef484abbbe3baf5bb3fb302f318b7/bobobird-base/base-theme/img/bnr1.jpg{/block:not_image-BbBnr1}" alt="吉幾三50周年"></a>
-					<a class="bb-bnr" href="/search?q=%E3%82%AA%E3%83%AA%E3%82%B8%E3%83%8A%E3%83%AB%E6%96%87%E8%A8%80%E5%8F%AF"><img loading="lazy" src="{block:image-BbBnr2}{image:BbBnr2}{/block:image-BbBnr2}{block:not_image-BbBnr2}https://cdn.jsdelivr.net/gh/asdflkj0724-blip/kmk-imgs@38249e1ebd2ef484abbbe3baf5bb3fb302f318b7/bobobird-base/base-theme/img/bnr2.jpg{/block:not_image-BbBnr2}" alt="世界の名画"></a>
+					<a class="bb-bnr" href="{AboutPageURL}#bbp-yoshi50th_anniversary"><img loading="lazy" src="{block:image-BbBnr1}{image:BbBnr1}{/block:image-BbBnr1}{block:not_image-BbBnr1}https://cdn.jsdelivr.net/gh/asdflkj0724-blip/kmk-imgs@38249e1ebd2ef484abbbe3baf5bb3fb302f318b7/bobobird-base/base-theme/img/bnr1.jpg{/block:not_image-BbBnr1}" alt="吉幾三50周年"></a>
+					<a class="bb-bnr" href="{AboutPageURL}#bbp-worldfamouspainting"><img loading="lazy" src="{block:image-BbBnr2}{image:BbBnr2}{/block:image-BbBnr2}{block:not_image-BbBnr2}https://cdn.jsdelivr.net/gh/asdflkj0724-blip/kmk-imgs@38249e1ebd2ef484abbbe3baf5bb3fb302f318b7/bobobird-base/base-theme/img/bnr2.jpg{/block:not_image-BbBnr2}" alt="世界の名画"></a>
 					<a class="bb-bnr" href="https://www.youtube.com/watch?v=33VmKJDBWkA&t=6s" target="_blank" rel="noopener"><img loading="lazy" src="{block:image-BbBnr3}{image:BbBnr3}{/block:image-BbBnr3}{block:not_image-BbBnr3}https://cdn.jsdelivr.net/gh/asdflkj0724-blip/kmk-imgs@38249e1ebd2ef484abbbe3baf5bb3fb302f318b7/bobobird-base/base-theme/img/bnr3.jpg{/block:not_image-BbBnr3}" alt="長さ調整方法"></a>
-					<a class="bb-bnr" href="https://thebase.com/inquiry/bobobird-shopselect-net" target="_blank" rel="noopener"><img loading="lazy" src="{block:image-BbBnr4}{image:BbBnr4}{/block:image-BbBnr4}{block:not_image-BbBnr4}https://cdn.jsdelivr.net/gh/asdflkj0724-blip/kmk-imgs@38249e1ebd2ef484abbbe3baf5bb3fb302f318b7/bobobird-base/base-theme/img/bnr4.jpg{/block:not_image-BbBnr4}" alt="法人様"></a>
+					<a class="bb-bnr" href="{AboutPageURL}#bbp-original-production"><img loading="lazy" src="{block:image-BbBnr4}{image:BbBnr4}{/block:image-BbBnr4}{block:not_image-BbBnr4}https://cdn.jsdelivr.net/gh/asdflkj0724-blip/kmk-imgs@38249e1ebd2ef484abbbe3baf5bb3fb302f318b7/bobobird-base/base-theme/img/bnr4.jpg{/block:not_image-BbBnr4}" alt="法人様"></a>
 				</div>
 			</div>
 			{/block:if-BbParts}
@@ -1754,11 +1770,11 @@
 				<div class="sec__wrap bb__wrap bb-read__wrap js-inview">
 					<h2 class="sec__title">BOBOBIRDを知る</h2>
 					<div class="bb-read__list">
-					<a class="bb-read wide" href="{BlogPageURL}"><img loading="lazy" src="{block:image-BbRead1}{image:BbRead1}{/block:image-BbRead1}{block:not_image-BbRead1}https://cdn.jsdelivr.net/gh/asdflkj0724-blip/kmk-imgs@38249e1ebd2ef484abbbe3baf5bb3fb302f318b7/bobobird-base/base-theme/img/read1.jpg{/block:not_image-BbRead1}" alt="木製腕時計の魅力"></a>
-					<a class="bb-read " href="{BlogPageURL}"><img loading="lazy" src="{block:image-BbRead2}{image:BbRead2}{/block:image-BbRead2}{block:not_image-BbRead2}https://cdn.jsdelivr.net/gh/asdflkj0724-blip/kmk-imgs@38249e1ebd2ef484abbbe3baf5bb3fb302f318b7/bobobird-base/base-theme/img/read2.jpg{/block:not_image-BbRead2}" alt="正規品と非正規品の違い"></a>
-					<a class="bb-read sq" href="{BlogPageURL}"><img loading="lazy" src="{block:image-BbRead5}{image:BbRead5}{/block:image-BbRead5}{block:not_image-BbRead5}https://cdn.jsdelivr.net/gh/asdflkj0724-blip/kmk-imgs@38249e1ebd2ef484abbbe3baf5bb3fb302f318b7/bobobird-base/base-theme/img/read5.jpg{/block:not_image-BbRead5}" alt="セット内容"></a>
-					<a class="bb-read " href="{BlogPageURL}"><img loading="lazy" src="{block:image-BbRead3}{image:BbRead3}{/block:image-BbRead3}{block:not_image-BbRead3}https://cdn.jsdelivr.net/gh/asdflkj0724-blip/kmk-imgs@38249e1ebd2ef484abbbe3baf5bb3fb302f318b7/bobobird-base/base-theme/img/read3.jpg{/block:not_image-BbRead3}" alt="プレゼントに最適"></a>
-					<a class="bb-read " href="{BlogPageURL}"><img loading="lazy" src="{block:image-BbRead4}{image:BbRead4}{/block:image-BbRead4}{block:not_image-BbRead4}https://cdn.jsdelivr.net/gh/asdflkj0724-blip/kmk-imgs@38249e1ebd2ef484abbbe3baf5bb3fb302f318b7/bobobird-base/base-theme/img/read4.jpg{/block:not_image-BbRead4}" alt="環境へのポリシー"></a>
+					<a class="bb-read wide" href="{AboutPageURL}#bbp-recommend"><img loading="lazy" src="{block:image-BbRead1}{image:BbRead1}{/block:image-BbRead1}{block:not_image-BbRead1}https://cdn.jsdelivr.net/gh/asdflkj0724-blip/kmk-imgs@38249e1ebd2ef484abbbe3baf5bb3fb302f318b7/bobobird-base/base-theme/img/read1.jpg{/block:not_image-BbRead1}" alt="木製腕時計の魅力"></a>
+					<a class="bb-read " href="{AboutPageURL}#bbp-genuine"><img loading="lazy" src="{block:image-BbRead2}{image:BbRead2}{/block:image-BbRead2}{block:not_image-BbRead2}https://cdn.jsdelivr.net/gh/asdflkj0724-blip/kmk-imgs@38249e1ebd2ef484abbbe3baf5bb3fb302f318b7/bobobird-base/base-theme/img/read2.jpg{/block:not_image-BbRead2}" alt="正規品と非正規品の違い"></a>
+					<a class="bb-read sq" href="{AboutPageURL}#bbp-ourstory"><img loading="lazy" src="{block:image-BbRead5}{image:BbRead5}{/block:image-BbRead5}{block:not_image-BbRead5}https://cdn.jsdelivr.net/gh/asdflkj0724-blip/kmk-imgs@38249e1ebd2ef484abbbe3baf5bb3fb302f318b7/bobobird-base/base-theme/img/read5.jpg{/block:not_image-BbRead5}" alt="セット内容"></a>
+					<a class="bb-read " href="{AboutPageURL}#bbp-present"><img loading="lazy" src="{block:image-BbRead3}{image:BbRead3}{/block:image-BbRead3}{block:not_image-BbRead3}https://cdn.jsdelivr.net/gh/asdflkj0724-blip/kmk-imgs@38249e1ebd2ef484abbbe3baf5bb3fb302f318b7/bobobird-base/base-theme/img/read3.jpg{/block:not_image-BbRead3}" alt="プレゼントに最適"></a>
+					<a class="bb-read " href="{AboutPageURL}#bbp-environment"><img loading="lazy" src="{block:image-BbRead4}{image:BbRead4}{/block:image-BbRead4}{block:not_image-BbRead4}https://cdn.jsdelivr.net/gh/asdflkj0724-blip/kmk-imgs@38249e1ebd2ef484abbbe3baf5bb3fb302f318b7/bobobird-base/base-theme/img/read4.jpg{/block:not_image-BbRead4}" alt="環境へのポリシー"></a>
 					</div>
 				</div>
 				{/block:ShopPublic}{/block:if-BbParts}
@@ -2356,6 +2372,519 @@
 					</div>
 					{/block:if-AboutArea06}
 				</div>
+
+				{block:if-BbParts}
+				<div class="sec__wrap bb__wrap bb-pages__wrap">
+					<nav class="bb-toc">
+					<a href="#bbp-ourstory">Our Story</a>
+					<a href="#bbp-recommend">木製腕時計の魅力</a>
+					<a href="#bbp-genuine">正規品と非正規品の違い</a>
+					<a href="#bbp-present">プレゼントに最適</a>
+					<a href="#bbp-environment">環境へのポリシー</a>
+					<a href="#bbp-worldfamouspainting">世界の名画腕時計シリーズ</a>
+					<a href="#bbp-yoshi50th_anniversary">吉幾三様50周年記念腕時計</a>
+					<a href="#bbp-original-production">オリジナル腕時計（法人様）</a>
+					<a href="#bbp-guide">ご利用ガイド</a>
+					</nav>
+				<section id="bbp-ourstory" class="bb-page">
+					<h2 class="sec__title">Our Story</h2>
+					<div class="bb-page__body">
+<h2>
+Our Story
+</h2>
+
+<p>BOBO BIRDは、現代と伝統的な職人技を組み合わせて製造された、最高品質の自然でスタイリッシュでユニークな木製時計をお客様に提供することをお約束する名前です。
+<br/>時計は、私たちがビジネスとして周囲の環境に与える社会的影響を認識しているため、再生木材で作られています。</p>
+<p>私たちの優れたトレーサビリティと品質保証は、私たちと何度も何度もビジネスを行うことを選択したお客様の100％の満足を保証します。
+<br/>すべてのデザインはオリジナルで、天然木で作られています。
+<br/>私たちはあなたに素晴らしいデザインをもたらすことを誇りに思っています。</p>
+<img loading="lazy" alt="" src="https://cdn.jsdelivr.net/gh/asdflkj0724-blip/kmk-imgs@2295af0e349da0c51acb13a8f5f3f69be578cf8a/bobobird-base/base-theme/img/pages/concept-img.jpg"/>
+<p>中国北部の1995年の冬、男の子は誕生日プレゼントとして時計を欲しがっていました。
+<br/>年老いた大工だった父親は、息子に最高の愛情を届けるために、少年のために完全に手作業で木製の時計を作りました。
+<br/>数年後、息子は父親のためにBOBO BIRDを作成しました。
+<br/>これは、誕生日に受け取った時計が、これまでに受け取った中で最も特別な贈り物だったためです。
+<br/>BOBO BIRDの名前は、茂みにとまる一種の地元の鳥に由来し、BO-BOのような鳴き声をあげます。</p>
+<p>BOBO BIRDは、中国の職人技と日本のムーブメント技術をうまく組み合わせたものです。
+<br/>木は手首に特別な温もりなをもたらします。
+<br/>独特の風合い、革新的でパーソナライズされたデザインにより、BOBOBIRDは若い消費者に深く愛されています。
+<br/>すべての木材は、緑の地球に貢献し、金属やゴムによる汚染を減らすために、再生利用されたカエデ、竹、白檀で作られています。</p>
+<p>BOBO BIRDの願いは、あなたを自然の美しさにより近づけることです。</p>
+<img loading="lazy" alt="" src="https://cdn.jsdelivr.net/gh/asdflkj0724-blip/kmk-imgs@2295af0e349da0c51acb13a8f5f3f69be578cf8a/bobobird-base/base-theme/img/pages/boys.jpg"/>
+<a href="#bbp-environment">当社の環境ポリシーはこちら</a>
+					</div>
+				</section>
+				<section id="bbp-recommend" class="bb-page">
+					<h2 class="sec__title">木製腕時計の魅力</h2>
+					<div class="bb-page__body">
+<h2>
+自然素材なので、人にも環境にも優しい
+</h2>
+
+<img loading="lazy" alt="" src="https://cdn.jsdelivr.net/gh/asdflkj0724-blip/kmk-imgs@2295af0e349da0c51acb13a8f5f3f69be578cf8a/bobobird-base/base-theme/img/pages/i-001.jpg"/>
+
+<img loading="lazy" class="bb-icon" alt="" src="https://cdn.jsdelivr.net/gh/asdflkj0724-blip/kmk-imgs@2295af0e349da0c51acb13a8f5f3f69be578cf8a/bobobird-base/base-theme/img/pages/e-02.jpg"/>
+自然素材なので、人にも環境にも優しい
+
+<img loading="lazy" alt="" src="https://cdn.jsdelivr.net/gh/asdflkj0724-blip/kmk-imgs@2295af0e349da0c51acb13a8f5f3f69be578cf8a/bobobird-base/base-theme/img/pages/i-003.jpg"/>
+
+<img loading="lazy" class="bb-icon" alt="" src="https://cdn.jsdelivr.net/gh/asdflkj0724-blip/kmk-imgs@2295af0e349da0c51acb13a8f5f3f69be578cf8a/bobobird-base/base-theme/img/pages/e-03.jpg"/>
+年月が経過するごとに艶が出て味わい<br/>深い風合いにへ変化し愛着が生まれます。
+
+<img loading="lazy" alt="" src="https://cdn.jsdelivr.net/gh/asdflkj0724-blip/kmk-imgs@2295af0e349da0c51acb13a8f5f3f69be578cf8a/bobobird-base/base-theme/img/pages/i-005.jpg"/>
+
+<img loading="lazy" class="bb-icon" alt="" src="https://cdn.jsdelivr.net/gh/asdflkj0724-blip/kmk-imgs@2295af0e349da0c51acb13a8f5f3f69be578cf8a/bobobird-base/base-theme/img/pages/e-01.jpg"/>
+１つひとつ木の色合いや木目等の風合いが異なるので<br/>世界でふたつとないオンリーワンの腕時計
+
+
+
+<p>通常の金属製腕時計に比べ木製なので金属アレルギーの方に負担が少ないです。</p>
+<p>※商品によって、金属を使用している割合は事なりますので詳細は各商品ページにてご確認下さいませ。</p>
+<a href="/">木製腕時計の商品一覧はこちら</a>
+
+
+
+<h2>
+自然素材なので、人にも環境(地球)にも優しい
+</h2>
+
+
+<img loading="lazy" alt="" src="https://cdn.jsdelivr.net/gh/asdflkj0724-blip/kmk-imgs@2295af0e349da0c51acb13a8f5f3f69be578cf8a/bobobird-base/base-theme/img/pages/miryoku3.jpg"/>
+
+
+
+<h3>木製なので、金属アレルギーの方に優しい腕時計です。</h3>
+<p>ただし、全てのバックル部分は金属製となりますので、
+                              <br/>全く肌に金属が触れない仕様という訳ではございません。
+                              <br/>あくまでも、通常の金属製腕時計に比べて肌への負担が少なくなるという事でございます。</p>
+<p>また、バンド部分に金属を使用しているものや、裏蓋が金属製のものもございます。
+                              <br/>商品によって、金属を使用している割合は事なりますので詳細は
+                              <br/>各商品ページにてご確認下さいませ。
+                          </p>
+<h3>大きな変化は小さな始まり</h3>
+<p>世界で持続可能な素材を使用して時計を製造しています。
+                              <br/>当商品をご購入するたびに、木を1本植えます。
+                              <br/>より持続可能な未来を創造するための方法の1つとして私たちは植樹を行っています。
+                          </p>
+
+
+
+
+
+<h2>
+世界で２つとないあなただけのオンリーワンの腕時計
+</h2>
+
+<iframe class="bb-yt" frameborder="0" height="315" src="https://www.youtube.com/embed/MnTk9cica-U" width="560"></iframe>
+
+
+
+<h2>
+【自動巻き機械式腕時計のご説明】
+</h2>
+<p>自動巻き機械式腕時計とは、時計の心臓部であるムーブメント(動力源)が電池式(クォーツ)ではなく、腕につけている間の振動によってローターが回転し、 ゼンマイを巻き上げる仕組みのムーブメントを搭載した腕時計の事です。
+                    </p>
+
+<h3>
+自動巻き機械式腕時計の特徴（電池式と比べて）
+</h3>
+
+<ul>
+<li>魅せる腕時計でもある自動巻き機械式腕時計は、スケルトン様式のものが多く、 外側から中の無数の歯車や絶えず小刻みに動いている極小部品の数々を覗き見る事が出来る様になっております。 それら優雅な眺めは、貴方自身は勿論、周りの方達の目も惹く事でしょう。
+                          </li>
+<li>電池を一切使用しないので、環境に非常に優しい腕時計です。</li>
+<li>電池交換が不要ですので、故障しない限り半永久的に使用出来ます。<br/> （電池式は電池交換をしても電子回路の使用年度に寿命がございます）
+                          </li>
+</ul>
+
+<a href="#bbp-present">
+<img loading="lazy" alt="" src="https://cdn.jsdelivr.net/gh/asdflkj0724-blip/kmk-imgs@2295af0e349da0c51acb13a8f5f3f69be578cf8a/bobobird-base/base-theme/img/pages/b-present.png"/>
+</a>
+
+
+<h3>
+【ご購入前の注意点】
+</h3>
+
+<ul>
+<li>電池式に比べて精度にかけるという事は否めません。<br/> 電池式では１日の誤差は１秒未満ですが、自動巻き機械式腕時計では一般的に数秒～数十秒の誤差が出ます。
+                          </li>
+<li>職人の技の結晶である自動巻き機械式腕時計は、非常に繊細であるため、取り扱いに注意が必要です。<br/> 無数の歯車・極小部品で構成されておりますので、衝撃に弱く、落としたりぶつけたりした場合等は故障の原因となります。
+                            <br/> 　また、磁気にも弱いので、電化製品や携帯電話の側に置かない様にお願い致します。
+                          </li>
+</ul>
+
+<h3>
+【ご購入後の注意点】
+</h3>
+
+<ul>
+<li>商品はゼンマイが巻かれていない状態でお届けいたします。リューズを手動で３０回程巻き上げてご使用下さい。</li>
+<li>日中の振動が少ないとゼンマイが充分に巻き上がらず、夜中外している間に止まる事がございます。</li>
+<li>毎日の振動量が少ない場合は、毎朝一定数を手動で巻いて頂くか、別途ワインディングマシーンをご購入の上ご利用下さい。</li>
+</ul>
+					</div>
+				</section>
+				<section id="bbp-genuine" class="bb-page">
+					<h2 class="sec__title">正規品と非正規品の違い</h2>
+					<div class="bb-page__body">
+<h2>
+BOBOBIRD正規品とは？
+</h2>
+
+<p>正規品というからには当然本物であるという事はお分かり頂けるかと思いますが、それでは正規品＝本物、非正規品＝偽物(コピー品)となるのでしょうか？</p>
+<p>正解はもう少し複雑です。</p>
+<p>海外ブランドの腕時計を、日本国内で正規品とうたって販売出来るのは、ブランド側から日本国内での正規代理店であるというお墨付きを頂いたお店に限ります。
+                        <br/>(商品知識・サービス・技術力・商品管理能力・財務状況等、いくつもの厳しい審査があります)
+                        <br/>そんなブランドから認められた正規代理店が、ブランドから直接輸入して販売する腕時計のみが、正規品という事になります。
+                        <br/>これは、その正規代理店で販売されている腕時計は１００％本物であると、ブランドが保証しているという事です。</p>
+
+
+
+<h2>
+BOBOBIRD非正規品とは？
+</h2>
+
+<p>非正規品とは、海外の正規店から、ブランドとは何の関係もない第三者が仕入れた並行輸入した商品の事をいいます。
+                        <br/>なので非正規品＝偽物という訳ではありませんが、近年当ブランドのコピー品も多く確認されています。
+                        <br/>非正規品（並行輸入品）は、仕入れ業者もしくは販売業者が本物ですと自身で言っているだけで、
+                        <br/>それが本物であるという証明事項がありません。
+                        <br/>現実にブランド品のコピー品が多数出回っている事から、残念ながら本物ではないかもしれないという不安が付きまといます。
+                        <br/>酷いケースでは販売業者自身もコピー品だと知らずに販売しているケースも稀にございます。</p>
+
+
+
+<h2>
+正規品＆非正規品メリット・デメリット
+</h2>
+
+<h3>
+正規品のメリットについて
+</h3>
+
+<ol>
+<li>商品は１００％本物である。</li>
+<li>国内正規代理店のギャランティー(保証)がつきます。</li>
+<li>国内正規代理店でのアフターフォローが受けられます。<br/>修理等は、BOBOBIRD本社にて、正規のサポートが受けられます。</li>
+<li>国内正規代理店による日本語説明書が付属します。</li>
+<li>正規ショップだけのブランドオリジナル付属品がつきます。（ブランド紙袋）</li>
+<li>国内正規代理店だけのオリジナル腕時計の販売がございます。</li>
+<li>国内で更に厳しい検品作業を通過したものだけを販売しており、精度(美品度)が高いです。</li>
+<li>BOBOBIRDは、Trees for the Futureと提携しました。<br/>製品が１つ売れる毎に１本の植樹を、アフリカ地域にて実施しています。</li>
+</ol>
+
+<a href="#bbp-environment">
+<img loading="lazy" class="bb-icon" alt="" src="https://cdn.jsdelivr.net/gh/asdflkj0724-blip/kmk-imgs@2295af0e349da0c51acb13a8f5f3f69be578cf8a/bobobird-base/base-theme/img/pages/shyokujyu.png"/>
+</a>
+
+
+
+<h3>
+非正規品(並行輸入品)の唯一にして最大のメリットはその価格です。
+</h3>
+<p>販売業者はブランドとは何の関りもなく、独自で安く価格を設定する事が可能です。</p>
+
+<h3>
+非正規品(並行輸入品)のデメリットについて
+</h3>
+
+<ol>
+<li>本物かどうかを見極める目が買う側に必要。</li>
+<li>国内正規代理店のギャランティー（保証）はありません。</li>
+<li>BOBOBIRDは国際保証書を発行していませんので、非正規品(並行輸入品)に関しては<br/>BOBOBIRD及び正規代理店のアフターフォロー、サポート(修理等)は受けられません。</li>
+<li>日本語の説明書はありません。</li>
+<li>国内正規代理店のギャランティー（保証）はありません。</li>
+<li>正規ショップのブランドオリジナル付属品はつきません。</li>
+<li>国内オリジナルモデルの販売はございません。</li>
+<li>国内正規品と比べて検品基準が緩いため、小さな傷・塵の混入・色ムラなどがあるケースがよくあります。</li>
+</ol>
+					</div>
+				</section>
+				<section id="bbp-present" class="bb-page">
+					<h2 class="sec__title">プレゼントに最適</h2>
+					<div class="bb-page__body">
+<h2>
+人に優しい！地球に優しい！プレゼント
+</h2>
+<p>木製腕時計は通常の腕時計に比べて肌への負担が少ないので、アレルギー体質の方にも比較的優しい為、万人受けします。</p>
+<p>また、金属の様に錆びる事がありません。むしろしっかりと手入れをすれば、木製は年月と共に更に味わい深い風合いに変化していきます。<br/> ペアウォッチとして、お二人の永遠の愛の刻を共に刻む事も可能です。
+                      <br/> 結婚５周年をお祝いする、木婚式(もっこんしき・きこんしき)５年目の結婚記念日に、パートナーへのプレゼントとしてもいかがでしょうか。
+                      <br/> ペアウォッチには、これからもずっと仲良く一緒に時を刻んでいこうね。といった意味が込められています。
+                      <br/> ありきたりの品物も良いですが、この様な少し変わった趣向の品物もきっと喜んで頂けるかと思います。
+                    </p><div class="bb-grid">
+
+<img loading="lazy" alt="" src="https://cdn.jsdelivr.net/gh/asdflkj0724-blip/kmk-imgs@2295af0e349da0c51acb13a8f5f3f69be578cf8a/bobobird-base/base-theme/img/pages/m-01.jpg"/>
+<img loading="lazy" alt="" src="https://cdn.jsdelivr.net/gh/asdflkj0724-blip/kmk-imgs@2295af0e349da0c51acb13a8f5f3f69be578cf8a/bobobird-base/base-theme/img/pages/m-02.jpg"/>
+<img loading="lazy" alt="" src="https://cdn.jsdelivr.net/gh/asdflkj0724-blip/kmk-imgs@2295af0e349da0c51acb13a8f5f3f69be578cf8a/bobobird-base/base-theme/img/pages/m-03.jpg"/></div>
+
+
+<p>大量生産にはない温かみがあるのが特徴な木製腕時計。<br/> 父の日や母の日、還暦のお祝いなど様々なプレゼントにも最適です。
+                      </p>
+<p>色合いや風合いの違い、木目が１つ１つ違いますので同じモノはこの世に２つとございません。<br/> 世界に１つだけの、オンリーワンのプレゼントです。
+                      </p>
+<a href="#bbp-environment">また1商品が売れる度に木を一本植樹されます。</a>
+
+
+
+<h3>
+無料ラッピングですぐプレゼントできる！
+BOBOBIRD 正規代理店として、ブランド袋もお付けしていますので、<br/>そのままプレゼントとしてもお洒落にお渡し頂ける事が出来ます。
+</h3>
+
+<img loading="lazy" alt="" src="https://cdn.jsdelivr.net/gh/asdflkj0724-blip/kmk-imgs@2295af0e349da0c51acb13a8f5f3f69be578cf8a/bobobird-base/base-theme/img/pages/Wrapping_03.jpg"/>
+					</div>
+				</section>
+				<section id="bbp-environment" class="bb-page">
+					<h2 class="sec__title">環境へのポリシー</h2>
+					<div class="bb-page__body">
+<h2>
+Planting trees saves lives.
+</h2>
+<p>BOBOBIRDは、Trees for the Future（<a href="https://trees.org/" rel="noopener" target="_blank">https://trees.org/</a>）と提携しました。<br/>製品が１つ売れる毎に１本の植樹を、ケニヤ、セネガル、ウガンダ、タンザニア等の<br/> 地域において実施しています。
+                        </p>
+
+
+<img loading="lazy" alt="" src="https://cdn.jsdelivr.net/gh/asdflkj0724-blip/kmk-imgs@2295af0e349da0c51acb13a8f5f3f69be578cf8a/bobobird-base/base-theme/img/pages/eco-img-01.jpg"/>
+
+
+
+
+
+<img loading="lazy" class="bb-icon" alt="" src="https://cdn.jsdelivr.net/gh/asdflkj0724-blip/kmk-imgs@2295af0e349da0c51acb13a8f5f3f69be578cf8a/bobobird-base/base-theme/img/pages/tree.png"/>
+<p>植樹は単に環境を守るという事だけにとどまらず、<br/> その地域の人々の暮らしの向上及び時には命を救う活動にもなるのです。
+                    </p>
+<p>植樹という事業を通じて現地の方々の収入を増やしたり、また農作物の栽培の技術提供、<br/> 子供達の教育の機会の提供。弱い立場にある女性達の自立の支援など、様々なプロジェクトが同時進行しています。
+                    </p><div class="bb-grid">
+
+
+<img loading="lazy" alt="" src="https://cdn.jsdelivr.net/gh/asdflkj0724-blip/kmk-imgs@2295af0e349da0c51acb13a8f5f3f69be578cf8a/bobobird-base/base-theme/img/pages/eco-img-e-01.jpg"/>
+<img loading="lazy" alt="" src="https://cdn.jsdelivr.net/gh/asdflkj0724-blip/kmk-imgs@2295af0e349da0c51acb13a8f5f3f69be578cf8a/bobobird-base/base-theme/img/pages/eco-img-e-02.jpg"/>
+<img loading="lazy" alt="" src="https://cdn.jsdelivr.net/gh/asdflkj0724-blip/kmk-imgs@2295af0e349da0c51acb13a8f5f3f69be578cf8a/bobobird-base/base-theme/img/pages/eco-img-e-03.jpg"/>
+<img loading="lazy" alt="" src="https://cdn.jsdelivr.net/gh/asdflkj0724-blip/kmk-imgs@2295af0e349da0c51acb13a8f5f3f69be578cf8a/bobobird-base/base-theme/img/pages/eco-img-e-04.jpg"/>
+<img loading="lazy" alt="" src="https://cdn.jsdelivr.net/gh/asdflkj0724-blip/kmk-imgs@2295af0e349da0c51acb13a8f5f3f69be578cf8a/bobobird-base/base-theme/img/pages/eco-img-e-05.jpg"/>
+<img loading="lazy" alt="" src="https://cdn.jsdelivr.net/gh/asdflkj0724-blip/kmk-imgs@2295af0e349da0c51acb13a8f5f3f69be578cf8a/bobobird-base/base-theme/img/pages/eco-img-e-06.jpg"/></div>
+
+
+<p>あなたの寄付が、現地の方々の、特に未来ある子供達の大きな助けとなっています。<br/> あなたが寄付して植えた木は、その後何世代にも渡って現地の方々の助けとなります。
+                    </p>
+
+<iframe class="bb-yt" frameborder="0" height="315" src="https://www.youtube.com/embed/6PIRl9GsVMI" width="560"></iframe>
+					</div>
+				</section>
+				<section id="bbp-worldfamouspainting" class="bb-page">
+					<h2 class="sec__title">世界の名画腕時計シリーズ</h2>
+					<div class="bb-page__body">
+<h2>
+ギフトにおすすめ/裏蓋オリジナル文言対応
+</h2>
+<p>この度世界の名画を文字盤とした腕時計を作成しました。</p>
+<p>ゴッホやレオナルドダヴィンチ、フォエルメールなどのみなさん一度は目にしたことのある作品でギフトにもおすすめです。</p>
+<p>裏蓋にはオリジナル文言も刻印可能となっております。</p>
+<p>尚、こちらの商品はお届けまでに10営業日程にかかります。</p><div class="bb-grid">
+
+
+<a href="/">
+<img loading="lazy" alt="" src="https://cdn.jsdelivr.net/gh/asdflkj0724-blip/kmk-imgs@2295af0e349da0c51acb13a8f5f3f69be578cf8a/bobobird-base/base-theme/img/pages/25-002.jpg"/></a>
+
+<a href="/">
+<img loading="lazy" alt="" src="https://cdn.jsdelivr.net/gh/asdflkj0724-blip/kmk-imgs@2295af0e349da0c51acb13a8f5f3f69be578cf8a/bobobird-base/base-theme/img/pages/25-003.jpg"/></a>
+
+<a href="/">
+<img loading="lazy" alt="" src="https://cdn.jsdelivr.net/gh/asdflkj0724-blip/kmk-imgs@2295af0e349da0c51acb13a8f5f3f69be578cf8a/bobobird-base/base-theme/img/pages/25-004.jpg"/></a>
+
+<a href="/">
+<img loading="lazy" alt="" src="https://cdn.jsdelivr.net/gh/asdflkj0724-blip/kmk-imgs@2295af0e349da0c51acb13a8f5f3f69be578cf8a/bobobird-base/base-theme/img/pages/25-009.jpg"/></a>
+
+<a href="/">
+<img loading="lazy" alt="" src="https://cdn.jsdelivr.net/gh/asdflkj0724-blip/kmk-imgs@2295af0e349da0c51acb13a8f5f3f69be578cf8a/bobobird-base/base-theme/img/pages/25-011.jpg"/></a>
+
+<a href="/">
+<img loading="lazy" alt="" src="https://cdn.jsdelivr.net/gh/asdflkj0724-blip/kmk-imgs@2295af0e349da0c51acb13a8f5f3f69be578cf8a/bobobird-base/base-theme/img/pages/25-013.jpg"/></a>
+
+<a href="/">
+<img loading="lazy" alt="" src="https://cdn.jsdelivr.net/gh/asdflkj0724-blip/kmk-imgs@2295af0e349da0c51acb13a8f5f3f69be578cf8a/bobobird-base/base-theme/img/pages/25-014.jpg"/></a>
+
+<a href="/">
+<img loading="lazy" alt="" src="https://cdn.jsdelivr.net/gh/asdflkj0724-blip/kmk-imgs@2295af0e349da0c51acb13a8f5f3f69be578cf8a/bobobird-base/base-theme/img/pages/25-018.jpg"/></a>
+
+<a href="/">
+<img loading="lazy" alt="" src="https://cdn.jsdelivr.net/gh/asdflkj0724-blip/kmk-imgs@2295af0e349da0c51acb13a8f5f3f69be578cf8a/bobobird-base/base-theme/img/pages/25-024.jpg"/></a>
+
+<a href="/">
+<img loading="lazy" alt="" src="https://cdn.jsdelivr.net/gh/asdflkj0724-blip/kmk-imgs@2295af0e349da0c51acb13a8f5f3f69be578cf8a/bobobird-base/base-theme/img/pages/25-025.jpg"/></a>
+
+<a href="/">
+<img loading="lazy" alt="" src="https://cdn.jsdelivr.net/gh/asdflkj0724-blip/kmk-imgs@2295af0e349da0c51acb13a8f5f3f69be578cf8a/bobobird-base/base-theme/img/pages/25-026.jpg"/></a>
+
+<a href="/">
+<img loading="lazy" alt="" src="https://cdn.jsdelivr.net/gh/asdflkj0724-blip/kmk-imgs@2295af0e349da0c51acb13a8f5f3f69be578cf8a/bobobird-base/base-theme/img/pages/25-027.jpg"/></a></div>
+					</div>
+				</section>
+				<section id="bbp-yoshi50th_anniversary" class="bb-page">
+					<h2 class="sec__title">吉幾三様50周年記念腕時計</h2>
+					<div class="bb-page__body">
+<h2>
+オリジナル腕時計
+</h2>
+<p>この度、吉幾三様の大切な50周年記念品の製作を当社にてさせて頂きました。</p>
+<p>吉様を代表する名曲『雪国』を象徴するような、素敵な雪の結晶のデザイン。
+                      <br/>また文字盤周りと、盤面には吉様のお名前が入っているオリジナル腕時計です。</p>
+<p>こちらの商品の販売は株式会社徳間ジャパンコミュニケーションズ様にて行っています。
+                      <br/>吉様の、芸能生活50周年『吉幾三特別公演』の会場にて販売をしています。</p><div class="bb-grid">
+
+<img loading="lazy" alt="" src="https://cdn.jsdelivr.net/gh/asdflkj0724-blip/kmk-imgs@2295af0e349da0c51acb13a8f5f3f69be578cf8a/bobobird-base/base-theme/img/pages/y50_01.jpg"/>
+<img loading="lazy" alt="" src="https://cdn.jsdelivr.net/gh/asdflkj0724-blip/kmk-imgs@2295af0e349da0c51acb13a8f5f3f69be578cf8a/bobobird-base/base-theme/img/pages/y50_02.jpg"/>
+<img loading="lazy" alt="" src="https://cdn.jsdelivr.net/gh/asdflkj0724-blip/kmk-imgs@2295af0e349da0c51acb13a8f5f3f69be578cf8a/bobobird-base/base-theme/img/pages/y50_03.jpg"/>
+
+
+<img loading="lazy" alt="" src="https://cdn.jsdelivr.net/gh/asdflkj0724-blip/kmk-imgs@2295af0e349da0c51acb13a8f5f3f69be578cf8a/bobobird-base/base-theme/img/pages/y50_04.jpg"/>
+
+<img loading="lazy" alt="" src="https://cdn.jsdelivr.net/gh/asdflkj0724-blip/kmk-imgs@2295af0e349da0c51acb13a8f5f3f69be578cf8a/bobobird-base/base-theme/img/pages/y50_05.jpg"/>
+<img loading="lazy" alt="" src="https://cdn.jsdelivr.net/gh/asdflkj0724-blip/kmk-imgs@2295af0e349da0c51acb13a8f5f3f69be578cf8a/bobobird-base/base-theme/img/pages/y50_06.jpg"/>
+<img loading="lazy" alt="" src="https://cdn.jsdelivr.net/gh/asdflkj0724-blip/kmk-imgs@2295af0e349da0c51acb13a8f5f3f69be578cf8a/bobobird-base/base-theme/img/pages/y50_07.jpg"/></div>
+					</div>
+				</section>
+				<section id="bbp-original-production" class="bb-page">
+					<h2 class="sec__title">オリジナル腕時計（法人様）</h2>
+					<div class="bb-page__body">
+<h2>
+製作の流れと納期
+</h2>
+<p>①お問い合わせフォームよりお気軽にご連絡を下さい。</p>
+<p>②担当者より折り返しご連絡をさせて頂きます。
+                      <br/>お客様のご要望やご予算に合わせて商品選定などご提案させて頂きます。
+                      <br/>担当者とのご連絡方法は、メール、お電話とご希望に合わせて可能です。</p>
+<p>③デザイン確定後実際にオリジナル腕時計の製作をします。</p>
+<p>④およそ1か月後、納品いたします。</p>
+<img loading="lazy" alt="" src="https://cdn.jsdelivr.net/gh/asdflkj0724-blip/kmk-imgs@2295af0e349da0c51acb13a8f5f3f69be578cf8a/bobobird-base/base-theme/img/pages/original-01.jpg"/>
+
+
+<h2>
+実例紹介
+</h2>
+<p>今回、東京都立産業技術高等専門学校荒川キャンパス様よりご依頼いただきました実例をご紹介させて頂きます。<br/></p>
+<p>【ご希望内容】<br/></p>
+<p>◎腕時計裏側のオリジナル文言刻印</p>
+<p>◎専用木箱へのオリジナルデザインのレーザー刻印</p>
+<p>◎シリアルナンバーの刻印</p><div class="bb-grid">
+
+<img loading="lazy" alt="" src="https://cdn.jsdelivr.net/gh/asdflkj0724-blip/kmk-imgs@2295af0e349da0c51acb13a8f5f3f69be578cf8a/bobobird-base/base-theme/img/pages/original-02.jpg"/>
+<img loading="lazy" alt="" src="https://cdn.jsdelivr.net/gh/asdflkj0724-blip/kmk-imgs@2295af0e349da0c51acb13a8f5f3f69be578cf8a/bobobird-base/base-theme/img/pages/original-03.jpg"/>
+<img loading="lazy" alt="" src="https://cdn.jsdelivr.net/gh/asdflkj0724-blip/kmk-imgs@2295af0e349da0c51acb13a8f5f3f69be578cf8a/bobobird-base/base-theme/img/pages/original-04.jpg"/></div>
+
+<p><br/>【アンケートのご回答（保護者様）】</p>
+<img loading="lazy" alt="" src="https://cdn.jsdelivr.net/gh/asdflkj0724-blip/kmk-imgs@2295af0e349da0c51acb13a8f5f3f69be578cf8a/bobobird-base/base-theme/img/pages/q-answer2.jpg"/>
+<p><br/>【アンケートのご回答（生徒様）】</p>
+<img loading="lazy" alt="" src="https://cdn.jsdelivr.net/gh/asdflkj0724-blip/kmk-imgs@2295af0e349da0c51acb13a8f5f3f69be578cf8a/bobobird-base/base-theme/img/pages/q-answer1.jpg"/>
+<p><br/>【担当者より一言】</p>
+<p>この度はご卒業記念に当社をお選び頂き誠にありがとうございました。</p>
+<p>オリジナル腕時計をご依頼頂いた中で、学生さんが主体で動かれる姿がとても頼もしく印象的だった為、こちらの学校を実例に選ばせて頂きました。</p>
+<p>ご協力に心より感謝致します。</p>
+<p>また保護者の方がお子様たちを見守るお姿に温かい気持ちになりました。</p>
+<p>後日アンケートとは別に、保護者様よりご丁寧に報告と感謝のお言葉を頂戴し、感動いたしました。</p>
+<p>このようなご縁を頂き誠にありがとうございました。</p>
+<p>お子様達の今後のご活躍を心より願っています。</p>
+					</div>
+				</section>
+				<section id="bbp-guide" class="bb-page">
+					<h2 class="sec__title">ご利用ガイド</h2>
+					<div class="bb-page__body">
+<h2>
+【木製腕時計のご使用にあたっての注意点】
+</h2>
+<p>生活防水仕様にはなっていますが、木製腕時計はその特性上、水や湿気等には弱いという事をご承知おき下さい。
+                      <br/>湿度が高い場所等では、稀にガラス面が曇る事がございますが、この現象は、空気中の湿気を木製部分が吸い、ガラス面内部に湿気が入り込む為です。
+                      <br/>（空気中の湿度が下がれば、また木製部分が内部の湿気を吸い、空気中に放出し戻ります）
+                      <br/>ただ、湿度の高い場所での保管や長時間のご使用は故障に繋がりますのでご遠慮下さい。</p>
+
+
+<img loading="lazy" alt="" src="https://cdn.jsdelivr.net/gh/asdflkj0724-blip/kmk-imgs@2295af0e349da0c51acb13a8f5f3f69be578cf8a/bobobird-base/base-theme/img/pages/wood-img.jpg"/>
+
+
+
+<h3>木製腕時計のお手入れ方法</h3>
+<p>木製腕時計は水洗いする事が出来ません。
+                            <br/>汚れ等は乾いた布で丁寧に拭き取る様にして下さい。
+                            <br/>また金属製と違い傷が付きやすいものでもございますので、
+                            <br/>コマの間の隙間など埃がたまりやすい部分は柔らかいブラシ等で優しく丁寧にはらって
+                            <br/>ベルト部分の木製個所に、木製用のワックスや保護塗料をご使用頂くと、長くご愛用して頂けます。</p>
+<p>雨季や夏季など雨や汗等で濡れた場合は、乾いた布で丁寧に拭き取り、<br/> 連続してのご使用は避けて頂き、風通しの良い場所で丸一日乾燥させて頂く事をお勧め致します。
+                          </p>
+<p>木製腕時計は金属製腕時計と違い、自然のものです。<br/> 私達は生きている腕時計と考えております。
+                            <br/> 本革の革靴同様、出来ればいくつかコレクションして頂き、連続してのご使用を避けて頂いた方が長持ち致します。
+                          </p>
+
+
+
+<a href="#bbp-recommend">木製腕時計の魅力</a>
+
+
+<h2>
+【自動巻き機械式腕時計のご説明】
+</h2>
+<p>自動巻き機械式腕時計とは、時計の心臓部であるムーブメント(動力源)が電池式(クォーツ)ではなく、腕につけている間の振動によってローターが回転し、 ゼンマイを巻き上げる仕組みのムーブメントを搭載した腕時計の事です。
+                    </p>
+
+<h3>
+自動巻き機械式腕時計の特徴（電池式と比べて）
+</h3>
+
+<ul>
+<li>魅せる腕時計でもある自動巻き機械式腕時計は、スケルトン様式のものが多く、 外側から中の無数の歯車や絶えず小刻みに動いている極小部品の数々を覗き見る事が出来る様になっております。 それら優雅な眺めは、貴方自身は勿論、周りの方達の目も惹く事でしょう。
+                          </li>
+<li>電池を一切使用しないので、環境に非常に優しい腕時計です。</li>
+<li>電池交換が不要ですので、故障しない限り半永久的に使用出来ます。<br/> （電池式は電池交換をしても電子回路の使用年度に寿命がございます）
+                          </li>
+</ul>
+
+<a href="#bbp-present">
+<img loading="lazy" alt="" src="https://cdn.jsdelivr.net/gh/asdflkj0724-blip/kmk-imgs@2295af0e349da0c51acb13a8f5f3f69be578cf8a/bobobird-base/base-theme/img/pages/b-present.png"/>
+</a>
+
+
+<h3>
+【ご購入前の注意点】
+</h3>
+
+<ul>
+<li>電池式に比べて精度にかけるという事は否めません。<br/> 電池式では１日の誤差は１秒未満ですが、自動巻き機械式腕時計では一般的に数秒～数十秒の誤差が出ます。
+                          </li>
+<li>職人の技の結晶である自動巻き機械式腕時計は、非常に繊細であるため、取り扱いに注意が必要です。<br/> 無数の歯車・極小部品で構成されておりますので、衝撃に弱く、落としたりぶつけたりした場合等は故障の原因となります。
+                            <br/> 　また、磁気にも弱いので、電化製品や携帯電話の側に置かない様にお願い致します。
+                          </li>
+</ul>
+
+<h3>
+【ご購入後の注意点】
+</h3>
+
+<ul>
+<li>商品はゼンマイが巻かれていない状態でお届けいたします。リューズを手動で３０回程巻き上げてご使用下さい。</li>
+<li>日中の振動が少ないとゼンマイが充分に巻き上がらず、夜中外している間に止まる事がございます。</li>
+<li>毎日の振動量が少ない場合は、毎朝一定数を手動で巻いて頂くか、別途ワインディングマシーンをご購入の上ご利用下さい。</li>
+</ul>
+
+
+
+
+<h2>
+BOBOBIRDバンドの長さ調整方法
+</h2>
+
+<iframe class="bb-yt" frameborder="0" height="315" src="https://www.youtube.com/embed/33VmKJDBWkA" width="560"></iframe>
+
+<p></p>
+
+<iframe class="bb-yt" frameborder="0" height="315" src="https://www.youtube.com/embed/LpvCtPfNFgw" width="560"></iframe>
+					</div>
+				</section>
+					<div class="bb-cert">
+						<img class="bb-cert__logo" loading="lazy" src="https://cdn.jsdelivr.net/gh/asdflkj0724-blip/kmk-imgs@38249e1ebd2ef484abbbe3baf5bb3fb302f318b7/bobobird-base/base-theme/img/logo.png" alt="BOBOBIRD">
+						<p class="bb-cert__txt">正規品は100%本物であるという「安心」。<br>アフターフォロー(保証)を受けられることはもちろん、<br>商品をご購入いただけると自動的に植樹プロジェクトにもご参加いただけます。</p>
+						<p class="btn__wrap {select:BtnType}"><a class="btn" href="{IndexPageURL}">BOBOBIRD商品一覧はこちら</a></p>
+						<a class="bb-cert__rakuten" href="https://www.rakuten.ne.jp/gold/mikkunnoudedokei/event/bobobird/" target="_blank" rel="noopener"><img loading="lazy" src="https://cdn.jsdelivr.net/gh/asdflkj0724-blip/kmk-imgs@38249e1ebd2ef484abbbe3baf5bb3fb302f318b7/bobobird-base/base-theme/img/rakuten.png" alt="楽天市場店"></a>
+					</div>
+				</div>
+				{/block:if-BbParts}
 				{block:if-ShopInfo}
 				<div class="sec__wrap shopinfo__wrap js-inview">
 					<h2 id="shopinfo" class="sec__title anc__point">{text:ShopInfoHeading}</h2>
