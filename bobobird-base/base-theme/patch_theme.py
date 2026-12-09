@@ -197,5 +197,7 @@ t=t.replace(anc,SEC_LIST.lstrip('\n')+'\n'+anc)
 rep('\t\t\t\t\t{/block:if-AboutArea06}\n\t\t\t\t</div>\n','\t\t\t\t\t{/block:if-AboutArea06}\n\t\t\t\t</div>\n'+SEC_ABOUT)
 rep('\t{/block:Hidden}','\n'.join(metas)+'\n\t{/block:Hidden}')
 rep('</head>',CSS+'</head>')
+# 元テーマの閉じタグ誤り（FEATURE②）を修正
+rep('{/block:image-FeatureImg03}\n\t\t\t\t\t\t{block:image-FeatureImg03}','{/block:image-FeatureImg02}\n\t\t\t\t\t\t{block:image-FeatureImg03}')
 open(DST,'w').write(t)
 print('ok',len(t))
