@@ -59,9 +59,18 @@ do $$ begin
   raise exception 'スタッフが持ち主になれてしまった';
 exception when insufficient_privilege or unique_violation then null;
 end $$;
-delete from public.library_members;
+do $$ begin
+  delete from public.library_members;
+  raise exception 'スタッフが参加を消せてしまった';
+exception when insufficient_privilege then null;
+end $$;
 do $$ begin
   assert (select count(*) from public.library_members) = 1, 'スタッフは自分で抜けたり、ほかの人を外したりできない';
+end $$;
+do $$ begin
+  update public.profiles set email = 'x@example.com';
+  raise exception 'メールアドレスを書き換えられてしまった';
+exception when insufficient_privilege then null;
 end $$;
 -- 定型文は自分の分だけ
 insert into public.templates (user_id, name, body) values (auth.uid(), 'B の定型文', 'よろしくお願いします');
@@ -129,5 +138,11 @@ reset request.jwt.claim.sub;
 do $$ begin
   assert (select count(*) from public.items) = 0, 'ログインしていなければ見えない';
   assert (select count(*) from storage.objects) = 0, '写真も見えない';
+end $$;
+set role anon;
+do $$ begin
+  perform count(*) from public.items;
+  raise exception 'ログインしていない人が表を読めてしまった';
+exception when insufficient_privilege then null;
 end $$;
 reset role;

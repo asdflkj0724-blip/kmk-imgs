@@ -13,5 +13,4 @@ alter table storage.objects enable row level security;
 grant usage on schema auth, storage, public to anon, authenticated;
 grant execute on function auth.uid() to anon, authenticated;
 grant all on storage.objects to authenticated;
-alter default privileges in schema public grant all on tables to anon, authenticated;
-alter default privileges in schema public grant all on sequences to anon, authenticated;
+-- 新しい Supabase のプロジェクトと同じく、表を作っても自動では使えるようにしない（0002_grants.sql で許可する）
