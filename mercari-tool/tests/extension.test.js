@@ -202,3 +202,91 @@ test('持ち主には「登録」「スタッフ」の管理と、保存・削�
   }
 });
 
+
+test('まとめて登録：「出品した商品」の一覧から、まだ登録していない商品を順に読み取って登録する', async () => {
+  const { ctx, id, close } = await launch();
+  const log = [];
+  const saved = [];
+  try {
+    // 先に登録した分だけ応答を変えるため、items だけ別に答える
+    await mockSupabase(ctx, 'owner', log, 300);
+    const json = (r, status, body) => r.fulfill({ status, contentType: 'application/json', headers: { 'access-control-allow-origin': '*' }, body: JSON.stringify(body) });
+    await ctx.route(`${SUPA}/rest/v1/items**`, async (r) => {
+      const req = r.request();
+      if (req.method() === 'OPTIONS') return r.fallback();
+      log.push(`${req.method()} /rest/v1/items`);
+      if (req.method() === 'POST') {
+        const [row] = JSON.parse(req.postData());
+        const out = Object.assign({}, row, { id: `new${saved.length + 1}` });
+        saved.push(out);
+        return json(r, 201, [out]);
+      }
+      if (req.method() === 'PATCH') {
+        const itemId = new URL(req.url()).searchParams.get('id').replace('eq.', '');
+        const s = saved.find((x) => x.id === itemId);
+        Object.assign(s, JSON.parse(req.postData()));
+        return json(r, 200, [s]);
+      }
+      // 一覧：m22222222222 は前に登録済み
+      return json(r, 200, [
+        { id: 'i2', library_id: LIB, title: 'デニム ジャケット', description: '説明', category: [], price: 4500, image_paths: [], manage_no: 'A007', source_url: 'https://jp.mercari.com/item/m22222222222' },
+        ...saved,
+      ]);
+    });
+    await ctx.route(`${SUPA}/storage/v1/object/**`, (r) =>
+      r.request().method() === 'OPTIONS' ? r.fallback() : (log.push('UPLOAD'), json(r, 200, { Key: 'x' }))
+    );
+    const listings = fs.readFileSync(path.join(__dirname, 'fixtures/mercari_listings.html'), 'utf8');
+    const edit = fs.readFileSync(path.join(__dirname, 'fixtures/mercari_edit.html'), 'utf8');
+    const opened = [];
+    const mercari = (r) => {
+      const u = new URL(r.request().url());
+      if (u.pathname.startsWith('/sell/edit/')) opened.push(u.pathname.split('/').pop());
+      const body = u.pathname.startsWith('/mypage/listings') ? listings : u.pathname.startsWith('/sell/edit/') ? edit : '<html><body>ok</body></html>';
+      return r.fulfill({ status: 200, contentType: 'text/html; charset=utf-8', body });
+    };
+    await ctx.route('https://jp.mercari.com/**', mercari);
+    // 拡張機能が開いたタブにも、にせのメルカリを出す
+    // （テストの仕組みの都合で、新しいタブの最初の読み込みには間に合わないことがあるので、読み込み直す）
+    ctx.on('page', async (pg) => {
+      try {
+        await pg.route('https://jp.mercari.com/**', mercari);
+        await pg.waitForLoadState('domcontentloaded');
+        if (pg.url().startsWith('chrome-error:')) await pg.reload();
+      } catch {}
+    });
+
+    const p = await ctx.newPage();
+    const errors = [];
+    p.on('pageerror', (e) => errors.push(e.message));
+    p.on('dialog', (d) => d.accept());
+    await p.goto(`chrome-extension://${id}/options.html`);
+    await p.evaluate(
+      ([url]) => chrome.storage.local.set({
+        settings: { supabaseUrl: url, supabaseAnonKey: 'eyJhbGciOiJIUzI1NiJ9.test-anon-key', platform: 'mercari' },
+        session: { accessToken: 'A', refreshToken: 'R', expiresAt: Math.floor(Date.now() / 1000) + 3600, userId: 'u-owner', email: 'owner@example.com' },
+      }),
+      [SUPA]
+    );
+    await p.goto(`chrome-extension://${id}/sidepanel.html`);
+    await p.waitForSelector('#main:not([hidden]) .card');
+    const shop = await ctx.newPage();
+    await shop.goto('https://jp.mercari.com/mypage/listings');
+    await shop.bringToFront();
+    await p.evaluate(() => document.querySelector('[data-tab=register]').click());
+    await p.evaluate(() => document.getElementById('bulkRegister').click());
+    await p.waitForFunction(() => /まとめて登録：\d+件 登録しました/.test(document.getElementById('bulkLog').textContent), null, { timeout: 120000 });
+
+    assert.deepEqual(opened.sort(), ['m11111111111', 'm33333333333'], '登録済みの商品は開かない');
+    assert.equal(saved.length, 2);
+    assert.deepEqual(saved.map((x) => x.manage_no), ['A008', 'A009'], '管理番号を続きから付ける');
+    assert.deepEqual(saved.map((x) => x.source_url).sort(), ['https://jp.mercari.com/item/m11111111111', 'https://jp.mercari.com/item/m33333333333']);
+    assert.ok(saved.every((x) => x.title && x.image_paths.length > 0), '商品名と写真も入る');
+    assert.ok(log.includes('UPLOAD'));
+    assert.equal(ctx.pages().filter((x) => /sell\/edit/.test(x.url())).length, 0, '読み取りに使ったタブは閉じる');
+    assert.match(await p.textContent('#bulkLog'), /2件 登録しました/);
+    assert.deepEqual(errors, []);
+  } finally {
+    await close();
+  }
+});

@@ -449,6 +449,132 @@ function closeRegister() {
   state.editor = null;
 }
 
+/** 写真の URL（メルカリの写真・ページの中の画像データ）を取り込み、縮めた JPEG にする */
+async function importImages(urls, onEach) {
+  const images = [];
+  for (let i = 0; i < urls.length; i++) {
+    if (onEach) onEach(i + 1, urls.length);
+    try {
+      const res = await fetch(urls[i], { credentials: 'omit' });
+      if (!res.ok) throw new Error(String(res.status));
+      const blob = await FrimaImages.toJpeg(await res.blob(), { maxPx: CFG.imageMaxPx });
+      images.push({ blob, url: URL.createObjectURL(blob) });
+    } catch (e) {
+      console.warn('写真を取り込めませんでした', urls[i], e);
+    }
+  }
+  return images;
+}
+
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+
+/** タブの中で、ページの部品を入れてから関数を動かす */
+async function runInTab(tabId, name, ...args) {
+  const ad = adapter();
+  await chrome.scripting.executeScript({ target: { tabId }, files: ad.pageFiles });
+  const [res] = await chrome.scripting.executeScript({
+    target: { tabId },
+    func: (g, fn, a) => globalThis[g][fn](document, ...a),
+    args: [ad.pageGlobal, name, args],
+  });
+  return res && res.result;
+}
+
+/** 裏で開いた編集画面が読み込み終わるのを待つ（最大30秒） */
+async function waitEditForm(tabId, overrides) {
+  for (let i = 0; i < 60; i++) {
+    await sleep(500);
+    const tab = await chrome.tabs.get(tabId).catch(() => null);
+    if (!tab) throw new Error('タブが閉じられました');
+    if (tab.status !== 'complete') continue;
+    const r = await runInTab(tabId, 'editFormReady', overrides).catch(() => null);
+    if (r && r.ready) {
+      if (!r.hasPhoto) await sleep(1500); // 写真が出るのを少し待つ
+      return;
+    }
+  }
+  throw new Error('編集画面が開けませんでした（時間切れ）');
+}
+
+/**
+ * 出品の一覧から、まだ登録していない商品をまとめて登録する。
+ * 1件ずつ編集画面を裏で開いて読み取り、登録して閉じる（メルカリの出品は変えない）。
+ * メルカリに負担をかけないよう、1件ごとに少し間をあける。
+ */
+async function bulkRegister() {
+  const btn = $('bulkRegister');
+  const log = $('bulkLog');
+  await busy(btn, '準備しています…', async () => {
+    const tab = await activeTab();
+    const ad = adapter();
+    if (!tab || !ad.isListingsPage(tab.url))
+      throw new Error('メルカリの「出品した商品」の一覧（マイページ → 出品した商品）を開いてから押してください。');
+    if (!isOwner()) throw new Error('まとめて登録できるのは持ち主だけです。');
+    const ids = (await runInTab(tab.id, 'listingIds')) || [];
+    if (!ids.length) throw new Error('この画面に商品が見つかりませんでした。一覧が出ているか確かめてください。');
+    await loadItems();
+    const have = new Set(state.items.map((x) => x.sourceUrl));
+    let todo = ids.filter((id) => !have.has(`https://jp.mercari.com/item/${id}`));
+    const lb = state.library;
+    const room = lb && lb.max_items ? Math.max(0, lb.max_items - (lb.item_count || 0)) : todo.length;
+    if (!todo.length) return setStatus(`この一覧の${ids.length}件は、すべて登録済みです。`, 'ok');
+    let note = '';
+    if (todo.length > room) {
+      note = `\n上限（${lb.max_items}件）まで、あと${room}件しか登録できないため、上から${room}件だけ登録します。`;
+      todo = todo.slice(0, room);
+    }
+    if (!todo.length) throw new Error(`上限（${lb.max_items}件）に達しているため、登録できません。`);
+    if (!confirm(`この一覧の${ids.length}件のうち、まだ登録していない${todo.length}件を登録します。${note}\n1件に10〜20秒ほどかかります。途中で「止める」を押すと止まります。始めますか？`)) return;
+
+    const overrides = await settings.overrides();
+    const nos = state.items.map((x) => x.manageNo);
+    const done = [];
+    const failed = [];
+    state.bulkStop = false;
+    $('bulkStop').hidden = false;
+    log.hidden = false;
+    const show = (now) =>
+      (log.textContent = `${done.length + failed.length}／${todo.length}件 済み（登録 ${done.length}件・できなかった ${failed.length}件）${now ? '\n' + now : ''}`);
+    try {
+      for (const id of todo) {
+        if (state.bulkStop) break;
+        show(`読み取り中：${id}`);
+        let t = null;
+        try {
+          t = await chrome.tabs.create({ url: ad.editUrlOf(id), active: false });
+          await waitEditForm(t.id, overrides);
+          const r = await runInTab(t.id, 'readEditForm', overrides);
+          if (!r || !r.item || !r.item.title) throw new Error('読み取れませんでした');
+          const images = await importImages(r.images || [], (i, n) => show(`写真を取り込み中：${id}（${i}/${n}）`));
+          const manageNo = I.nextManageNo(nos);
+          nos.push(manageNo);
+          const item = I.normalize(Object.assign(r.item, { sourceUrl: `https://jp.mercari.com/item/${id}`, manageNo }));
+          show(`登録中：${item.title}`);
+          await lib.saveItem(state.library.library_id, item, images);
+          images.forEach((im) => URL.revokeObjectURL(im.url));
+          done.push(item.title);
+        } catch (e) {
+          console.warn('まとめて登録：できなかった商品', id, e);
+          failed.push(`${id}（${e && e.message ? e.message : e}）`);
+          if (/登録できる商品は/.test((e && e.message) || '')) break; // 上限
+        } finally {
+          if (t) await chrome.tabs.remove(t.id).catch(() => {});
+        }
+        show();
+        await sleep(2000);
+      }
+    } finally {
+      $('bulkStop').hidden = true;
+      await loadItems();
+    }
+    const lines = [`まとめて登録：${done.length}件 登録しました。`];
+    if (state.bulkStop) lines.push('途中で止めました。もう一度押すと、続きから登録します。');
+    if (failed.length) lines.push(`できなかった商品（${failed.length}件）：\n` + failed.map((f) => '・' + f).join('\n'), 'できなかった商品は、その商品の編集画面を開いて「このページを読み取る」で登録できます。');
+    log.textContent = lines.join('\n');
+    setStatus(lines[0], failed.length ? 'err' : 'ok');
+  });
+}
+
 async function readPage() {
   await busy($('readPage'), '読み取っています…', async () => {
     const tab = await activeTab();
@@ -468,18 +594,7 @@ async function readPage() {
       throw new Error(
         'あなたの出品ではないため読み取れません。\n他の人の出品の写真や文章は使えません（著作権・メルカリの規約）。自分の出品ページで押してください。'
       );
-    const images = [];
-    for (let i = 0; i < r.images.length; i++) {
-      $('readPage').textContent = `写真を取り込んでいます（${i + 1}/${r.images.length}）…`;
-      try {
-        const res2 = await fetch(r.images[i], { credentials: 'omit' });
-        if (!res2.ok) throw new Error(String(res2.status));
-        const blob = await FrimaImages.toJpeg(await res2.blob(), { maxPx: CFG.imageMaxPx });
-        images.push({ blob, url: URL.createObjectURL(blob) });
-      } catch (e) {
-        console.warn('写真を取り込めませんでした', r.images[i], e);
-      }
-    }
+    const images = await importImages(r.images, (i, n) => ($('readPage').textContent = `写真を取り込んでいます（${i}/${n}）…`));
     const missed = r.images.length - images.length;
     const item = I.normalize(Object.assign(r.item, { sourceUrl: ad.itemUrlOf(tab.url) || r.item.sourceUrl }));
     const got = `ページから読み取りました（写真${images.length}枚${missed ? `、取り込めなかった写真${missed}枚` : ''}）。`;
@@ -589,6 +704,7 @@ async function refreshContext() {
   let text = '';
   if (sell) text = '出品画面が開いています。商品を選んで「出品画面に入力」を押してください。';
   else if (url && ad.isEditPage && ad.isEditPage(url)) text = isOwner() ? '商品の編集画面が開いています。「登録」タブの「このページを読み取る」で、いちばん正確に取り込めます。' : '';
+  else if (url && ad.isListingsPage && ad.isListingsPage(url)) text = isOwner() ? '出品した商品の一覧が開いています。「登録」タブの「一覧の商品をまとめて登録する」で、まだ登録していない商品をまとめて登録できます。' : '';
   else if (url && ad.isItemPage(url)) text = isOwner() ? '商品ページが開いています。自分の出品なら「登録」タブの「このページを読み取る」で取り込めます（編集画面からだと、より正確です）。' : '';
   box.hidden = !text;
   box.textContent = text;
@@ -671,6 +787,12 @@ $('library').addEventListener('change', async (e) => {
 $('search').addEventListener('input', renderList);
 for (const b of document.querySelectorAll('#tabs button')) b.addEventListener('click', () => selectTab(b.dataset.tab));
 $('readPage').addEventListener('click', readPage);
+$('bulkRegister').addEventListener('click', bulkRegister);
+$('bulkStop').addEventListener('click', () => {
+  state.bulkStop = true;
+  $('bulkStop').hidden = true;
+  setStatus('今の1件が終わったら止めます。', 'ok');
+});
 $('addTemplate').addEventListener('click', addTemplate);
 
 chrome.tabs.onActivated.addListener(() => refreshContext());

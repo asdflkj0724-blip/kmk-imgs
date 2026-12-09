@@ -62,6 +62,11 @@ test('メルカリのページの見分け方（編集画面・ほかのサイ�
   assert.equal(M.isEditPage('https://jp.mercari.com/sell/edit/m57551859211'), true);
   assert.equal(M.isEditPage('https://jp.mercari.com/sell/create'), false);
   assert.equal(M.choicePageOf('https://jp.mercari.com/sell/conditions'), 'condition');
+  assert.equal(M.isListingsPage('https://jp.mercari.com/mypage/listings'), true);
+  assert.equal(M.isListingsPage('https://jp.mercari.com/mypage/listings/in_progress'), true);
+  assert.equal(M.isListingsPage('https://jp.mercari.com/mypage'), false);
+  assert.equal(M.editUrlOf('m11111111111'), 'https://jp.mercari.com/sell/edit/m11111111111');
+  assert.equal(M.editUrlOf('../x'), '');
   assert.equal(M.choicePageOf('https://jp.mercari.com/sell/categories'), 'category');
   assert.equal(M.choicePageOf('https://jp.mercari.com/sell/categories?category_id=5'), 'category');
   assert.equal(M.choicePageOf('https://jp.mercari.com/sell/create'), '');

@@ -415,7 +415,25 @@
     return { isOwn: true, item, images: await editPhotos(doc, cfg, all0.item.imageHost) };
   }
 
-  const api = { readItem, readEditForm, fill, markChoice, photoUrl, jsonLdProduct };
+  /** 出品の一覧のページから、商品ID（m＋数字）を、並んでいる順に重ならないように集める */
+  function listingIds(doc) {
+    const ids = [];
+    for (const a of doc.querySelectorAll('a[href]')) {
+      const m = (a.getAttribute('href') || '').match(/\/item\/(m\d{6,})(?:[/?#]|$)/);
+      if (m && !ids.includes(m[1])) ids.push(m[1]);
+    }
+    return ids;
+  }
+
+  /** 編集画面が読み込み終わったか（商品名が入り、写真が出ている） */
+  function editFormReady(doc, overrides) {
+    const cfg = cfgOf(overrides).sell;
+    const name = F.findControl(doc, cfg.title, F.TEXT_SELECTOR, []);
+    const hasPhoto = !!doc.querySelector(cfg.photoImages || 'img');
+    return { ready: !!(name && String(name.value || '').trim()), hasPhoto };
+  }
+
+  const api = { readItem, readEditForm, fill, markChoice, listingIds, editFormReady, photoUrl, jsonLdProduct };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   root.FrimaMercariPage = api;
 })(typeof globalThis !== 'undefined' ? globalThis : this);

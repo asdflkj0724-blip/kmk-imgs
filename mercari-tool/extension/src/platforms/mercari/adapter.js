@@ -79,6 +79,17 @@
     return !!u && /^\/sell\/edit\/m\d{6,}\/?$/.test(u.pathname);
   }
 
+  /** 自分の出品の一覧（マイページの「出品した商品」） */
+  function isListingsPage(url) {
+    const u = parse(url);
+    return !!u && /^\/mypage\/listings(\/|$)/.test(u.pathname);
+  }
+
+  /** 商品ID（m＋数字）から、編集画面の URL */
+  function editUrlOf(id) {
+    return /^m\d{6,}$/.test(id) ? `https://jp.mercari.com/sell/edit/${id}` : '';
+  }
+
   /** 選ぶ画面（出品画面の「商品の状態」「カテゴリー」を押すと開く）なら、その種類。違えば '' */
   function choicePageOf(url) {
     const u = parse(url);
@@ -145,6 +156,8 @@
     isSellPage,
     isItemPage,
     isEditPage,
+    isListingsPage,
+    editUrlOf,
     choicePageOf,
     itemUrlOf,
     check,

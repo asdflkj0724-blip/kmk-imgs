@@ -70,6 +70,11 @@
       <div id="registerIntro">
         <p class="small">メルカリに出品中の自分の商品ページ、またはその「編集」画面（いちばん正確）を開いて「このページを読み取る」を押すと、内容と写真を取り込みます。同じ商品をもう一度読み取ると、登録済みの内容を新しくします。</p>
         <button id="readPage">このページを読み取る</button>
+        <h2>まとめて登録する</h2>
+        <p class="small">メルカリの「出品した商品」の一覧（マイページ → 出品した商品）を開いて押すと、まだ登録していない商品を1つずつ自動で読み取って登録します（編集画面を裏で開いて読み、すぐ閉じます。メルカリの出品は変えません）。一覧は、いちばん下までスクロールして全部出してから押してください。</p>
+        <button id="bulkRegister" class="ghost">一覧の商品をまとめて登録する</button>
+        <button id="bulkStop" class="ghost danger" hidden>止める</button>
+        <div id="bulkLog" class="report" hidden></div>
       </div>
       <div id="registerForm" hidden></div>
     </div>
