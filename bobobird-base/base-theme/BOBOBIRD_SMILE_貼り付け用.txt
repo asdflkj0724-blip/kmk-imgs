@@ -828,6 +828,7 @@
 	.bb-cert__rakuten img{width:220px!important}
 	.bb-sns__list{display:flex;justify-content:center;gap:24px}
 	.bb-sns img{width:56px!important;border-radius:50%}
+	.blog__img img,.blogListMain .blog_head_image img{object-fit:contain!important;background:#fff}
 	.bb-toc{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;max-width:900px;margin:0 auto 40px}
 	.bb-toc a{padding:6px 14px;border:1px solid currentColor;border-radius:99px;font-size:13px;text-decoration:none;color:inherit}
 	.bb-page{max-width:900px;margin:0 auto 80px;scroll-margin-top:90px}
