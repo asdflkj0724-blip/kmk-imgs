@@ -329,7 +329,7 @@
         "quote_count": 0,
         "bookmark_count": 0
       },
-      "metrics_date": "2026-12-06"
+      "metrics_date": "2026-12-13"
     },
     {
       "date": "2026-11-12",
@@ -347,7 +347,7 @@
         "quote_count": 0,
         "bookmark_count": 0
       },
-      "metrics_date": "2026-12-06"
+      "metrics_date": "2026-12-13"
     },
     {
       "date": "2026-11-13",
@@ -365,7 +365,7 @@
         "quote_count": 0,
         "bookmark_count": 0
       },
-      "metrics_date": "2026-12-06"
+      "metrics_date": "2026-12-13"
     },
     {
       "date": "2026-11-14",
@@ -383,7 +383,7 @@
         "quote_count": 0,
         "bookmark_count": 0
       },
-      "metrics_date": "2026-12-06"
+      "metrics_date": "2026-12-13"
     },
     {
       "date": "2026-11-15",
@@ -401,7 +401,7 @@
         "quote_count": 0,
         "bookmark_count": 0
       },
-      "metrics_date": "2026-12-06"
+      "metrics_date": "2026-12-13"
     },
     {
       "date": "2026-11-16",
@@ -419,7 +419,7 @@
         "quote_count": 0,
         "bookmark_count": 0
       },
-      "metrics_date": "2026-12-06"
+      "metrics_date": "2026-12-13"
     },
     {
       "date": "2026-11-17",
@@ -437,7 +437,7 @@
         "quote_count": 0,
         "bookmark_count": 0
       },
-      "metrics_date": "2026-12-06"
+      "metrics_date": "2026-12-13"
     },
     {
       "date": "2026-11-18",
@@ -455,7 +455,7 @@
         "quote_count": 0,
         "bookmark_count": 0
       },
-      "metrics_date": "2026-12-06"
+      "metrics_date": "2026-12-13"
     },
     {
       "date": "2026-11-19",
@@ -473,7 +473,7 @@
         "quote_count": 0,
         "bookmark_count": 0
       },
-      "metrics_date": "2026-12-06"
+      "metrics_date": "2026-12-13"
     },
     {
       "date": "2026-11-20",
@@ -491,7 +491,7 @@
         "quote_count": 0,
         "bookmark_count": 0
       },
-      "metrics_date": "2026-12-06"
+      "metrics_date": "2026-12-13"
     },
     {
       "date": "2026-11-21",
@@ -509,7 +509,7 @@
         "quote_count": 0,
         "bookmark_count": 0
       },
-      "metrics_date": "2026-12-06"
+      "metrics_date": "2026-12-13"
     },
     {
       "date": "2026-11-22",
@@ -527,7 +527,7 @@
         "quote_count": 0,
         "bookmark_count": 0
       },
-      "metrics_date": "2026-12-06"
+      "metrics_date": "2026-12-13"
     },
     {
       "date": "2026-11-23",
@@ -545,7 +545,7 @@
         "quote_count": 0,
         "bookmark_count": 0
       },
-      "metrics_date": "2026-12-06"
+      "metrics_date": "2026-12-13"
     },
     {
       "date": "2026-11-24",
@@ -563,7 +563,7 @@
         "quote_count": 0,
         "bookmark_count": 0
       },
-      "metrics_date": "2026-12-06"
+      "metrics_date": "2026-12-13"
     },
     {
       "date": "2026-11-25",
@@ -581,7 +581,7 @@
         "quote_count": 0,
         "bookmark_count": 0
       },
-      "metrics_date": "2026-12-06"
+      "metrics_date": "2026-12-13"
     },
     {
       "date": "2026-11-26",
@@ -599,7 +599,7 @@
         "quote_count": 0,
         "bookmark_count": 0
       },
-      "metrics_date": "2026-12-06"
+      "metrics_date": "2026-12-13"
     },
     {
       "date": "2026-11-27",
@@ -617,7 +617,7 @@
         "quote_count": 0,
         "bookmark_count": 0
       },
-      "metrics_date": "2026-12-06"
+      "metrics_date": "2026-12-13"
     },
     {
       "date": "2026-11-28",
@@ -635,7 +635,7 @@
         "quote_count": 0,
         "bookmark_count": 0
       },
-      "metrics_date": "2026-12-06"
+      "metrics_date": "2026-12-13"
     },
     {
       "date": "2026-11-29",
@@ -646,14 +646,14 @@
       "source": "ai",
       "tweet_id": "2126874231258660973",
       "metrics": {
-        "impression_count": 17,
+        "impression_count": 18,
         "like_count": 0,
         "retweet_count": 0,
         "reply_count": 0,
         "quote_count": 0,
         "bookmark_count": 0
       },
-      "metrics_date": "2026-12-06"
+      "metrics_date": "2026-12-13"
     },
     {
       "date": "2026-11-30",
@@ -664,14 +664,14 @@
       "source": "ai",
       "tweet_id": "2127242146453274830",
       "metrics": {
-        "impression_count": 20,
+        "impression_count": 21,
         "like_count": 0,
         "retweet_count": 0,
         "reply_count": 0,
         "quote_count": 0,
         "bookmark_count": 0
       },
-      "metrics_date": "2026-12-06"
+      "metrics_date": "2026-12-13"
     },
     {
       "date": "2026-12-01",
@@ -689,7 +689,7 @@
         "quote_count": 0,
         "bookmark_count": 0
       },
-      "metrics_date": "2026-12-06"
+      "metrics_date": "2026-12-13"
     },
     {
       "date": "2026-12-03",
@@ -700,14 +700,14 @@
       "source": "fallback",
       "tweet_id": "2128178772377788898",
       "metrics": {
-        "impression_count": 31,
+        "impression_count": 37,
         "like_count": 0,
         "retweet_count": 0,
         "reply_count": 0,
         "quote_count": 0,
         "bookmark_count": 0
       },
-      "metrics_date": "2026-12-06"
+      "metrics_date": "2026-12-13"
     },
     {
       "date": "2026-12-04",
@@ -718,14 +718,14 @@
       "source": "fallback",
       "tweet_id": "2128603129943912607",
       "metrics": {
-        "impression_count": 5,
+        "impression_count": 9,
         "like_count": 0,
         "retweet_count": 0,
         "reply_count": 0,
         "quote_count": 0,
         "bookmark_count": 0
       },
-      "metrics_date": "2026-12-06"
+      "metrics_date": "2026-12-13"
     },
     {
       "date": "2026-12-05",
@@ -736,14 +736,14 @@
       "source": "fallback",
       "tweet_id": "2129057701875642504",
       "metrics": {
-        "impression_count": 5,
+        "impression_count": 6,
         "like_count": 0,
         "retweet_count": 0,
         "reply_count": 0,
         "quote_count": 0,
         "bookmark_count": 0
       },
-      "metrics_date": "2026-12-06"
+      "metrics_date": "2026-12-13"
     },
     {
       "date": "2026-12-06",
@@ -754,14 +754,14 @@
       "source": "fallback",
       "tweet_id": "2129413787585224858",
       "metrics": {
-        "impression_count": 0,
+        "impression_count": 13,
         "like_count": 0,
         "retweet_count": 0,
         "reply_count": 0,
         "quote_count": 0,
         "bookmark_count": 0
       },
-      "metrics_date": "2026-12-06"
+      "metrics_date": "2026-12-13"
     },
     {
       "date": "2026-12-07",
@@ -770,7 +770,16 @@
       "image": "images/school-guide/KMK-GUIDE-138.jpg",
       "text": "隣の子と比べそうになったら、昨日のわが子と比べてみる。きっと、どこかが伸びています。\n#輝く未来教育 #小学校受験 #面接対策",
       "source": "fallback",
-      "tweet_id": "2129779123824251361"
+      "tweet_id": "2129779123824251361",
+      "metrics": {
+        "impression_count": 29,
+        "like_count": 0,
+        "retweet_count": 0,
+        "reply_count": 0,
+        "quote_count": 0,
+        "bookmark_count": 0
+      },
+      "metrics_date": "2026-12-13"
     },
     {
       "date": "2026-12-08",
@@ -779,7 +788,16 @@
       "image": "images/school-guide/KMK-GUIDE-256.jpg",
       "text": "失敗した日の子どもに必要なのは、正解よりも「だいじょうぶ」のひと言だったりします。\n#輝く未来教育 #小学校受験 #子育て",
       "source": "fallback",
-      "tweet_id": "2130205691780689927"
+      "tweet_id": "2130205691780689927",
+      "metrics": {
+        "impression_count": 11,
+        "like_count": 0,
+        "retweet_count": 0,
+        "reply_count": 0,
+        "quote_count": 0,
+        "bookmark_count": 0
+      },
+      "metrics_date": "2026-12-13"
     },
     {
       "date": "2026-12-09",
@@ -788,7 +806,16 @@
       "image": "images/school-guide/KMK-GUIDE-229.jpg",
       "text": "抱っこをせがまれる日々は、いつか必ず終わります。今日の重さは、今日だけの宝物です。\n#輝く未来教育 #小学校受験 #幼児教育",
       "source": "fallback",
-      "tweet_id": "2130553757012283840"
+      "tweet_id": "2130553757012283840",
+      "metrics": {
+        "impression_count": 8,
+        "like_count": 0,
+        "retweet_count": 0,
+        "reply_count": 0,
+        "quote_count": 0,
+        "bookmark_count": 0
+      },
+      "metrics_date": "2026-12-13"
     },
     {
       "date": "2026-12-10",
@@ -797,7 +824,16 @@
       "image": "images/school-guide/KMK-GUIDE-226.jpg",
       "text": "うまく笑えない日は、無理に笑わなくていい。そばにいること自体が、もう愛情です。\n#輝く未来教育 #小学校受験 #小学校受験2028",
       "source": "fallback",
-      "tweet_id": "2130971332942745721"
+      "tweet_id": "2130971332942745721",
+      "metrics": {
+        "impression_count": 6,
+        "like_count": 0,
+        "retweet_count": 0,
+        "reply_count": 0,
+        "quote_count": 0,
+        "bookmark_count": 0
+      },
+      "metrics_date": "2026-12-13"
     },
     {
       "date": "2026-12-11",
@@ -806,7 +842,16 @@
       "image": "images/school-guide/KMK-GUIDE-155.jpg",
       "text": "「どうせ無理」と言わない大人のそばで、子どもは「やってみよう」を覚えます。\n#輝く未来教育 #小学校受験 #年長",
       "source": "fallback",
-      "tweet_id": "2131351565239975978"
+      "tweet_id": "2131351565239975978",
+      "metrics": {
+        "impression_count": 23,
+        "like_count": 0,
+        "retweet_count": 0,
+        "reply_count": 0,
+        "quote_count": 0,
+        "bookmark_count": 0
+      },
+      "metrics_date": "2026-12-13"
     },
     {
       "date": "2026-12-12",
@@ -815,7 +860,16 @@
       "image": "images/school-guide/KMK-GUIDE-038.jpg",
       "text": "今日の夕飯が手抜きでも、子どもの記憶に残るのは味より「一緒に食べたこと」です。\n#輝く未来教育 #小学校受験 #面接対策",
       "source": "fallback",
-      "tweet_id": "2131718370709889210"
+      "tweet_id": "2131718370709889210",
+      "metrics": {
+        "impression_count": 1,
+        "like_count": 0,
+        "retweet_count": 0,
+        "reply_count": 0,
+        "quote_count": 0,
+        "bookmark_count": 0
+      },
+      "metrics_date": "2026-12-13"
     },
     {
       "date": "2026-12-13",
@@ -824,7 +878,16 @@
       "image": "images/school-guide/KMK-GUIDE-191.jpg",
       "text": "子育てに正解はなくても、わが子をいちばん見てきたのはあなたです。それが何よりの強みです。\n#輝く未来教育 #小学校受験 #子育て",
       "source": "fallback",
-      "tweet_id": "2132047557173879072"
+      "tweet_id": "2132047557173879072",
+      "metrics": {
+        "impression_count": 0,
+        "like_count": 0,
+        "retweet_count": 0,
+        "reply_count": 0,
+        "quote_count": 0,
+        "bookmark_count": 0
+      },
+      "metrics_date": "2026-12-13"
     }
   ],
   "fallback_index": 12,
@@ -843,6 +906,10 @@
     },
     {
       "date": "2026-12-06",
+      "count": 0
+    },
+    {
+      "date": "2026-12-13",
       "count": 0
     }
   ]
