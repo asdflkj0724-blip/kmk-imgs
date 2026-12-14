@@ -888,9 +888,18 @@
         "bookmark_count": 0
       },
       "metrics_date": "2026-12-13"
+    },
+    {
+      "date": "2026-12-14",
+      "theme": "予備投稿",
+      "cta": null,
+      "image": "images/school-guide/KMK-GUIDE-092.jpg",
+      "text": "がんばった日も、がんばれなかった日も、子どもにとっては大好きなお母さんと過ごした一日です。\n#輝く未来教育 #小学校受験 #小学校受験2028",
+      "source": "fallback",
+      "tweet_id": "2132414953391104502"
     }
   ],
-  "fallback_index": 12,
+  "fallback_index": 1,
   "followers": [
     {
       "date": "2026-11-15",
