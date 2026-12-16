@@ -100,6 +100,27 @@ test('他の人の出品は「自分の出品ではない」と分かる', async
   await page.close();
 });
 
+test('出品画面に入れる：最初から入っていた値がコピー元と違えば、変えずに知らせる', async () => {
+  const page = await open('mercari_sell.html', 'https://jp.mercari.com/sell/create');
+  await page.evaluate(() => {
+    const pick = (name, text) => {
+      const sel = document.querySelector(`select[name=${name}]`);
+      sel.value = [...sel.options].find((o) => o.textContent.trim() === text).value;
+    };
+    pick('shippingPayer', '送料込み(出品者負担)');
+    pick('shippingDuration', '4~7日で発送');
+    document.querySelector('input[name=price]').value = '5000';
+  });
+  const r = await page.evaluate(() =>
+    FrimaMercariPage.fill(document, { price: 3980, shippingPayer: '送料込み(出品者負担)', daysToShip: '1~2日で発送' }, [])
+  );
+  assert.ok(r.skipped.includes('配送料の負担'), '同じなら、そのまま');
+  assert.ok(r.manual.includes('発送までの日数：今は「4~7日で発送」です。コピー元は「1~2日で発送」です。「1~2日で発送」に変えてください'));
+  assert.ok(r.manual.includes('販売価格：今は「5000」です。コピー元は「3980」です。合っているか確かめてください'));
+  assert.equal(await page.evaluate(() => document.querySelector('input[name=price]').value), '5000', '勝手には変えない');
+  await page.close();
+});
+
 test('出品画面に入れる：入っている欄は変えない・ボタンやリンクは押さない・別の画面で選ぶ項目は知らせる', async () => {
   const page = await open('mercari_sell.html', 'https://jp.mercari.com/sell/create');
   await page.evaluate(() => {
@@ -163,7 +184,8 @@ test('出品画面に入れる：入っている欄は変えない・ボタン�
   // もう一度押しても、入っている欄は変えない
   const r2 = await page.evaluate(() => FrimaMercariPage.fill(document, { title: '別の名前', price: 5000, shipFrom: '東京都' }, []));
   assert.deepEqual(r2.filled, []);
-  assert.deepEqual(r2.skipped, ['商品名', '販売価格', '発送元の地域']);
+  assert.deepEqual(r2.skipped, [], '入っていた値と違う');
+  assert.deepEqual(r2.manual.map((m) => m.split('：')[0]), ['商品名', '販売価格', '発送元の地域'], '違うものは変えずに知らせる');
   await page.close();
 });
 

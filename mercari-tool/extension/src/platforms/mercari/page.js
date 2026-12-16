@@ -188,7 +188,13 @@
     if (value === null || value === undefined || String(value).trim() === '') return;
     const el = F.findControl(doc, spec, F.TEXT_SELECTOR, all);
     if (!el) return report.manual.push(`${label}：${value}`);
-    if (String(el.value || '').trim() !== '') return report.skipped.push(label);
+    const now = String(el.value || '').trim();
+    if (now !== '') {
+      // 入っている欄は変えない。ただし、1行の欄（商品名・価格）で中身が違うときは知らせる
+      if (el.tagName === 'INPUT' && !same(now, String(value)))
+        return report.manual.push(`${label}：今は「${now}」です。コピー元は「${value}」です。合っているか確かめてください`);
+      return report.skipped.push(label);
+    }
     F.setValue(el, value);
     report.filled.push(label);
   }
@@ -212,7 +218,14 @@
     }
     const select = F.findControl(doc, spec, 'select', all);
     if (select) {
-      if (F.hasSelection(select)) return report.skipped.push(label);
+      if (F.hasSelection(select)) {
+        // メルカリは前回の出品の設定を最初から入れていることがある。違えば知らせる（勝手には変えない）
+        const opt = select.options[select.selectedIndex];
+        const now = opt ? String(opt.textContent || '').trim() : '';
+        const target = String(want).split(' > ').pop();
+        if (now && !same(now, target)) return report.manual.push(`${label}：今は「${now}」です。コピー元は「${target}」です。「${target}」に変えてください`);
+        return report.skipped.push(label);
+      }
       const last = Array.isArray(value) ? value[value.length - 1] : value;
       if (F.chooseSelect(select, last)) return report.filled.push(label);
       return report.manual.push(`${label}：「${want}」を選んでください（選択肢に同じ名前がありませんでした）`);
