@@ -415,56 +415,7 @@
     return { isOwn: true, item, images: await editPhotos(doc, cfg, all0.item.imageHost) };
   }
 
-  /** 出品の一覧のページから、商品ID（m＋数字）を、並んでいる順に重ならないように集める */
-  // 公開を止めている商品の目印（一覧の札の文字・編集画面のボタン）
-  const PAUSED = /公開停止中|出品停止中|一時停止中/;
-  const itemIdOf = (a) => ((a.getAttribute('href') || '').match(/\/item\/(m\d{6,})(?:[/?#]|$)/) || [])[1] || '';
-
-  // 一覧の1つの商品の枠：その商品のリンクだけを含む、いちばん外側の入れ物
-  function cardOf(a, id) {
-    let card = a;
-    for (let el = a.parentElement, i = 0; el && el !== a.ownerDocument.body && i < 8; el = el.parentElement, i++) {
-      const others = [...el.querySelectorAll('a[href*="/item/m"]')].some((x) => itemIdOf(x) && itemIdOf(x) !== id);
-      if (others) break;
-      card = el;
-    }
-    return card;
-  }
-
-  /**
-   * 「出品した商品」の一覧から、商品IDを並んでいる順に集める。
-   * 「公開停止中」の札が付いた商品は paused に分ける（登録しない）。
-   */
-  function listingScan(doc) {
-    const ids = [];
-    const paused = [];
-    for (const a of doc.querySelectorAll('a[href]')) {
-      const id = itemIdOf(a);
-      if (!id || ids.includes(id) || paused.includes(id)) continue;
-      (PAUSED.test(cardOf(a, id).textContent || '') ? paused : ids).push(id);
-    }
-    return { ids, paused };
-  }
-  function listingIds(doc) {
-    return listingScan(doc).ids;
-  }
-
-  // 編集画面で、公開を止めている商品か（止めていなければ「出品を一時停止する」ボタンがある：本物で確認済み）
-  function isPausedEditPage(doc) {
-    const buttons = [...doc.querySelectorAll('button')];
-    if (buttons.some((b) => /出品を再開/.test(b.textContent || ''))) return true;
-    return !doc.querySelector('[data-testid="suspend-button"]') && !!doc.querySelector('[data-testid="delete-button"]');
-  }
-
-  /** 編集画面が読み込み終わったか（商品名が入り、写真が出ている） */
-  function editFormReady(doc, overrides) {
-    const cfg = cfgOf(overrides).sell;
-    const name = F.findControl(doc, cfg.title, F.TEXT_SELECTOR, []);
-    const hasPhoto = !!doc.querySelector(cfg.photoImages || 'img');
-    return { ready: !!(name && String(name.value || '').trim()), hasPhoto, paused: isPausedEditPage(doc) };
-  }
-
-  const api = { readItem, readEditForm, fill, markChoice, listingIds, listingScan, editFormReady, photoUrl, jsonLdProduct };
+  const api = { readItem, readEditForm, fill, markChoice, photoUrl, jsonLdProduct };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   root.FrimaMercariPage = api;
 })(typeof globalThis !== 'undefined' ? globalThis : this);
