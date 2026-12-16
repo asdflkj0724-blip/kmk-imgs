@@ -40,6 +40,10 @@ IMG_RE = re.compile(
     r"https://baseec-img-mng\.akamaized\.net/images/item/(?:origin|\w+)/[^\"'\s<>()\\]+?\.(?:jpe?g|png|webp)",
     re.I)
 SOLD_RE = re.compile(r"SOLD\s*OUT|売り切れ|在庫切れ|在庫なし|品切れ", re.I)
+# 投稿の対象は BOBOBIRD の商品だけ（木製・竹製の腕時計やウォッチボックスなど）。
+# ショップにある別ブランド（ANJERO の革小物など）は投稿しない。
+OWN_RE = re.compile(r"BOBOBIRD|ボボバード|木製|竹製|天然木|ウッド|wood", re.I)
+OTHER_BRAND_RE = re.compile(r"ANJERO|アンジェロ", re.I)
 CART_RE = re.compile(r"カートに入れる|カートへ入れる|購入手続きへ|今すぐ購入|add[\s_-]?to[\s_-]?cart", re.I)
 
 
@@ -235,6 +239,8 @@ def fetch_catalog(max_items: int = MAX_ITEMS, verbose: bool = True) -> list[dict
             continue
         if verbose:
             mark = {True: "在庫あり", False: "売り切れ", None: "不明"}[item["in_stock"]]
+            if not is_bobobird(item):
+                mark += "・BOBOBIRD以外のため対象外"
             print(f"[ショップ] {item_id} {mark}（{item['stock_hint']}） 画像{len(item['images'])}枚 "
                   f"{item['price'] or '-'}円 {item['name'][:40]}")
         items.append(item)
@@ -261,9 +267,15 @@ def load_cached_catalog() -> list[dict]:
     return data.get("items", [])
 
 
+def is_bobobird(item: dict) -> bool:
+    """BOBOBIRD の商品か（別ブランドの名前が無く、BOBOBIRD・木製・竹製などの言葉がある）。"""
+    text = f"{item.get('name', '')} {item.get('description', '')}"
+    return bool(OWN_RE.search(text)) and not OTHER_BRAND_RE.search(text)
+
+
 def available(items: list[dict]) -> list[dict]:
-    """在庫があり、画像のある商品。"""
-    return [i for i in items if i.get("in_stock") is True and i.get("images")]
+    """在庫があり、画像のある BOBOBIRD の商品。"""
+    return [i for i in items if i.get("in_stock") is True and i.get("images") and is_bobobird(i)]
 
 
 def main() -> int:
@@ -274,7 +286,8 @@ def main() -> int:
     items = fetch_catalog(args.max_items)
     ok = available(items)
     unknown = [i for i in items if i.get("in_stock") is None]
-    print(f"\n商品 {len(items)} 件のうち、在庫あり {len(ok)} 件・判定できず {len(unknown)} 件")
+    print(f"\n商品 {len(items)} 件のうち、投稿できる BOBOBIRD の商品（在庫あり）{len(ok)} 件・"
+          f"在庫を判定できず {len(unknown)} 件")
     if args.save:
         save_catalog(items)
         print(f"保存しました: {CATALOG_JSON.name}")
