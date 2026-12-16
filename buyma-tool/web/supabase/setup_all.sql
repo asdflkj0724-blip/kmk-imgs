@@ -1,6 +1,6 @@
 -- ラク出品：データベースの準備（まとめて1回だけ実行する）
 -- Supabase の「SQL Editor」→「New query」に、このファイルの中身を全部貼り付けて「Run」を押してください。
--- 中身は migrations/ の 0001〜0005 を順番につなげたものです。2回目は実行しないでください（「すでにある」というエラーになります）。
+-- 中身は migrations/ の 0001〜0006 を順番につなげたものです。2回目は実行しないでください（「すでにある」というエラーになります）。
 
 
 -- ===== migrations/0001_init.sql =====
@@ -223,3 +223,22 @@ update public.leads set email = lower(trim(email));
 delete from public.leads a using public.leads b
   where a.id > b.id and a.email = b.email and a.source = b.source;
 alter table public.leads add constraint leads_email_source_key unique (email, source);
+
+
+-- ===== migrations/0006_buyma_api.sql =====
+-- BUYMA パーソナルショッパー API との連携情報（在庫チェック 段階0）
+-- 1人につき「お試し（sandbox）」と「本番（production）」の2つまで。
+-- Client Secret とアクセストークンが入るので、ブラウザからは読めないようにする
+-- （行レベルの決まりを有効にして、許可の決まりを1つも作らない＝サーバーの管理用接続からしか読み書きできない）。
+create table public.buyma_api_connections (
+  user_id uuid not null references public.profiles (id) on delete cascade,
+  env text not null check (env in ('sandbox', 'production')),
+  client_id text not null,
+  client_secret text not null,
+  access_token text,
+  refresh_token text,
+  connected_at timestamptz,
+  updated_at timestamptz not null default now(),
+  primary key (user_id, env)
+);
+alter table public.buyma_api_connections enable row level security;

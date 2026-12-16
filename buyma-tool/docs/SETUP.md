@@ -7,7 +7,7 @@
 ## 1. Supabase（データベースとログイン）
 
 1. https://supabase.com でプロジェクトを作る（地域は東京）
-2. SQL Editor に `web/supabase/migrations/` の SQL を番号順（0001 → 0002 → 0003 → 0004 → 0005）に貼って実行する
+2. SQL Editor に `web/supabase/migrations/` の SQL を番号順（0001 → 0002 → 0003 → 0004 → 0005 → 0006）に貼って実行する
 3. Settings → API の値を環境変数に入れる
    - `NEXT_PUBLIC_SUPABASE_URL`、`NEXT_PUBLIC_SUPABASE_ANON_KEY`、`SUPABASE_SERVICE_ROLE_KEY`
 4. Authentication → URL Configuration
