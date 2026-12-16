@@ -269,13 +269,22 @@ test('「カテゴリー」を選ぶ本物の画面（いちばん上の段）�
 test('出品した商品の一覧から、商品IDを並んでいる順に重ならないように集める', async () => {
   const page = await open('mercari_listings.html', 'https://jp.mercari.com/mypage/listings');
   const ids = await page.evaluate(() => FrimaMercariPage.listingIds(document));
-  assert.deepEqual(ids, ['m11111111111', 'm22222222222', 'm33333333333']);
+  assert.deepEqual(ids, ['m11111111111', 'm22222222222', 'm33333333333'], '公開停止中の商品は入れない');
+  const scan = await page.evaluate(() => FrimaMercariPage.listingScan(document));
+  assert.deepEqual(scan.paused, ['m44444444444', 'm55555555555']);
   await page.close();
 });
 
 test('編集画面が読み込み終わったかを見分ける', async () => {
   const edit = await open('mercari_edit.html', 'https://jp.mercari.com/sell/edit/m57551859211');
-  assert.deepEqual(await edit.evaluate(() => FrimaMercariPage.editFormReady(document)), { ready: true, hasPhoto: true });
+  assert.deepEqual(await edit.evaluate(() => FrimaMercariPage.editFormReady(document)), { ready: true, hasPhoto: true, paused: false });
+  // 公開停止中の商品の編集画面：「出品を一時停止する」の代わりに「出品を再開する」が出る
+  await edit.evaluate(() => {
+    const b = document.querySelector('button[data-testid="suspend-button"]');
+    b.removeAttribute('data-testid');
+    b.textContent = '出品を再開する';
+  });
+  assert.equal((await edit.evaluate(() => FrimaMercariPage.editFormReady(document))).paused, true);
   await edit.close();
   const sell = await open('mercari_sell.html', 'https://jp.mercari.com/sell/create');
   assert.equal((await sell.evaluate(() => FrimaMercariPage.editFormReady(document))).ready, false, '商品名が空なら、まだ');

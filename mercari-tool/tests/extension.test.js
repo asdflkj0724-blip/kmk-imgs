@@ -242,7 +242,11 @@ test('まとめて登録：「出品した商品」の一覧から、まだ登�
     const mercari = (r) => {
       const u = new URL(r.request().url());
       if (u.pathname.startsWith('/sell/edit/')) opened.push(u.pathname.split('/').pop());
-      const body = u.pathname.startsWith('/mypage/listings') ? listings : u.pathname.startsWith('/sell/edit/') ? edit : '<html><body>ok</body></html>';
+      // m33333333333 は、一覧では分からないが、編集画面を開くと公開停止中
+      const paused = edit.replace('data-testid="suspend-button">出品を一時停止する', '>出品を再開する');
+      const body = u.pathname.startsWith('/mypage/listings') ? listings
+        : u.pathname === '/sell/edit/m33333333333' ? paused
+        : u.pathname.startsWith('/sell/edit/') ? edit : '<html><body>ok</body></html>';
       return r.fulfill({ status: 200, contentType: 'text/html; charset=utf-8', body });
     };
     await ctx.route('https://jp.mercari.com/**', mercari);
@@ -277,14 +281,15 @@ test('まとめて登録：「出品した商品」の一覧から、まだ登�
     await p.evaluate(() => document.getElementById('bulkRegister').click());
     await p.waitForFunction(() => /まとめて登録：\d+件 登録しました/.test(document.getElementById('bulkLog').textContent), null, { timeout: 120000 });
 
-    assert.deepEqual(opened.sort(), ['m11111111111', 'm33333333333'], '登録済みの商品は開かない');
-    assert.equal(saved.length, 2);
-    assert.deepEqual(saved.map((x) => x.manage_no), ['A008', 'A009'], '管理番号を続きから付ける');
-    assert.deepEqual(saved.map((x) => x.source_url).sort(), ['https://jp.mercari.com/item/m11111111111', 'https://jp.mercari.com/item/m33333333333']);
+    assert.deepEqual(opened.sort(), ['m11111111111', 'm33333333333'], '登録済みの商品・一覧で公開停止中の商品は開かない');
+    assert.equal(saved.length, 1, '編集画面で公開停止中と分かった商品も登録しない');
+    assert.deepEqual(saved.map((x) => x.manage_no), ['A008'], '管理番号を続きから付ける');
+    assert.deepEqual(saved.map((x) => x.source_url), ['https://jp.mercari.com/item/m11111111111']);
     assert.ok(saved.every((x) => x.title && x.image_paths.length > 0), '商品名と写真も入る');
     assert.ok(log.includes('UPLOAD'));
     assert.equal(ctx.pages().filter((x) => /sell\/edit/.test(x.url())).length, 0, '読み取りに使ったタブは閉じる');
-    assert.match(await p.textContent('#bulkLog'), /2件 登録しました/);
+    assert.match(await p.textContent('#bulkLog'), /1件 登録しました/);
+    assert.match(await p.textContent('#bulkLog'), /公開停止中の3件は登録しませんでした/);
     assert.deepEqual(errors, []);
   } finally {
     await close();

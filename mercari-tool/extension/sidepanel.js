@@ -490,7 +490,7 @@ async function waitEditForm(tabId, overrides) {
     const r = await runInTab(tabId, 'editFormReady', overrides).catch(() => null);
     if (r && r.ready) {
       if (!r.hasPhoto) await sleep(1500); // 写真が出るのを少し待つ
-      return;
+      return r;
     }
   }
   throw new Error('編集画面が開けませんでした（時間切れ）');
@@ -510,26 +510,32 @@ async function bulkRegister() {
     if (!tab || !ad.isListingsPage(tab.url))
       throw new Error('メルカリの「出品した商品」の一覧（マイページ → 出品した商品）を開いてから押してください。');
     if (!isOwner()) throw new Error('まとめて登録できるのは持ち主だけです。');
-    const ids = (await runInTab(tab.id, 'listingIds')) || [];
-    if (!ids.length) throw new Error('この画面に商品が見つかりませんでした。一覧が出ているか確かめてください。');
+    const scan = (await runInTab(tab.id, 'listingScan')) || { ids: [], paused: [] };
+    const ids = scan.ids || [];
+    const pausedNote = scan.paused && scan.paused.length ? `\n（公開停止中の${scan.paused.length}件は登録しません）` : '';
+    if (!ids.length)
+      throw new Error(scan.paused && scan.paused.length
+        ? `この画面の商品は、すべて公開停止中です（${scan.paused.length}件）。公開停止中の商品は登録しません。`
+        : 'この画面に商品が見つかりませんでした。一覧が出ているか確かめてください。');
     await loadItems();
     const have = new Set(state.items.map((x) => x.sourceUrl));
     let todo = ids.filter((id) => !have.has(`https://jp.mercari.com/item/${id}`));
     const lb = state.library;
     const room = lb && lb.max_items ? Math.max(0, lb.max_items - (lb.item_count || 0)) : todo.length;
-    if (!todo.length) return setStatus(`この一覧の${ids.length}件は、すべて登録済みです。`, 'ok');
+    if (!todo.length) return setStatus(`この一覧の${ids.length}件は、すべて登録済みです。${pausedNote}`, 'ok');
     let note = '';
     if (todo.length > room) {
       note = `\n上限（${lb.max_items}件）まで、あと${room}件しか登録できないため、上から${room}件だけ登録します。`;
       todo = todo.slice(0, room);
     }
     if (!todo.length) throw new Error(`上限（${lb.max_items}件）に達しているため、登録できません。`);
-    if (!confirm(`この一覧の${ids.length}件のうち、まだ登録していない${todo.length}件を登録します。${note}\n1件に10〜20秒ほどかかります。途中で「止める」を押すと止まります。始めますか？`)) return;
+    if (!confirm(`この一覧の${ids.length}件のうち、まだ登録していない${todo.length}件を登録します。${pausedNote}${note}\n1件に10〜20秒ほどかかります。途中で「止める」を押すと止まります。始めますか？`)) return;
 
     const overrides = await settings.overrides();
     const nos = state.items.map((x) => x.manageNo);
     const done = [];
     const failed = [];
+    const skipped = [];
     state.bulkStop = false;
     $('bulkStop').hidden = false;
     log.hidden = false;
@@ -542,7 +548,11 @@ async function bulkRegister() {
         let t = null;
         try {
           t = await chrome.tabs.create({ url: ad.editUrlOf(id), active: false });
-          await waitEditForm(t.id, overrides);
+          const ready = await waitEditForm(t.id, overrides);
+          if (ready && ready.paused) {
+            skipped.push(id); // 一覧では分からなかったが、公開停止中だった
+            continue;
+          }
           const r = await runInTab(t.id, 'readEditForm', overrides);
           if (!r || !r.item || !r.item.title) throw new Error('読み取れませんでした');
           const images = await importImages(r.images || [], (i, n) => show(`写真を取り込み中：${id}（${i}/${n}）`));
@@ -568,6 +578,8 @@ async function bulkRegister() {
       await loadItems();
     }
     const lines = [`まとめて登録：${done.length}件 登録しました。`];
+    const pausedAll = (scan.paused || []).length + skipped.length;
+    if (pausedAll) lines.push(`公開停止中の${pausedAll}件は登録しませんでした。`);
     if (state.bulkStop) lines.push('途中で止めました。もう一度押すと、続きから登録します。');
     if (failed.length) lines.push(`できなかった商品（${failed.length}件）：\n` + failed.map((f) => '・' + f).join('\n'), 'できなかった商品は、その商品の編集画面を開いて「このページを読み取る」で登録できます。');
     log.textContent = lines.join('\n');
