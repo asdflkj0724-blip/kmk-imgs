@@ -183,6 +183,7 @@
 
     const inHand = h('input', { type: 'checkbox', id: 'inHand' });
     const fillBtn = h('button', { type: 'button' }, '出品画面に入力');
+    const fillHint = h('p', { class: 'hint' }, '「出品画面に入力」は、メルカリの「商品の出品」の画面（下に「出品する」ボタンがある画面）を開くと押せます。');
     fillBtn.addEventListener('click', () => {
       const list = renderIssues();
       if (!inHand.checked) return opts.onError('「手元にあり、自分で発送します」にチェックを入れてください。');
@@ -208,6 +209,7 @@
       issuesEl,
       h('label', { class: 'confirm', for: 'inHand' }, inHand, h('span', null, 'この商品は手元にあり、自分で発送します')),
       fillBtn,
+      fillHint,
       h('p', { class: 'small muted' }, 'メルカリの出品画面（' + ad.sellUrl + '）を開いてから押してください。入っている欄は変えません。最後の『出品する』はご自身で押してください。'),
       h('div', { class: 'row' },
         h('button', { type: 'button', class: 'ghost', onclick: () => opts.onCopy(I.copyText(read(), ad.FIELDS), '全部の項目') }, '全部まとめてコピー'),
@@ -232,6 +234,7 @@
       setFillEnabled: (on) => {
         fillBtn.disabled = !on;
         fillBtn.title = on ? '' : 'メルカリの出品画面を開くと押せます';
+        fillHint.hidden = on;
       },
     };
   }

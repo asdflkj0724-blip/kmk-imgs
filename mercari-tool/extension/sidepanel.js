@@ -575,7 +575,11 @@ function selectTab(name) {
 }
 
 async function activeTab() {
-  const [tab] = await chrome.tabs.query({ active: true, lastFocusedWindow: true });
+  // Chrome の「分割表示」では、1つの窓に2つのページが並ぶ。メルカリの方を優先する
+  const tabs = await chrome.tabs.query({ lastFocusedWindow: true });
+  const shown = tabs.filter((t) => t.active || (t.highlighted && t.splitViewId !== undefined && t.splitViewId !== -1));
+  const isMercari = (t) => !!t.url && /^https:\/\/jp\.mercari\.com\//.test(t.url);
+  const tab = shown.find(isMercari) || tabs.find((t) => t.active) || null;
   state.tab = tab || null;
   return state.tab;
 }

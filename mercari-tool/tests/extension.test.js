@@ -114,6 +114,7 @@ test('拡張機能を読み込み、ログイン → 商品を選ぶ → 確認�
     assert.equal(await p.locator('#detail button', { hasText: '変更を保存する' }).count(), 0, 'スタッフには保存ボタンを出さない');
     const fill = p.locator('#detail button', { hasText: '出品画面に入力' });
     assert.equal(await fill.isDisabled(), true, '出品画面を開いていないときは押せない');
+    assert.match(await p.textContent('#detail'), /「商品の出品」の画面.*を開くと押せます/, '押せない理由を画面に出す');
 
     // 定型文を足し、文字数が数えられる
     await p.selectOption('#detail select[aria-label="定型文を説明文に足す"]', { label: '発送について' });
