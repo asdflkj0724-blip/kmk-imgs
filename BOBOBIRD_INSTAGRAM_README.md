@@ -4,8 +4,8 @@ BASE ショップ（https://bobobird.shopselect.net/）から**在庫のある�
 その商品の画像でリール動画を作って、**毎晩20:00（日本時間）に Instagram（@bobobird_jp）へ投稿**します。
 GitHub Actions で動くので、パソコンを開いていなくても投稿されます。
 
-> **現在の状態：自動投稿はまだ始まっていません。**
-> 下の「やること」を終えて手動テストで確認してから、安全スイッチを入れてください。
+> **現在の状態：毎晩20:00の自動投稿は動いています（2026-12-16 開始）。**
+> 止めたいときは、下の「止めるとき」を見てください。
 
 ---
 
@@ -69,14 +69,16 @@ GitHub Actions で動くので、パソコンを開いていなくても投稿�
 
 投稿には Meta（Facebook / Instagram）の「トークン（投稿用の鍵）」が必要です。いちばん手間の少ない方法は **A** です。
 
-### A. MAMC と同じ鍵を使う（おすすめ・5分）
+### A. MAMC と同じ鍵を使う（採用済み）
 MAMC の自動投稿で作った「システムユーザー」に、@bobobird_jp も使えるように追加するだけです。
 **新しい鍵の登録は不要**です（プログラムが自動で @bobobird_jp を探して投稿します。MAMC に投稿されることはありません）。
 
 1. @bobobird_jp が「**ビジネス**」または「**クリエイター**」アカウントで、BOBOBIRD の Facebookページと連携していることを確認
 2. https://business.facebook.com/settings を開く（MAMC と同じビジネスポートフォリオ）
-3. 左メニュー「ユーザー」→「システムユーザー」→ `mamc-auto-post` を選ぶ
-4. 「**アセットを割り当てる**」
+   ※ BOBOBIRD は別のビジネス（【SHOP】BOBOBIRD正規代理店）なので、先にそちらの「パートナー」から
+   mamc_jp（ID 1042736877793804）へ、ページと @bobobird_jp を貸し出しています（2026-12-16 済み）
+3. 左メニュー「ユーザー」→「システムユーザー」→ `mamcautopost01` を選ぶ
+4. 「・・・」→「**アセットを割り当てる**」（「トークンを取り消す」は押さないこと。MAMC も止まります）
    - 「ページ」→ BOBOBIRD の Facebookページ → **フルコントロール**
    - 「Instagramアカウント」→ @bobobird_jp → **フルコントロール**
 
@@ -94,12 +96,11 @@ Name：`BOBOBIRD_IG_ACCESS_TOKEN` として登録してください。
 3. もう一度「Run workflow」（「テスト実行」にチェックが入ったまま）→ Run
    → 終わったら画面下の「Artifacts」から**動画をダウンロード**して確認できます。ログに投稿文も出ます
 
-### 本番の開始
-1. 「Run workflow」→「テスト実行」の**チェックを外して** Run → 1本目が投稿されます
-2. https://github.com/asdflkj0724-blip/kmk-imgs/settings/variables/actions →「New repository variable」
-   - Name：`BOBOBIRD_IG_POSTING_ENABLED`　Value：`true`
+### 止めるとき
+https://github.com/asdflkj0724-blip/kmk-imgs/settings/variables/actions →「New repository variable」
+- Name：`BOBOBIRD_IG_POSTING_ENABLED`　Value：`false`
 
-これで毎晩20:00に自動投稿されます。止めたいときは値を `false` にしてください。
+再開するときは、この変数を削除するか、値を `true` にしてください。
 
 ---
 
@@ -110,7 +111,7 @@ Name：`BOBOBIRD_IG_ACCESS_TOKEN` として登録してください。
 | Secret（任意） | `BOBOBIRD_IG_ACCESS_TOKEN` | BOBOBIRD 専用のトークン。無ければ `MAMC_IG_ACCESS_TOKEN` を使う |
 | Secret（任意） | `BOBOBIRD_IG_USER_ID` | Instagram ビジネスアカウントID（未設定なら自動検出） |
 | Secret（任意） | `ANTHROPIC_API_KEY` | MAMC と共通。紹介文づくりに使用 |
-| Variable | `BOBOBIRD_IG_POSTING_ENABLED` | `true` で毎日の自動投稿を開始 |
+| Variable（任意） | `BOBOBIRD_IG_POSTING_ENABLED` | `false` で毎日の自動投稿を止める（未設定なら動く） |
 
 | ファイル | 内容 |
 |---|---|

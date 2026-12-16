@@ -51,12 +51,11 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 200
 
-    # ★自動投稿の安全スイッチ★
-    # 準備ができるまで、毎日の自動実行は動きません。開始するときは
-    # Settings > Secrets and variables > Actions > Variables で
-    # BOBOBIRD_IG_POSTING_ENABLED = true を追加してください。
-    # 手動実行（workflow_dispatch）は、この設定がなくてもテストできます。
-    if: ${{ github.event_name == 'workflow_dispatch' || vars.BOBOBIRD_IG_POSTING_ENABLED == 'true' }}
+    # ★自動投稿の停止スイッチ★（2026-12-16 ご依頼により毎日の自動投稿を開始）
+    # 止めたいときは Settings > Secrets and variables > Actions > Variables で
+    # BOBOBIRD_IG_POSTING_ENABLED = false を追加してください（true に戻すか削除すると再開）。
+    # 手動実行（workflow_dispatch）は、この設定に関係なく実行できます。
+    if: ${{ github.event_name == 'workflow_dispatch' || vars.BOBOBIRD_IG_POSTING_ENABLED != 'false' }}
 
     env:
       PYTHONUNBUFFERED: '1'   # ログをその場で出す（途中で止まったときも原因が分かるように）
