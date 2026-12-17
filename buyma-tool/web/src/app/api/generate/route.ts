@@ -17,6 +17,7 @@ import { supabaseAdmin } from '@/lib/supabase/admin';
 import { CURRENCY_LABELS, normalizeCurrency } from '@/lib/fx';
 import { usesShipping } from '@/lib/priceExpr';
 import { decideShipping, shippingLabel } from '@/lib/shipping';
+import { calculateMercariPrice, composeMercariDescription, fitMercariTitle, mercariPriceError, mercariShipping } from '@/lib/mercari';
 
 export const OPTIONS = preflight;
 export const maxDuration = 60;
@@ -130,6 +131,39 @@ export async function POST(req: Request) {
       : '仕入れ値がわかりません';
   }
 
+  // メルカリ用（同じ読み取り・同じ AI の結果から作る。仕入れて手元にある商品を出品する前提）
+  const mShip = mercariShipping(ship.jpy);
+  let mBreakdown = null;
+  let mPriceError: string | null = priceError;
+  if (currency && cny && fx) {
+    try {
+      const base = settingsFor(profile);
+      const s = priceExpr
+        ? { ...base, profitMode: 'expr' as const, priceExpr }
+        : addJpy === undefined
+          ? base
+          : { ...base, profitMode: 'fixed' as const, addJpy: Math.round(addJpy) };
+      mBreakdown = calculateMercariPrice(cny, fx.rate, s, ship.jpy, mShip.jpy);
+      mPriceError = mercariPriceError(mBreakdown.salePriceJpy);
+    } catch (e) {
+      mPriceError = (e as Error).message;
+    }
+  }
+  const mercariTitle = fitMercariTitle(autoFixText(fixZh(gen.mercariTitle || g.title), true).text);
+  const mercari = {
+    title: brand && !norm(mercariTitle).includes(norm(brand)) ? fitMercariTitle(`${brand} ${mercariTitle}`) : mercariTitle,
+    description: composeMercariDescription(g),
+    priceJpy: mBreakdown && !mPriceError ? mBreakdown.salePriceJpy : null,
+    breakdown: mBreakdown,
+    priceError: mPriceError,
+    priceWarning: mBreakdown?.warning || null,
+    category: fixZh(gen.mercariCategory || ''),
+    condition: '新品、未使用',
+    shippingMethod: mShip.method,
+    shippingJpy: mShip.jpy,
+    shippingKnown: mShip.known,
+  };
+
   const issues = checkListing({ title: g.title, description, sourceText: sourceText(product) });
   const fallbackCs = colorsAndSizes(product);
   const colors = g.colors.length ? g.colors.map((c) => c.ja) : fallbackCs.colors;
@@ -196,6 +230,7 @@ export async function POST(req: Request) {
       sizeNote: g.sizeNote ?? '',
       shippingMethod: profile.shipping_method ?? '',
       currency,
+      mercari,
     },
     allowance: { ...allowance, used: allowance.used + 1, remaining: Math.max(0, allowance.remaining - 1) },
   });
