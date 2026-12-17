@@ -146,3 +146,37 @@ do $$ begin
 exception when insufficient_privilege then null;
 end $$;
 reset role;
+
+-- ---- 「出品済み」の印（E＝スタッフ、A＝持ち主）
+set role authenticated;
+set request.jwt.claim.sub = '00000000-0000-0000-0000-00000000000e';
+do $$
+declare it uuid; lib uuid;
+begin
+  select id, library_id into it, lib from public.items limit 1;
+  insert into public.listed_marks (item_id, library_id) values (it, lib);
+  assert (select count(*) from public.listed_marks) = 1, 'スタッフは出品済みの印を付けられる';
+  begin
+    insert into public.listed_marks (item_id, library_id, user_id) values (it, lib, '00000000-0000-0000-0000-00000000000a');
+    raise exception 'ほかの人の名前で印を付けられてしまった';
+  exception when insufficient_privilege then null;
+  end;
+end $$;
+set request.jwt.claim.sub = '00000000-0000-0000-0000-00000000000a';
+do $$ begin
+  assert (select count(*) from public.listed_marks) = 1, '持ち主にも、スタッフの印が見える';
+  delete from public.listed_marks;
+  assert (select count(*) from public.listed_marks) = 1, '持ち主でも、ほかの人の印は外せない';
+end $$;
+set request.jwt.claim.sub = '00000000-0000-0000-0000-00000000000e';
+do $$ begin
+  delete from public.listed_marks;
+  assert (select count(*) from public.listed_marks) = 0, '自分の印は外せる';
+end $$;
+reset role;
+do $$ begin
+  insert into public.listed_marks (item_id, library_id, user_id)
+    select id, library_id, '00000000-0000-0000-0000-00000000000e' from public.items limit 1;
+  delete from public.items where id = (select item_id from public.listed_marks limit 1);
+  assert (select count(*) from public.listed_marks) = 0, '商品を消すと、印も消える';
+end $$;

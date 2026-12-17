@@ -18,6 +18,9 @@ const state = {
   libraries: [],
   library: null, // { library_id, name, role, owner_email }
   items: [],
+  marks: {}, // item_id → [{ user_id, listed_at }]（出品済みの印）
+  marksReady: true, // 出品済みの印の表がある（0003_listed.sql を実行済み）
+  pendingListed: null, // 出品画面に入れた商品 { item, tabId }（出品したか聞くため）
   thumbs: {}, // path → 一時的に見られるURL
   templates: [],
   platform: 'mercari',
@@ -187,8 +190,15 @@ async function onLibraryChanged() {
 
 async function loadItems() {
   if (!state.library) return;
-  const [items, libs] = await Promise.all([lib.listItems(state.library.library_id), lib.myLibraries().catch(() => null)]);
+  const [items, libs, marks] = await Promise.all([
+    lib.listItems(state.library.library_id),
+    lib.myLibraries().catch(() => null),
+    lib.listedMarks(state.library.library_id).catch(() => null),
+  ]);
   state.items = items;
+  state.marksReady = !!marks;
+  state.marks = {};
+  for (const m of marks || []) (state.marks[m.item_id] = state.marks[m.item_id] || []).push(m);
   // 登録した数と上限（数はデータベースで数えたもの）
   const fresh = libs && libs.find((l) => l.library_id === state.library.library_id);
   if (fresh) Object.assign(state.library, { item_count: fresh.item_count, max_items: fresh.max_items });
@@ -229,7 +239,9 @@ function renderList() {
   const box = $('itemList');
   box.textContent = '';
   const q = $('search').value;
-  const list = state.items.filter((x) => I.matches(x, q));
+  $('hideListedBox').hidden = !state.marksReady;
+  const hide = state.marksReady && $('hideListed').checked;
+  const list = state.items.filter((x) => I.matches(x, q) && !(hide && listedOf(x.id).length));
   if (!state.items.length) {
     box.append(
       h('p', { class: 'small muted' }, isOwner() ? 'まだ商品がありません。「登録」タブから登録してください。' : 'まだ商品がありません。持ち主が登録するのを待ってください。')
@@ -239,12 +251,14 @@ function renderList() {
   if (!list.length) box.append(h('p', { class: 'small muted' }, '見つかりませんでした'));
   for (const it of list) {
     const thumb = it.imagePaths[0] && state.thumbs[it.imagePaths[0]];
+    const done = listedOf(it.id);
+    const badge = done.length ? h('span', { class: 'badge-listed', title: listedText(done) }, '済') : null;
     box.append(
       h(
         'div',
-        { class: 'card', tabindex: '0', role: 'button', onclick: () => openDetail(it), onkeydown: (e) => e.key === 'Enter' && openDetail(it) },
+        { class: done.length ? 'card listed' : 'card', tabindex: '0', role: 'button', onclick: () => openDetail(it), onkeydown: (e) => e.key === 'Enter' && openDetail(it) },
         thumb ? h('img', { src: thumb, alt: '' }) : h('div', { class: 'thumb-empty' }),
-        h('div', null, h('div', { class: 't' }, it.title || '（商品名なし）'), h('div', { class: 'p' }, `${yen(it.price)}・写真${it.imagePaths.length}枚`))
+        h('div', null, h('div', { class: 't' }, badge, it.title || '（商品名なし）'), h('div', { class: 'p' }, `${yen(it.price)}・写真${it.imagePaths.length}枚`))
       )
     );
   }
@@ -284,6 +298,7 @@ async function openDetail(item) {
   }
   $('itemList').hidden = true;
   $('search').hidden = true;
+  $('hideListedBox').hidden = true;
   const box = $('detail');
   box.hidden = false;
   box.textContent = '';
@@ -299,7 +314,9 @@ async function openDetail(item) {
       )
     );
   const form = h('div');
-  box.append(...head, form);
+  const listedBox = h('div', { id: 'listedBox', class: 'listed-box' });
+  box.append(...head, listedBox, form);
+  renderListedBox(item);
   state.editor = FrimaEditor.createEditor({
     container: form,
     adapter: adapter(),
@@ -332,11 +349,74 @@ async function openDetail(item) {
   refreshContext();
 }
 
+// ---------------------------------------------------------------- 出品済みの印
+const listedOf = (itemId) => state.marks[itemId] || [];
+const mdDate = (iso) => {
+  const d = new Date(iso);
+  return `${d.getMonth() + 1}月${d.getDate()}日`;
+};
+const whoName = (userId) => (state.session && userId === state.session.userId ? 'あなた' : isOwner() ? 'スタッフ' : '持ち主');
+function listedText(marks) {
+  return marks.map((m) => `${mdDate(m.listed_at)}に${whoName(m.user_id)}が出品済み`).join('・');
+}
+async function setListed(item, on) {
+  await busy(null, '', async () => {
+    if (on) await lib.markListed(state.library.library_id, item.id);
+    else await lib.unmarkListed(item.id);
+    await loadItems();
+    setStatus(on ? `「${item.title}」を出品済みにしました。` : `「${item.title}」の出品済みを外しました。`, 'ok');
+    if (state.editor && $('listedBox')) renderListedBox(item);
+  });
+}
+function renderListedBox(item) {
+  const box = $('listedBox');
+  if (!box) return;
+  box.textContent = '';
+  if (!state.marksReady) {
+    box.hidden = !isOwner();
+    box.append(h('p', { class: 'small' }, '「出品済み」の印を使うには、Supabase で 0003_listed.sql を実行してください（手順書の「8.」）。'));
+    return;
+  }
+  box.hidden = false;
+  const marks = listedOf(item.id);
+  const mine = marks.some((m) => state.session && m.user_id === state.session.userId);
+  if (marks.length) box.append(h('p', null, h('span', { class: 'badge-listed' }, '済'), listedText(marks)));
+  else box.append(h('p', { class: 'small' }, 'まだ出品していません。メルカリで「出品する」を押したら、下のボタンを押してください。'));
+  box.append(
+    mine
+      ? h('button', { type: 'button', class: 'ghost', onclick: () => setListed(item, false) }, '出品済みを外す（まちがえたとき）')
+      : h('button', { type: 'button', onclick: () => setListed(item, true) }, '出品した（出品済みにする）')
+  );
+}
+// 出品画面に入れたあと、そのタブがメルカリの出品の画面（/sell/…）から離れたら「出品しましたか？」と聞く
+function watchListed(tabId, url) {
+  const p = state.pendingListed;
+  if (!p || p.tabId !== tabId || !url) return;
+  let u;
+  try {
+    u = new URL(url);
+  } catch (e) {
+    return;
+  }
+  if (u.hostname === 'jp.mercari.com' && u.pathname.startsWith('/sell/')) return; // まだ出品の画面（カテゴリーを選ぶ画面なども含む）
+  state.pendingListed = null;
+  if (listedOf(p.item.id).some((m) => state.session && m.user_id === state.session.userId)) return;
+  const box = $('listedAsk');
+  box.textContent = '';
+  box.append(
+    h('p', null, `「${p.item.title}」を出品しましたか？`),
+    h('button', { type: 'button', onclick: () => ((box.hidden = true), setListed(p.item, true)) }, '出品した（出品済みにする）'),
+    h('button', { type: 'button', class: 'ghost', onclick: () => (box.hidden = true) }, 'まだ・出品していない')
+  );
+  box.hidden = false;
+}
+
 function closeDetail() {
   $('detail').hidden = true;
   $('detail').textContent = '';
   $('itemList').hidden = false;
   $('search').hidden = false;
+  $('hideListedBox').hidden = !state.marksReady;
   state.editor = null;
   refreshContext();
 }
@@ -375,6 +455,10 @@ async function fillSellPage(item, imgs, btn) {
     if (r.skipped.length) lines.push('入っていたので変えていません：' + r.skipped.join('・'));
     if (r.manual.length) lines.push('手で選んでください：\n' + r.manual.map((m) => '・' + m).join('\n'));
     lines.push('内容を確かめて、『出品する』はご自身で押してください。');
+    if (state.marksReady) {
+      lines.push('出品したら、この商品の「出品した（出品済みにする）」を押してください。');
+      state.pendingListed = { item: { id: item.id, title: item.title }, tabId: tab.id };
+    }
     setStatus(lines.join('\n'), r.filled.length ? 'ok' : 'err');
   });
 }
@@ -673,12 +757,14 @@ $('library').addEventListener('change', async (e) => {
   await busy(null, '', onLibraryChanged);
 });
 $('search').addEventListener('input', renderList);
+$('hideListed').addEventListener('change', renderList);
 for (const b of document.querySelectorAll('#tabs button')) b.addEventListener('click', () => selectTab(b.dataset.tab));
 $('readPage').addEventListener('click', readPage);
 $('addTemplate').addEventListener('click', addTemplate);
 
 chrome.tabs.onActivated.addListener(() => refreshContext());
 chrome.tabs.onUpdated.addListener((id, info) => {
+  if (info.url) watchListed(id, info.url);
   if (info.url || info.status === 'complete') refreshContext();
 });
 chrome.storage.onChanged.addListener((changes) => {

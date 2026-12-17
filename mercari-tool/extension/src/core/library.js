@@ -92,6 +92,22 @@
     }
     const deleteTemplate = (id) => db.remove('templates', { id: `eq.${id}` });
 
+    // ---- 出品済みの印（だれが・いつ出品したか。同じライブラリの全員に見える） ----
+    async function listedMarks(libraryId) {
+      return (await db.select('listed_marks', { select: 'item_id,user_id,listed_at', library_id: `eq.${libraryId}`, limit: 20000 })) || [];
+    }
+    async function markListed(libraryId, itemId) {
+      try {
+        await db.insert('listed_marks', [{ item_id: itemId, library_id: libraryId }]);
+      } catch (e) {
+        if (!(e && e.status === 409)) throw e; // もう付いている
+      }
+    }
+    async function unmarkListed(itemId) {
+      const session = await supa.getSession();
+      await db.remove('listed_marks', { item_id: `eq.${itemId}`, user_id: `eq.${session.userId}` });
+    }
+
     return {
       myLibraries,
       listItems,
@@ -103,6 +119,9 @@
       templates,
       addTemplate,
       deleteTemplate,
+      listedMarks,
+      markListed,
+      unmarkListed,
     };
   }
 

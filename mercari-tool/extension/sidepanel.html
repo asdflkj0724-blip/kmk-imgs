@@ -51,6 +51,9 @@
     <!-- 今開いているページに合わせた案内 -->
     <div id="context" class="context" hidden></div>
 
+    <!-- 出品画面から離れたときに「出品しましたか？」と聞く -->
+    <div id="listedAsk" class="context ask" hidden></div>
+
     <nav id="tabs" class="tabs" role="tablist">
       <button role="tab" data-tab="items" aria-selected="true">商品</button>
       <button role="tab" data-tab="register">登録</button>
@@ -60,6 +63,7 @@
 
     <div id="tab-items" class="tab">
       <input type="search" id="search" placeholder="商品名・ブランドなどで探す" aria-label="商品を探す">
+      <label class="confirm" id="hideListedBox"><input type="checkbox" id="hideListed"> <span>出品済みの商品を隠す</span></label>
       <div class="item-count" data-count></div>
       <div id="itemList" class="list"></div>
       <div id="detail" hidden></div>

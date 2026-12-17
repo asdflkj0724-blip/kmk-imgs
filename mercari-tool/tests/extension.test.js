@@ -10,7 +10,7 @@ const EXT = path.join(__dirname, '../extension');
 const SUPA = 'https://test-project.supabase.co';
 const LIB = '11111111-1111-1111-1111-111111111111';
 
-function mockSupabase(ctx, role, log, maxItems = 300) {
+function mockSupabase(ctx, role, log, maxItems = 300, marks = null) {
   const json = (r, status, body) => r.fulfill({ status, contentType: 'application/json', headers: { 'access-control-allow-origin': '*' }, body: JSON.stringify(body) });
   return ctx.route(`${SUPA}/**`, async (r) => {
     const req = r.request();
@@ -32,6 +32,19 @@ function mockSupabase(ctx, role, log, maxItems = 300) {
       return json(r, 200, [{ user_id: 'u-owner', role: 'owner', created_at: '2026-12-01T00:00:00Z' }, { user_id: 'u-staff', role: 'staff', created_at: '2026-12-05T00:00:00Z' }]);
     if (u.pathname === '/rest/v1/profiles')
       return json(r, 200, [{ id: 'u-owner', email: 'owner@example.com' }, { id: 'u-staff', email: 'staff1@example.com' }]);
+    if (u.pathname === '/rest/v1/listed_marks') {
+      if (!marks) return json(r, 404, { code: '42P01', message: 'relation "public.listed_marks" does not exist' });
+      if (req.method() === 'POST') {
+        const [row] = JSON.parse(req.postData());
+        marks.push({ item_id: row.item_id, user_id: 'u-friend', listed_at: '2026-12-17T03:00:00Z' });
+        return json(r, 201, [row]);
+      }
+      if (req.method() === 'DELETE') {
+        marks.splice(0, marks.length);
+        return r.fulfill({ status: 204, headers: { 'access-control-allow-origin': '*' } });
+      }
+      return json(r, 200, marks);
+    }
     if (u.pathname === '/rest/v1/templates') return json(r, 200, [{ id: 't1', name: '発送について', body: '2日以内に発送します。' }]);
     return json(r, 404, { message: 'not mocked' });
   });
@@ -203,3 +216,63 @@ test('持ち主には「登録」「スタッフ」の管理と、保存・削�
   }
 });
 
+
+test('出品済みの印：付ける・一覧に「済」・隠す・出品画面から離れたら聞く・外す', async () => {
+  const { ctx, id, close } = await launch();
+  const log = [];
+  const marks = [{ item_id: 'i2', user_id: 'u-owner', listed_at: '2026-12-16T03:00:00Z' }];
+  try {
+    await mockSupabase(ctx, 'staff', log, 300, marks);
+    const p = await ctx.newPage();
+    const errors = [];
+    p.on('pageerror', (e) => errors.push(e.message));
+    await p.goto(`chrome-extension://${id}/options.html`);
+    await p.evaluate(
+      ([url]) => chrome.storage.local.set({
+        settings: { supabaseUrl: url, supabaseAnonKey: 'eyJhbGciOiJIUzI1NiJ9.test-anon-key', platform: 'mercari' },
+        session: { accessToken: 'A', refreshToken: 'R', expiresAt: Math.floor(Date.now() / 1000) + 3600, userId: 'u-friend', email: 'friend@example.com' },
+      }),
+      [SUPA]
+    );
+    await p.goto(`chrome-extension://${id}/sidepanel.html`);
+    await p.waitForSelector('#main:not([hidden]) .card');
+    // ほかの人（持ち主）が出品済みにした商品に「済」が付く
+    const denim = p.locator('.card', { hasText: 'デニム' });
+    assert.equal(await denim.locator('.badge-listed').count(), 1);
+    assert.match(await denim.locator('.badge-listed').getAttribute('title'), /12月16日に持ち主が出品済み/);
+    assert.equal(await p.locator('.card', { hasText: 'ウール' }).locator('.badge-listed').count(), 0);
+
+    // 商品を開いて「出品した」を押す
+    await p.locator('.card', { hasText: 'ウール' }).click();
+    await p.waitForSelector('#listedBox button');
+    assert.match(await p.textContent('#listedBox'), /まだ出品していません/);
+    await p.click('#listedBox button');
+    await p.waitForFunction(() => /あなたが出品済み/.test(document.getElementById('listedBox').textContent));
+    assert.equal(await p.textContent('#listedBox button'), '出品済みを外す（まちがえたとき）');
+    await p.click('a.back');
+    assert.equal(await p.locator('.card .badge-listed').count(), 2);
+    // 出品済みを隠す
+    await p.check('#hideListed');
+    assert.equal(await p.locator('.card').count(), 0);
+    await p.uncheck('#hideListed');
+
+    // 出品画面に入れたタブが、出品の画面（/sell/…）から離れたら「出品しましたか？」と聞く
+    await p.locator('.card', { hasText: 'ウール' }).click();
+    await p.waitForSelector('#listedBox button');
+    await p.click('#listedBox button'); // 外す
+    await p.waitForFunction(() => /まだ出品していません/.test(document.getElementById('listedBox').textContent));
+    await p.evaluate(() => {
+      state.pendingListed = { item: { id: 'i1', title: 'ウール ニット セーター グレー' }, tabId: 77 };
+      watchListed(77, 'https://jp.mercari.com/sell/categories'); // カテゴリーを選ぶ画面：まだ聞かない
+    });
+    assert.equal(await p.isHidden('#listedAsk'), true);
+    await p.evaluate(() => watchListed(77, 'https://jp.mercari.com/item/m12345678901'));
+    assert.match(await p.textContent('#listedAsk'), /ウール ニット セーター グレー」を出品しましたか？/);
+    await p.click('#listedAsk button:first-of-type');
+    await p.waitForFunction(() => /あなたが出品済み/.test(document.getElementById('listedBox').textContent));
+    assert.equal(marks.filter((m) => m.item_id === 'i1').length, 1);
+    assert.deepEqual(errors, []);
+  } finally {
+    await close();
+  }
+});
