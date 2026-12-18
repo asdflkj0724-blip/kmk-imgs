@@ -30,6 +30,14 @@
 
   <button id="extract">この商品の情報を取る</button>
 
+  <!-- タオバオ・天猫の商品ページを開いているときだけ出す -->
+  <section id="stockBox" hidden>
+    <h2>在庫チェック</h2>
+    <button id="stockCheck" class="ghost">在庫チェック</button>
+    <p class="small muted">開いているページの中身から、色・サイズごとの在庫を読みます。タオバオに追加でアクセスしたり、ボタンを押したりはしません。日本語に翻訳したままで大丈夫です。</p>
+    <div id="stockResult"></div>
+  </section>
+
   <!-- 1. 読み取った内容の確認・修正（AI の抜き出しはたまに間違えるため） -->
   <section id="confirm" hidden>
     <h2>読み取った内容（仕入れ先の言葉のまま）</h2>
@@ -99,6 +107,7 @@
   <script src="src/image-text.js"></script>
   <script src="src/page-reader.js"></script>
   <script src="src/product-form.js"></script>
+  <script src="src/stock-reader.js"></script>
   <script src="popup.js"></script>
 </body>
 </html>

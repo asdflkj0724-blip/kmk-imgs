@@ -11,6 +11,7 @@ const NAV = [
   { href: '/dashboard/listings', label: '出品履歴' },
   { href: '/dashboard/templates', label: 'テンプレート' },
   { href: '/dashboard/settings', label: '設定' },
+  { href: '/dashboard/stock', label: '在庫チェック' },
   { href: '/dashboard/buyma', label: 'BUYMA連携' },
   { href: '/dashboard/billing', label: 'プラン・お支払い' },
 ];

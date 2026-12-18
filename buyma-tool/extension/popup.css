@@ -62,3 +62,12 @@ button.copy { margin: 0; padding: 4px 8px; font-size: 12px; background: #fff; co
 .shiprow { display: flex; align-items: flex-start; gap: 4px; }
 .shiprow .shipopt { flex: 1; margin: 2px 0; font-weight: normal; }
 button.shipdel { margin: 0; padding: 0 6px; font-size: 12px; line-height: 18px; background: #fff; color: #999; border: 1px solid #ccc; flex: none; }
+
+/* 在庫チェック */
+.stock-warn { background: #fff7d6; color: #5a4500; border: 1px solid #f0d36b; border-radius: 6px; padding: 6px 8px; margin: 6px 0; }
+.stock-warn ul, .stock-problems { margin: 4px 0; padding-left: 18px; }
+.stock-problems { color: #b42318; }
+table.stock { border-collapse: collapse; width: 100%; margin: 6px 0; font-size: 12px; }
+table.stock th, table.stock td { border-bottom: 1px solid #eee; padding: 3px 4px; text-align: left; }
+.st-available { color: #1c7c4a; font-weight: 600; }
+.st-out { color: #b42318; font-weight: 600; }

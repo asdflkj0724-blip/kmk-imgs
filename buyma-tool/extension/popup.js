@@ -1117,12 +1117,14 @@ async function followActiveTab() {
   tab = t;
   product = null;
   listing = null;
-  for (const id of ['buymaBox', 'confirm', 'listing', 'tools']) $(id).hidden = true;
+  for (const id of ['buymaBox', 'confirm', 'listing', 'tools', 'stockBox']) $(id).hidden = true;
+  $('stockResult').replaceChildren();
   $('extract').hidden = false;
   await showTabContent();
 }
 async function showTabContent() {
   if (tab && PF.isBuymaUrl(tab.url)) await showBuymaBox();
+  $('stockBox').hidden = !(tab && SR.detectSource(tab.url));
   await loadState();
   if (product) {
     renderForm(product);
@@ -1136,6 +1138,139 @@ chrome.tabs.onUpdated.addListener((id, info) => {
   else if (info.status === 'complete' && (!tab || id !== tab.id)) followActiveTab();
 });
 if (chrome.windows && chrome.windows.onFocusChanged) chrome.windows.onFocusChanged.addListener(() => followActiveTab());
+
+// ---- 在庫チェック（タオバオ・天猫）----
+// 守ること：あなたが開いたページの中身を読むだけ。タオバオへの追加アクセス・自動クリック・自動巡回はしない。
+// BUYMA への反映はここではしない（次の段階で、BUYMA の公式 API からまとめて送る）。
+const SR = BuymaStockReader;
+const STOCK_STATUS = { available: '買付可', out: '在庫なし' };
+const STOCK_REASON = {
+  in_stock: '在庫あり',
+  sold_out: '売り切れ',
+  preorder: '予約販売',
+  unknown: '判断できない',
+  no_sku: 'タオバオにない組み合わせ',
+};
+
+/** 開いているページから在庫を読む（script に元データがなければ、ページの変数から写して読む） */
+async function readStockFromTab() {
+  const target = { tabId: tab.id };
+  await chrome.scripting.executeScript({ target, files: ['src/stock-reader.js'] });
+  const run = async (extra) =>
+    (await chrome.scripting.executeScript({ target, func: (t) => BuymaStockReader.readStock(document, location.href, t), args: [extra] }))[0].result;
+  let read = await run([]);
+  if (read && !read.ok && read.reason === 'no_data') {
+    const [{ result: text }] = await chrome.scripting.executeScript({ target, world: 'MAIN', func: SR.pageDataText });
+    if (text) read = await run([text]);
+  }
+  return read;
+}
+
+function openDashboard(url) {
+  if (url) chrome.tabs.create({ url });
+}
+
+function renderStockResult(r, stock) {
+  const box = $('stockResult');
+  box.replaceChildren();
+  if (!r.registered) {
+    box.append(el('p', { className: 'small' }, `この商品（色・サイズの組み合わせ ${stock.skus.length} 個）は、まだ在庫チェックに登録されていません。`));
+    const b = el('button', {}, '在庫チェックに登録');
+    b.addEventListener('click', () => stockCheck(true));
+    box.append(b);
+    return;
+  }
+  const edit = el('button', { className: 'ghost' }, '対応表を開く（管理画面）');
+  edit.addEventListener('click', () => openDashboard(r.editUrl));
+  if (r.added > 0) box.append(el('p', { className: 'stock-warn' }, `新しい色・サイズが ${r.added} 個見つかりました。対応表で BUYMA での名前を入れてください（入れるまでは BUYMA に送りません）。`));
+  if (r.problems && r.problems.length) {
+    box.append(el('p', { className: 'small' }, 'BUYMA に送る在庫を作るには、管理画面で対応表を仕上げてください：'));
+    const ul = el('ul', { className: 'stock-problems small' });
+    for (const p of r.problems) ul.append(el('li', {}, p));
+    box.append(ul, edit);
+    return;
+  }
+  if (r.notices && r.notices.length) {
+    const w = el('div', { className: 'stock-warn small' });
+    w.append(el('b', {}, 'お知らせ：次の組み合わせは在庫なしにします'));
+    const ul = el('ul');
+    for (const n of r.notices) ul.append(el('li', {}, `${n.label}：${n.kind === 'preorder' ? '予約販売のため' : '判断できないため'}`));
+    w.append(ul);
+    box.append(w);
+  }
+  const changes = r.changes || [];
+  if (!changes.length) {
+    box.append(el('p', { className: 'ready' }, '✓ 前回 BUYMA に送った在庫から、変わったところはありません'));
+  } else {
+    box.append(
+      el(
+        'p',
+        { className: 'small' },
+        r.firstTime
+          ? `まだ BUYMA に送ったことがないため、全部の組み合わせ（${changes.length} 個）を出しています。`
+          : `前回から変わったところが ${changes.length} 個あります。`
+      )
+    );
+    const table = el('table', { className: 'stock' });
+    const head = el('tr');
+    for (const h of ['色', 'サイズ', '前回', '今回', '理由']) head.append(el('th', {}, h));
+    table.append(head);
+    for (const c of changes) {
+      const tr = el('tr');
+      tr.append(
+        el('td', {}, c.color),
+        el('td', {}, c.size),
+        el('td', {}, c.from ? STOCK_STATUS[c.from] : '—'),
+        el('td', { className: 'st-' + c.to }, STOCK_STATUS[c.to] || c.to),
+        el('td', {}, STOCK_REASON[c.reason] || c.reason)
+      );
+      table.append(tr);
+    }
+    box.append(table);
+    box.append(el('p', { className: 'small muted' }, 'BUYMA への反映（公式 API でまとめて送る）は、次の段階で作ります。今はまだ BUYMA には何も送っていません。'));
+  }
+  box.append(edit);
+}
+
+async function stockCheck(register) {
+  if (!requireActive()) return;
+  if (!tab || !SR.detectSource(tab.url)) return setStatus('タオバオか天猫の商品ページを開いてから押してください', 'error');
+  if (!(await ensureSiteAccess(tab))) return setStatus('このサイトを読む許可がないため、読み取れませんでした', 'error');
+  const btn = $('stockCheck');
+  begin(btn, '読み取り中…', register ? '在庫チェックに登録しています…' : '在庫を読み取っています…');
+  try {
+    let read;
+    try {
+      read = await readStockFromTab();
+    } catch (e) {
+      throw new Error('このページは読み取れませんでした。ページを開き直してから、もう一度押してください');
+    }
+    if (!read || !read.ok) {
+      throw new Error(
+        read && read.reason === 'no_data'
+          ? 'このページから在庫の情報が見つかりませんでした。ページを開き直す（F5）か、ログインしてから、もう一度押してください'
+          : 'タオバオか天猫の商品ページを開いてから押してください'
+      );
+    }
+    const { ok, reason, ...stock } = read;
+    if (!stock.skus.length) throw new Error('この商品には色・サイズの組み合わせがありません（在庫チェックは色・サイズのある商品が対象です）');
+    const r = await api.stockCheck(stock, register);
+    renderStockResult(r, stock);
+    if (register && r.registered) openDashboard(r.editUrl);
+    finish(
+      btn,
+      true,
+      !r.registered
+        ? '在庫を読み取りました。この商品はまだ登録されていません'
+        : register
+          ? '✓ 登録しました。管理画面で BUYMA の色・サイズとの対応を決めてください'
+          : '✓ 在庫を読み取りました'
+    );
+  } catch (e) {
+    finish(btn, false, e.message || String(e));
+  }
+}
+$('stockCheck').addEventListener('click', () => stockCheck(false));
 
 // ---- はじめに ----
 async function init() {
