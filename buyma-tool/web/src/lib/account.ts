@@ -32,7 +32,49 @@ export async function getProfile(userId: string): Promise<Profile> {
   return data as Profile;
 }
 
+// ---- 運営者（期限・件数の制限なしで使える人） ----
+/**
+ * Vercel の環境変数 OWNER_EMAILS に書いたメールアドレス（カンマ区切り）のアカウントは、
+ * お試しの期限・件数、プランの上限に関係なく使える。AI の費用は使った分だけかかる。
+ */
+export function ownerEmails(env: string | undefined = process.env.OWNER_EMAILS): string[] {
+  return String(env || '')
+    .split(/[,\s]+/)
+    .map((e) => e.trim().toLowerCase())
+    .filter((e) => e.includes('@'));
+}
+
+export function isOwnerEmail(email: string | null | undefined, env?: string): boolean {
+  const e = String(email || '').trim().toLowerCase();
+  return !!e && ownerEmails(env).includes(e);
+}
+
+/** 確認済みのメールアドレスのときだけ運営者とみなす（同じアドレスで勝手に登録されても使えないように） */
+const confirmedOwner = new Map<string, boolean>();
+export async function isOwner(profile: Profile): Promise<boolean> {
+  if (!isOwnerEmail(profile.email)) return false;
+  const hit = confirmedOwner.get(profile.id);
+  if (hit !== undefined) return hit;
+  const { data } = await supabaseAdmin().auth.admin.getUserById(profile.id);
+  const ok = !!(data?.user?.email_confirmed_at && isOwnerEmail(data.user.email));
+  confirmedOwner.set(profile.id, ok);
+  return ok;
+}
+
+/** 運営者の「無制限」の表示用（件数は今月の分を数える） */
+export const OWNER_LIMIT = 999_999;
+
 export async function getAllowance(profile: Profile, now = new Date()): Promise<Allowance> {
+  if (await isOwner(profile)) {
+    const { count } = await supabaseAdmin()
+      .from('usage_events')
+      .select('id', { count: 'exact', head: true })
+      .eq('user_id', profile.id)
+      .eq('kind', 'generate')
+      .gte('created_at', jstMonthStart(now));
+    const used = count ?? 0;
+    return { allowed: true, limit: OWNER_LIMIT, used, remaining: OWNER_LIMIT - used, periodStart: jstMonthStart(now), unlimited: true };
+  }
   const paid = isPaidPlan(profile.plan) && ['active', 'trialing'].includes(profile.subscription_status || '');
   let q = supabaseAdmin()
     .from('usage_events')
@@ -54,11 +96,13 @@ export async function getAllowance(profile: Profile, now = new Date()): Promise<
   );
 }
 
-export function accountActive(profile: Profile, now = new Date()): boolean {
+export async function accountActive(profile: Profile, now = new Date()): Promise<boolean> {
+  if (await isOwner(profile)) return true;
   return isAccountActive({ plan: profile.plan, subscriptionStatus: profile.subscription_status, trialEndsAt: profile.trial_ends_at }, now);
 }
 
 export function planName(profile: Profile): string {
+  if (isOwnerEmail(profile.email)) return '運営者（無制限）';
   return isPaidPlan(profile.plan) ? PLANS[profile.plan].name : '無料お試し';
 }
 

@@ -19,7 +19,9 @@ export default async function BillingPage({ searchParams }: { searchParams: Prom
         <div className="muted small">今のプラン</div>
         <div className="stat">{planName(profile)}</div>
         <p className="small">
-          {profile.plan === 'trial'
+          {allowance.unlimited
+            ? `運営者のアカウントです。期限・件数の制限なしで使えます（今月 ${allowance.used} 件）`
+            : profile.plan === 'trial'
             ? `お試し：${allowance.used} / ${TRIAL_LIMIT} 件${profile.trial_ends_at ? `、${profile.trial_ends_at.slice(0, 10)} まで` : ''}`
             : `今月 ${allowance.used} / ${allowance.limit} 件${profile.current_period_end ? `・次回の更新 ${profile.current_period_end.slice(0, 10)}` : ''}${profile.billing_interval === 'year' ? '（年払い）' : ''}`}
         </p>

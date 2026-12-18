@@ -16,6 +16,8 @@ export interface Allowance {
   remaining: number;
   reason?: string;
   periodStart: string;
+  /** 運営者：期限・件数の制限なし */
+  unlimited?: boolean;
 }
 
 /** 日本時間の今月1日 0:00 を UTC の ISO 文字列で返す */

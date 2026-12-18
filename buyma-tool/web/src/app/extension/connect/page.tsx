@@ -13,7 +13,7 @@ export default async function ConnectPage() {
   const { data } = await (await supabaseServer()).auth.getUser();
   if (!data.user) redirect('/login?next=/extension/connect');
   // 購入者（またはお試し中の人）にだけ、拡張機能へログイン情報を渡す
-  const active = accountActive(await getProfile(data.user.id));
+  const active = await accountActive(await getProfile(data.user.id));
   return (
     <main className="container" style={{ maxWidth: 560, padding: '48px 16px' }}>
       <h1>拡張機能とつなぐ</h1>

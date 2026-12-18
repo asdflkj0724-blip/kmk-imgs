@@ -93,7 +93,8 @@ async function loadAccount() {
     // ログインの確認が終わる前にボタンを押したときの、古いお知らせを消す
     if (accountActive && $('status').textContent === inactiveMessage) setStatus('');
     if (!accountActive) inactiveMessage = me.inactiveReason || inactiveMessage;
-    $('account').textContent = `${me.email}｜${me.planName || me.plan}｜残り ${a.remaining ?? '-'} / ${a.limit ?? '-'} 件` + (a.reason ? `（${a.reason}）` : '');
+    $('account').textContent =
+      `${me.email}｜${me.planName || me.plan}｜` + (a.unlimited ? `今月 ${a.used ?? 0} 件（無制限）` : `残り ${a.remaining ?? '-'} / ${a.limit ?? '-'} 件`) + (a.reason ? `（${a.reason}）` : '');
     $('generate').disabled = a.allowed === false;
     const sel = $('template');
     sel.replaceChildren(el('option', { value: '' }, '（いつも使うテンプレート）'));
