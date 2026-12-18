@@ -1359,9 +1359,34 @@ function openDashboard(url) {
   if (url) chrome.tabs.create({ url });
 }
 
+const jst = (iso) => new Date(iso).toLocaleString('ja-JP', { timeZone: 'Asia/Tokyo', month: 'numeric', day: 'numeric', hour: '2-digit', minute: '2-digit' });
+const jstDay = (iso) => new Date(iso).toLocaleDateString('ja-JP', { timeZone: 'Asia/Tokyo' });
+
+/** どの商品を、いつチェックしたかを、結果のいちばん上に出す */
+function stockHeader(r, stock) {
+  const p = r.product || {};
+  const card = el('div', { className: 'stock-head' });
+  if (p.image) card.append(el('img', { src: p.image, alt: '', referrerPolicy: 'no-referrer' }));
+  const info = el('div');
+  info.append(el('b', {}, p.title || stock.title || '（名前なし）'));
+  info.append(el('div', { className: 'small muted' }, `${stock.source === 'tmall' ? '天猫' : 'タオバオ'}・商品番号 ${stock.itemId}`));
+  if (p.checkedAt) info.append(el('div', { className: 'small' }, `チェックした日時：${jst(p.checkedAt)}`));
+  if (p.prevCheckedAt) {
+    const same = jstDay(p.prevCheckedAt) === jstDay(p.checkedAt || new Date().toISOString());
+    info.append(
+      el('div', { className: same ? 'small stock-again' : 'small muted' }, same ? `この商品は今日すでにチェック済みでした（${jst(p.prevCheckedAt)}）` : `前回のチェック：${jst(p.prevCheckedAt)}`)
+    );
+  } else if (r.registered) {
+    info.append(el('div', { className: 'small muted' }, '今回が初めてのチェックです'));
+  }
+  if (r.summary) info.append(el('div', { className: 'small' }, `組み合わせ ${r.summary.combos} 個を読み取り → BUYMA：買付可 ${r.summary.available}・在庫なし ${r.summary.out}`));
+  card.append(info);
+  return card;
+}
+
 function renderStockResult(r, stock) {
   const box = $('stockResult');
-  box.replaceChildren();
+  box.replaceChildren(stockHeader(r, stock));
   if (!r.registered) {
     box.append(el('p', { className: 'small' }, `この商品（色・サイズの組み合わせ ${stock.skus.length} 個）は、まだ在庫チェックに登録されていません。`));
     const b = el('button', {}, '在庫チェックに登録');

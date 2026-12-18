@@ -71,3 +71,6 @@ table.stock { border-collapse: collapse; width: 100%; margin: 6px 0; font-size: 
 table.stock th, table.stock td { border-bottom: 1px solid #eee; padding: 3px 4px; text-align: left; }
 .st-available { color: #1c7c4a; font-weight: 600; }
 .st-out { color: #b42318; font-weight: 600; }
+.stock-head { display: flex; gap: 8px; align-items: flex-start; border: 2px solid #c33; border-radius: 6px; padding: 8px; margin: 8px 0; background: #fff; }
+.stock-head img { width: 64px; height: 64px; object-fit: cover; border-radius: 4px; flex: none; }
+.stock-again { color: #b45309; font-weight: 600; }

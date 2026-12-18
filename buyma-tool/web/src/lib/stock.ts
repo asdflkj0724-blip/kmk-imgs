@@ -285,3 +285,17 @@ export function applyMappingForm(
   if (fixed.color.length > 100 || fixed.size.length > 100) return { ok: false, error: 'too_long' };
   return { ok: true, mapping: { props, fixed } };
 }
+
+/** 商品の写真（最初に写真がある色）。どの商品をチェックしたか、ひと目で分かるようにするため */
+export function firstImage(stock: { props: { values: { image: string }[] }[] } | null | undefined): string {
+  for (const p of stock?.props ?? []) for (const v of p.values) if (v.image) return v.image.startsWith('//') ? `https:${v.image}` : v.image;
+  return '';
+}
+
+/** 日本時間の日付（YYYY-MM-DD） */
+export const jstDate = (d: Date) => new Date(d.getTime() + 9 * 3600_000).toISOString().slice(0, 10);
+
+/** 日本時間で「今日」チェックしたか */
+export function checkedToday(iso: string | null | undefined, now = new Date()): boolean {
+  return !!iso && jstDate(new Date(iso)) === jstDate(now);
+}

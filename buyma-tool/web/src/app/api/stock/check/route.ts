@@ -8,7 +8,7 @@ import { z } from 'zod';
 import { getRequestUser } from '@/lib/auth';
 import { json, preflight, siteUrl } from '@/lib/http';
 import { supabaseAdmin } from '@/lib/supabase/admin';
-import { MappingSchema, PageStockSchema, computeRows, defaultMapping, diffRows, mergeMapping, type Row } from '@/lib/stock';
+import { MappingSchema, PageStockSchema, computeRows, defaultMapping, diffRows, firstImage, mergeMapping, type Row } from '@/lib/stock';
 
 export const OPTIONS = preflight;
 
@@ -25,7 +25,7 @@ export async function POST(req: Request) {
 
   const { data: found, error } = await db
     .from('stock_items')
-    .select('id, mapping, buyma_product_id, last_sent')
+    .select('id, mapping, buyma_product_id, last_sent, last_checked_at')
     .eq('user_id', user.id)
     .eq('source', stock.source)
     .eq('item_id', stock.itemId)
@@ -34,8 +34,12 @@ export async function POST(req: Request) {
 
   let item = found;
   let added = 0;
+  // 前回チェックした日時（今回の保存の前に覚えておく）
+  const prevCheckedAt: string | null = found?.last_checked_at ?? null;
+  // どの商品をチェックしたかを、拡張機能の画面に出すための情報
+  const product = { title: stock.title, image: firstImage(stock), url: stock.url, checkedAt: now, prevCheckedAt };
   if (!item) {
-    if (!register) return json(req, { registered: false });
+    if (!register) return json(req, { registered: false, product });
     const mapping = defaultMapping(stock);
     const { data: created, error: insErr } = await db
       .from('stock_items')
@@ -49,7 +53,7 @@ export async function POST(req: Request) {
         last_checked: stock,
         last_checked_at: now,
       })
-      .select('id, mapping, buyma_product_id, last_sent')
+      .select('id, mapping, buyma_product_id, last_sent, last_checked_at')
       .single();
     if (insErr || !created) return json(req, { error: '登録に失敗しました' }, 500);
     item = created;
@@ -72,6 +76,12 @@ export async function POST(req: Request) {
   if (!item.buyma_product_id) problems.unshift('BUYMA の商品番号がまだ登録されていません');
   return json(req, {
     registered: true,
+    product,
+    summary: {
+      combos: stock.skus.length,
+      available: rows.filter((r) => r.status === 'available').length,
+      out: rows.filter((r) => r.status === 'out').length,
+    },
     id: item.id,
     editUrl: `${siteUrl()}/dashboard/stock/${item.id}`,
     buymaProductId: item.buyma_product_id,

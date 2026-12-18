@@ -3,6 +3,8 @@ import {
   MappingSchema,
   PageStockSchema,
   applyMappingForm,
+  checkedToday,
+  firstImage,
   computeRows,
   defaultMapping,
   diffRows,
@@ -162,5 +164,16 @@ describe('在庫チェック：BUYMA に送る在庫状態を作る', () => {
   it('ページから読んだ在庫の形がおかしければ受け付けない', () => {
     expect(PageStockSchema.safeParse({ ...page(), itemId: 'abc' }).success).toBe(false);
     expect(PageStockSchema.safeParse({ ...page(), skus: [{ skuId: '1', propPath: 'x', quantity: -1 }] }).success).toBe(false);
+  });
+
+  it('どの商品をいつチェックしたか：写真と「今日チェック済みか」（日本時間で判断）', () => {
+    const stock = page();
+    expect(firstImage(stock)).toBe('');
+    stock.props[0].values[1].image = '//img.example.test/w.jpg';
+    expect(firstImage(stock)).toBe('https://img.example.test/w.jpg');
+    const now = new Date('2026-12-18T15:30:00Z'); // 日本時間 12/19 0:30
+    expect(checkedToday('2026-12-18T15:10:00Z', now)).toBe(true); // 日本時間 12/19 0:10
+    expect(checkedToday('2026-12-18T14:50:00Z', now)).toBe(false); // 日本時間 12/18 23:50
+    expect(checkedToday(null, now)).toBe(false);
   });
 });
