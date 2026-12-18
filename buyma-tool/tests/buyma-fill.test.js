@@ -18,6 +18,10 @@ test('BUYMA に入れる値：価格は整数、出品メモに仕入れ先と�
   assert.equal(v.memo, '仕入れ先：https://item.taobao.com/item.htm?id=1\n仕入れ値：199〜239 CNY\n（ラク出品で作成）');
   assert.equal(PF.isBuymaUrl('https://www.buyma.com/my/sell/new/'), true);
   assert.equal(PF.isBuymaUrl('https://buyma.com.evil.example/'), false);
+  // BUYMA Partners・お試し環境・API の画面は出品画面ではない
+  assert.equal(PF.isBuymaUrl('https://partners.buyma.com/sandbox_shops'), false);
+  assert.equal(PF.isBuymaUrl('https://personal-shopper-sandbox.buyma.com/login'), false);
+  assert.equal(PF.isBuymaUrl('https://specification.personal-shopper-api.buyma.com/'), false);
 });
 
 test('見出しから欄を探して入れる。入っている欄は上書きせず、ボタンは押さない', async () => {

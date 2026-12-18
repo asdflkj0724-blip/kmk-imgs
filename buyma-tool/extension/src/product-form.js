@@ -334,9 +334,10 @@
     };
   }
 
+  /** BUYMA 本体（www.buyma.com）だけ。BUYMA Partners やお試し環境などの別の画面は出品画面ではない */
   function isBuymaUrl(url) {
     try {
-      return /(^|\.)buyma\.com$/.test(new URL(url).hostname);
+      return /^(www\.)?buyma\.com$/.test(new URL(url).hostname);
     } catch (e) {
       return false;
     }

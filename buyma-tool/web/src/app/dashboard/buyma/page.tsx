@@ -7,7 +7,8 @@ import { saveClient, testConnection } from './actions';
 
 const ERRORS: Record<string, string> = {
   bad_env: '画面の指定がおかしいようです。もう一度お試しください。',
-  bad_client: 'Client ID と Client Secret を両方入れてください（空白は入れません）。',
+  bad_client:
+    'Client ID と Client Secret を両方入れてください（空白は入れません）。メールアドレスが入っていたら、ブラウザが勝手に入れたものなので消して、BUYMA Partners の番号を貼り付けてください。',
   no_client: '先に Client ID と Client Secret を保存してください。',
   not_connected: 'まだ BUYMA と連携していません。「BUYMA と連携する」を押してください。',
   login: 'ログインが切れていました。ログインし直してから、もう一度「BUYMA と連携する」を押してください。',
@@ -77,9 +78,21 @@ export default async function BuymaPage({ searchParams }: { searchParams: Promis
               <form action={saveClient}>
                 <input type="hidden" name="env" value={env} />
                 <label htmlFor={`cid-${env}`}>Client ID</label>
-                <input id={`cid-${env}`} name="client_id" autoComplete="off" required />
+                {/* ログイン画面と勘違いしたブラウザが、メールアドレスやパスワードを勝手に入れないようにする
+                    （パスワード欄を使わず、文字を伏せ字で見せるだけにする） */}
+                <input id={`cid-${env}`} name="buyma_client_id" type="text" autoComplete="off" spellCheck={false} data-1p-ignore data-lpignore="true" required />
                 <label htmlFor={`cs-${env}`}>Client Secret</label>
-                <input id={`cs-${env}`} name="client_secret" type="password" autoComplete="off" required />
+                <input
+                  id={`cs-${env}`}
+                  name="buyma_client_secret"
+                  type="text"
+                  autoComplete="off"
+                  spellCheck={false}
+                  data-1p-ignore
+                  data-lpignore="true"
+                  style={{ WebkitTextSecurity: 'disc' } as React.CSSProperties}
+                  required
+                />
                 <p className="hint">保存した Client Secret は、この画面にも表示しません。入れ直すと、前の連携は使えなくなります。</p>
                 <p>
                   <button className="btn">{row ? '入れ直して保存する' : '保存する'}</button>
