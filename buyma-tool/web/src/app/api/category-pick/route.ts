@@ -18,7 +18,7 @@ export async function POST(req: Request) {
   if (!parsed.success) return json(req, { error: 'カテゴリの候補の形が正しくありません' }, 400);
 
   const profile = await getProfile(user.id);
-  if (!accountActive(profile)) return json(req, { error: INACTIVE_REASON }, 402);
+  if (!(await accountActive(profile))) return json(req, { error: INACTIVE_REASON }, 402);
   // 件数には数えないが、AI 費用の安全装置には数える
   const allowance = await getAllowance(profile);
   if (!allowance.allowed && allowance.remaining > 0) return json(req, { error: allowance.reason }, 402);

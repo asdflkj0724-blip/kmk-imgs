@@ -109,7 +109,14 @@ export function basePriceOf(price: { min: number; max: number } | null | undefin
 /**
  * shippingJpy：商品の種類から決めた送料（計算式の「送料」）。わかれば、利益の見込みの国際送料にもこれを使う。
  */
-export function calculatePrice(costCny: number, fxRate: number, settings: PricingSettings, shippingJpy?: number | null): PriceBreakdown {
+export function calculatePrice(
+  costCny: number,
+  fxRate: number,
+  settings: PricingSettings,
+  shippingJpy?: number | null,
+  /** 赤字のお知らせに出す、販売先の名前（BUYMA・メルカリ） */
+  siteLabel = 'BUYMA'
+): PriceBreakdown {
   if (!(costCny > 0)) throw new Error('仕入れ値（人民元）が正しくありません');
   if (!(fxRate > 0)) throw new Error('為替レートが正しくありません');
   const errors = validateSettings(settings);
@@ -163,7 +170,7 @@ export function calculatePrice(costCny: number, fxRate: number, settings: Pricin
     profitRateOfSale: Math.round((profitJpy / salePriceJpy) * 1000) / 1000,
     warning:
       profitJpy < 0
-        ? `赤字の見込みです（BUYMA の手数料・送料などを引くと、約${Math.abs(yen(profitJpy)).toLocaleString('ja-JP')}円のマイナス）。上乗せする金額か、販売価格を見直してください`
+        ? `赤字の見込みです（${siteLabel} の手数料・送料などを引くと、約${Math.abs(yen(profitJpy)).toLocaleString('ja-JP')}円のマイナス）。上乗せする金額か、販売価格を見直してください`
         : '',
   };
 }

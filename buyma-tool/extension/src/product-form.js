@@ -343,6 +343,113 @@
     }
   }
 
+  // ---- メルカリ（個人の通常出品） ----
+  // 仕入れて手元にある商品を出品する前提（メルカリは手元にない商品の出品を禁止している）
+  const MERCARI_TITLE_MAX = 40;
+  const MERCARI_DESCRIPTION_MAX = 1000;
+
+  function isMercariUrl(url) {
+    try {
+      const u = new URL(url);
+      return u.hostname === 'jp.mercari.com' && /^\/sell(\/|$)/.test(u.pathname);
+    } catch (e) {
+      return false;
+    }
+  }
+
+  /** 1文字ずつ数えて上限で切る（区切りがあればそこで切る） */
+  function fitChars(text, max) {
+    const t = String(text || '').replace(/\s+/g, ' ').trim();
+    const chars = Array.from(t);
+    if (chars.length <= max) return t;
+    const cut = chars.slice(0, Math.max(0, max)).join('');
+    const m = cut.match(/^(.*)[\s　\/／・|｜【】「」()（）-]/);
+    return (m && Array.from(m[1]).length >= max * 0.6 ? m[1] : cut).trim();
+  }
+
+  function fitText(text, max) {
+    const t = String(text || '').trim();
+    const chars = Array.from(t);
+    if (chars.length <= max) return t;
+    const cut = chars.slice(0, max).join('');
+    const at = cut.lastIndexOf('\n');
+    return (at >= max * 0.6 ? cut.slice(0, at) : cut).trim();
+  }
+
+  /**
+   * メルカリは1つの出品に1つのサイズ・色しか付けられないので、組み合わせごとに1件ずつ出品する。
+   * 色が2つ以上あれば「色×サイズ」、サイズだけなら「サイズ」、色だけなら「色」ごと。どちらもなければ1件。
+   */
+  function mercariVariants(listing) {
+    const l = listing || {};
+    const colors = listOf(l.colors);
+    const sizes = listOf(l.sizes);
+    const multiColor = colors.length > 1;
+    const out = [];
+    const cs = multiColor ? colors : [colors[0] || ''];
+    const ss = sizes.length ? sizes : [''];
+    for (const c of cs) {
+      for (const sz of ss) {
+        const key = [c, sz].filter(Boolean).join(' / ');
+        // 画像の左上に入れる文字：サイズ（色が2つ以上なら色も）
+        const label = [multiColor ? c : '', sz].filter(Boolean).join(' ');
+        out.push({ key, color: c, size: sz, label });
+      }
+    }
+    return out;
+  }
+
+  function vs0multi(l) {
+    return listOf(l.colors).length > 1;
+  }
+
+  function sizeWord(size) {
+    if (!size) return '';
+    return /サイズ$|size$/i.test(size) ? size : size + 'サイズ';
+  }
+
+  /**
+   * メルカリの出品画面に入れる値。variant を渡すと、商品名の後ろにサイズ（と色）を付け、
+   * 説明文の先頭に「この出品のサイズ」を書く。
+   */
+  function mercariValues(listing, product, variant, opts) {
+    const l = listing || {};
+    const m = l.mercari || {};
+    const o = opts || {};
+    const v = variant || null;
+    const suffix = v ? [v.size ? sizeWord(v.size) : '', mercariVariants(l).some((x) => x.color && x.color !== v.color) ? v.color : ''].filter(Boolean).join(' ') : '';
+    const baseTitle = m.title || l.title || '';
+    const title = suffix
+      ? fitChars(baseTitle, MERCARI_TITLE_MAX - Array.from(suffix).length - 1) + ' ' + suffix
+      : fitChars(baseTitle, MERCARI_TITLE_MAX);
+    const head = [];
+    if (v && v.color && v.size && vs0multi(l)) head.push(`【この出品】${v.color} / ${v.size}`);
+    else if (v && v.size) head.push(`【この出品のサイズ】${v.size}`);
+    else if (v && v.color) head.push(`【この出品のカラー】${v.color}`);
+    const vs = mercariVariants(l);
+    if (head.length && vs.length > 1) {
+      const kinds = [vs.some((x) => x.size && x.size !== (v && v.size)) ? 'サイズ' : '', vs.some((x) => x.color && x.color !== (v && v.color)) ? 'カラー' : ''].filter(Boolean).join('・');
+      head.push(`ほかの${kinds || 'サイズ'}は別の出品で出しています。`);
+    }
+    const footer = String(o.footer || '').trim();
+    const room = MERCARI_DESCRIPTION_MAX - (head.length ? Array.from(head.join('\n')).length + 2 : 0) - (footer ? Array.from(footer).length + 2 : 0);
+    const body = fitText(m.description || l.description || '', Math.max(100, room));
+    const description = fitText([head.join('\n'), body, footer].filter(Boolean).join('\n\n'), MERCARI_DESCRIPTION_MAX);
+    const price = Number(m.priceJpy);
+    return {
+      title,
+      description,
+      price: Number.isFinite(price) && price >= 300 ? String(Math.round(price)) : '',
+      condition: m.condition || '新品、未使用',
+      shippingPayer: '送料込み(出品者負担)',
+      shippingMethod: m.shippingMethod || '',
+      shippingFrom: o.shippingFrom || '',
+      shippingDays: o.shippingDays || '',
+      category: m.category || '',
+      label: v ? v.label : '',
+    };
+  }
+
   /** カテゴリの候補の中から、名前がはっきり合うものの番号（なければ -1）。AI に聞く前に試す */
   function localCategoryPick(options, want) {
     const norm = (s) => String(s || '').normalize('NFKC').replace(/[\s　]+/g, '').toLowerCase();
@@ -363,7 +470,7 @@
       .filter(Boolean);
   }
 
-  const api = { shopLabel, normalizePriceExpr, evalPriceExpr, recalcPrice, localCategoryPick, categorySegments, buymaValues, cleanSourceUrl, isBuymaUrl, buymaLength, CURRENCIES, chooseProduct, formFromProduct, productFromForm, ensureItemId, listingText, pickShipping, noticeItems };
+  const api = { isMercariUrl, mercariVariants, mercariValues, fitChars, MERCARI_TITLE_MAX, MERCARI_DESCRIPTION_MAX, shopLabel, normalizePriceExpr, evalPriceExpr, recalcPrice, localCategoryPick, categorySegments, buymaValues, cleanSourceUrl, isBuymaUrl, buymaLength, CURRENCIES, chooseProduct, formFromProduct, productFromForm, ensureItemId, listingText, pickShipping, noticeItems };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   root.BuymaProductForm = api;
 })(typeof globalThis !== 'undefined' ? globalThis : this);

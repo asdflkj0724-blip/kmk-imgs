@@ -23,6 +23,8 @@ const generated: Generated = {
   missing: [],
   shippingSize: 'unknown',
   category: 'レディース > アウター > コート',
+  mercariTitle: 'ダブルフェイス ウール ロングコート キャメル',
+  mercariCategory: 'レディース > ジャケット/アウター > ロングコート',
   cautions: [],
 };
 

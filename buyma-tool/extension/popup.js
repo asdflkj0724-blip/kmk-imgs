@@ -93,7 +93,8 @@ async function loadAccount() {
     // ログインの確認が終わる前にボタンを押したときの、古いお知らせを消す
     if (accountActive && $('status').textContent === inactiveMessage) setStatus('');
     if (!accountActive) inactiveMessage = me.inactiveReason || inactiveMessage;
-    $('account').textContent = `${me.email}｜${me.planName || me.plan}｜残り ${a.remaining ?? '-'} / ${a.limit ?? '-'} 件` + (a.reason ? `（${a.reason}）` : '');
+    $('account').textContent =
+      `${me.email}｜${me.planName || me.plan}｜` + (a.unlimited ? `今月 ${a.used ?? 0} 件（無制限）` : `残り ${a.remaining ?? '-'} / ${a.limit ?? '-'} 件`) + (a.reason ? `（${a.reason}）` : '');
     $('generate').disabled = a.allowed === false;
     const sel = $('template');
     sel.replaceChildren(el('option', { value: '' }, '（いつも使うテンプレート）'));
@@ -627,7 +628,7 @@ async function generate() {
       doneText = '⚠ 出品データはできましたが、価格を判定できませんでした。下の赤い枠で送料を選ぶか、価格を手で入れてください';
     } else {
       ok = true;
-      doneText = '✓ 出品データができました。次は BUYMA の出品画面を開いて、拡張機能の「BUYMAに反映」を押してください';
+      doneText = '✓ 出品データができました。次は BUYMA の出品画面で「BUYMAに反映」、またはメルカリの出品画面で「メルカリに反映」を押してください';
     }
   } catch (e) {
     doneText = e.message;
@@ -1087,6 +1088,193 @@ async function saveVariationInfo() {
   }
 }
 
+// ---- メルカリに反映（仕入れて手元にある商品を、サイズ・カラーごとに1件ずつ） ----
+const PREFECTURES = ['北海道', '青森県', '岩手県', '宮城県', '秋田県', '山形県', '福島県', '茨城県', '栃木県', '群馬県', '埼玉県', '千葉県', '東京都', '神奈川県', '新潟県', '富山県', '石川県', '福井県', '山梨県', '長野県', '岐阜県', '静岡県', '愛知県', '三重県', '滋賀県', '京都府', '大阪府', '兵庫県', '奈良県', '和歌山県', '鳥取県', '島根県', '岡山県', '広島県', '山口県', '徳島県', '香川県', '愛媛県', '高知県', '福岡県', '佐賀県', '長崎県', '熊本県', '大分県', '宮崎県', '鹿児島県', '沖縄県'];
+
+function fillActiveMercariPage(values) {
+  return globalThis.RakuMercariFill.fillMercariAll(document, values);
+}
+function inspectActiveMercari() {
+  return globalThis.RakuMercariFill.inspectMercari(document);
+}
+async function runInMercari(func, args) {
+  await chrome.scripting.executeScript({ target: { tabId: tab.id }, files: ['src/mercari-fill.js'] });
+  const [res] = await chrome.scripting.executeScript({ target: { tabId: tab.id }, func, args: args || [] });
+  return res && res.result;
+}
+
+/** 反映が終わったサイズ・カラー（商品ごと） */
+function mercariDoneKey(last) {
+  return (last && last.listing && (last.listing.id || last.listing.title)) || '';
+}
+function mercariDoneList(last) {
+  return (settings.mercariDone && settings.mercariDone[mercariDoneKey(last)]) || [];
+}
+
+async function showMercariBox() {
+  const { lastForBuyma } = await chrome.storage.local.get('lastForBuyma');
+  $('mercariBox').hidden = false;
+  $('extract').hidden = true;
+  $('mercariFrom').replaceChildren(el('option', { value: '' }, '発送元の地域（選ぶ）'), ...PREFECTURES.map((x) => el('option', { value: x }, x)));
+  $('mercariFrom').value = settings.mercariFrom || '';
+  $('mercariDays').value = settings.mercariDays || '2~3日で発送';
+  $('mercariFooter').value = settings.mercariFooter || '';
+  $('mercariLabel').checked = settings.mercariLabel !== false;
+  const l = lastForBuyma && lastForBuyma.listing;
+  if (!l) {
+    $('mercariTarget').textContent = 'まだ出品データがありません。先に仕入れ先の商品ページで「この商品の情報を取る」→「この内容で出品データを作る」をしてください。';
+    $('mercariTarget').className = 'small notready';
+    $('fillMercari').disabled = true;
+    $('mercariVariants').replaceChildren();
+    return;
+  }
+  if (!l.mercari) {
+    $('mercariTarget').textContent = 'この出品データにはメルカリ用の内容がありません。仕入れ先の商品ページで、もう一度「この内容で出品データを作る」を押してください。';
+    $('mercariTarget').className = 'small notready';
+    $('fillMercari').disabled = true;
+    return;
+  }
+  $('fillMercari').disabled = false;
+  $('mercariTarget').textContent = `✓ 準備OK：「${l.mercari.title || l.title}」をこの画面に入れられます`;
+  $('mercariTarget').className = 'small ready';
+  renderMercariVariants(lastForBuyma);
+  const m = l.mercari;
+  $('mercariGuide').textContent = [
+    m.priceJpy ? `販売価格：${yen(m.priceJpy)}（手数料10%・送料${yen(m.shippingJpy)}込みで計算）` : `販売価格：${m.priceError || '決められませんでした。ご自身で入れてください'}`,
+    m.priceWarning || '',
+    m.category ? `カテゴリの候補：${m.category}` : '',
+    m.shippingMethod ? `配送の方法の目安：${m.shippingMethod}` : '',
+  ]
+    .filter(Boolean)
+    .join('\n');
+}
+
+function renderMercariVariants(last) {
+  const vs = PF.mercariVariants(last.listing);
+  const done = mercariDoneList(last);
+  const firstTodo = vs.findIndex((v) => !done.includes(v.key));
+  const rows = vs.map((v, i) => {
+    const r = el('input', { type: 'radio', name: 'mercariVariant', value: String(i), checked: i === (firstTodo < 0 ? 0 : firstTodo) });
+    const lab = el('label', { className: 'small shipopt' });
+    lab.append(r, document.createTextNode(' ' + (v.key || 'この商品（サイズ・カラーなし）') + (done.includes(v.key) ? '　✓ 反映済み' : '')));
+    const row = el('div', { className: 'shiprow' });
+    row.append(lab);
+    return row;
+  });
+  if (vs.length > 1) {
+    const reset = el('a', { href: '#', className: 'small' }, '✓ を消す（はじめから出品し直す）');
+    reset.addEventListener('click', async (e) => {
+      e.preventDefault();
+      const all = { ...(settings.mercariDone || {}) };
+      delete all[mercariDoneKey(last)];
+      settings = await api.saveSettings({ mercariDone: all });
+      renderMercariVariants(last);
+    });
+    rows.push(reset);
+  }
+  $('mercariVariants').replaceChildren(...rows);
+}
+
+async function saveMercariOptions() {
+  settings = await api.saveSettings({
+    mercariFrom: $('mercariFrom').value,
+    mercariDays: $('mercariDays').value,
+    mercariFooter: $('mercariFooter').value,
+    mercariLabel: $('mercariLabel').checked,
+  });
+}
+
+async function fillMercari() {
+  if (!requireActive()) return;
+  if (!(await ensureSiteAccess(tab))) return setStatus('メルカリの画面に入れる許可がないため、入れられませんでした', 'error');
+  const withImages = $('mercariImages').checked;
+  // 許可の確認はボタンを押した直後にする必要があるので、先に出品データを読んでから聞く
+  chrome.storage.local.get('lastForBuyma').then(({ lastForBuyma }) => {
+    if (!lastForBuyma || !lastForBuyma.listing) return setStatus('まだ出品データがありません');
+    const urls = (lastForBuyma.product && lastForBuyma.product.images) || [];
+    const ask = withImages && urls.length ? askImageAccess(urls) : Promise.resolve(true);
+    ask.then((granted) => doFillMercari(lastForBuyma, withImages && granted, withImages && !granted));
+  });
+}
+
+async function doFillMercari(last, withImages, imagesDenied) {
+  await saveMercariOptions();
+  const vs = PF.mercariVariants(last.listing);
+  const picked = document.querySelector('input[name=mercariVariant]:checked');
+  const variant = vs.length > 1 || (vs[0] && vs[0].key) ? vs[Number(picked ? picked.value : 0)] || vs[0] : null;
+  const values = PF.mercariValues(last.listing, last.product, variant, {
+    footer: settings.mercariFooter,
+    shippingFrom: settings.mercariFrom,
+    shippingDays: settings.mercariDays,
+  });
+  begin($('fillMercari'), 'メルカリに入力中…', '【1/2】準備しています…');
+  let ok = false;
+  let doneText = '';
+  try {
+    if (withImages) {
+      const p = PF.ensureItemId(last.product, BuymaPageReader.shortHash);
+      let images = await readyImagesFor(p);
+      if (!images) {
+        const s = await api.getSettings();
+        const { files } = await buildChosenImages(p, s, (i, n) => setStatus(`【1/2】画像を準備しています… ${i}/${n}（このまま開いておいてください）`));
+        images = files.map((f) => ({ name: f.name, type: 'image/jpeg', base64: BuymaImages.bytesToBase64(f.data) }));
+      }
+      images = images.slice(0, 20);
+      // 1枚目の左上に、サイズ（色が2つ以上なら色も）の文字を入れる
+      if (images.length && $('mercariLabel').checked && values.label) {
+        const s = await api.getSettings();
+        const bytes = Uint8Array.from(atob(images[0].base64), (c) => c.charCodeAt(0));
+        const labeled = await BuymaImages.addCornerLabel(bytes, values.label, s.jpegQuality);
+        images = [{ ...images[0], base64: BuymaImages.bytesToBase64(labeled) }, ...images.slice(1)];
+      }
+      values.images = images;
+    }
+    setStatus('【2/2】メルカリの画面に入れています…');
+    const r = await runInMercari(fillActiveMercariPage, [values]);
+    if (!r) throw new Error('結果が返ってきませんでした');
+    if (variant && variant.key) {
+      const all = { ...(settings.mercariDone || {}) };
+      const k = mercariDoneKey(last);
+      all[k] = Array.from(new Set([...(all[k] || []), variant.key]));
+      settings = await api.saveSettings({ mercariDone: all });
+      renderMercariVariants(last);
+    }
+    const parts = [];
+    if (r.filled.length) parts.push(`${r.filled.join('・')} を入れました`);
+    if (r.skipped.length) parts.push(`${r.skipped.join('・')} はすでに入っていたので、そのままにしました`);
+    if (r.missing.length) parts.push(`${r.missing.join('・')} は見つかりませんでした`);
+    if (imagesDenied) parts.push('画像は、許可がなかったので入れていません');
+    ok = !!values.price;
+    const rest = vs.filter((v) => !mercariDoneList(last).includes(v.key));
+    doneText =
+      (ok ? `✓ メルカリへの入力が終わりました${variant && variant.key ? `（${variant.key}）` : ''}。` : '⚠ 価格が決まっていないので、価格は入れていません。メルカリの画面で入れてください。') +
+      (parts.join('。') || '入れる項目がありませんでした') +
+      '。カテゴリと配送の方法を選び、内容を確かめてから「出品する」を押してください。' +
+      (variant && rest.length ? ` 次は「${rest[0].key}」です。出品が終わったら、メルカリの新しい出品画面を開いて、もう一度「メルカリに反映」を押してください。` : '');
+  } catch (e) {
+    doneText = 'メルカリの画面に入れられませんでした。ページを再読み込みしてから、もう一度お試しください。';
+  } finally {
+    finish($('fillMercari'), ok, doneText);
+  }
+}
+
+async function saveMercariInfo() {
+  if (!(await ensureSiteAccess(tab))) return setStatus('メルカリの画面を読む許可がないため、調べられませんでした', 'error');
+  $('inspectMercari').disabled = true;
+  try {
+    const info = await runInMercari(inspectActiveMercari);
+    const blob = new Blob([JSON.stringify(info, null, 1)], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    await chrome.downloads.download({ url, filename: 'mercari-sell-page.json' });
+    setTimeout(() => URL.revokeObjectURL(url), 60_000);
+    setStatus('保存しました。「ダウンロード」フォルダの mercari-sell-page.json をチャットに送ってください');
+  } catch (e) {
+    setStatus('調べられませんでした。ページを再読み込みしてから、もう一度お試しください。');
+  } finally {
+    $('inspectMercari').disabled = false;
+  }
+}
+
 // ---- タブの切り替え（サイドパネルは開いたままなので、今見ているタブに合わせて中身を変える） ----
 /** 同じページか（BUYMA の「?tab=b」のように、ページの中の操作で URL の後ろだけ変わるときは、同じページとみなす） */
 function samePage(a, b) {
@@ -1117,13 +1305,14 @@ async function followActiveTab() {
   tab = t;
   product = null;
   listing = null;
-  for (const id of ['buymaBox', 'confirm', 'listing', 'tools', 'stockBox']) $(id).hidden = true;
+  for (const id of ['buymaBox', 'mercariBox', 'confirm', 'listing', 'tools', 'stockBox']) $(id).hidden = true;
   $('stockResult').replaceChildren();
   $('extract').hidden = false;
   await showTabContent();
 }
 async function showTabContent() {
   if (tab && PF.isBuymaUrl(tab.url)) await showBuymaBox();
+  else if (tab && PF.isMercariUrl(tab.url)) await showMercariBox();
   $('stockBox').hidden = !(tab && SR.detectSource(tab.url));
   await loadState();
   if (product) {
@@ -1285,6 +1474,9 @@ async function init() {
 
 $('extract').addEventListener('click', extract);
 $('fillBuyma').addEventListener('click', fillBuyma);
+$('fillMercari').addEventListener('click', fillMercari);
+$('inspectMercari').addEventListener('click', saveMercariInfo);
+for (const id of ['mercariFrom', 'mercariDays', 'mercariFooter', 'mercariLabel']) $(id).addEventListener('change', saveMercariOptions);
 $('importShipping').addEventListener('click', importShipping);
 $('inspectVariation').addEventListener('click', saveVariationInfo);
 // 販売価格の決め方（設定の計算式／表示価格＋○円）。選んだもの・入れた金額は覚えて、次の商品でも使う

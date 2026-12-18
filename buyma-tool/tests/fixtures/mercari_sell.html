@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="ja"><head><meta charset="utf-8"><title>商品の情報を入力 - メルカリ（テスト用の再現ページ）</title></head>
+<body>
+<!-- メルカリの出品画面の見出しと欄を手で再現したもの（本物の作りとは違うことがある） -->
+<main>
+  <section><h2>出品画像</h2><input type="file" accept="image/*" multiple id="photos"></section>
+  <section><h2>商品の詳細</h2>
+    <div><span>カテゴリー</span><a href="/sell/categories" id="cat">選択する</a></div>
+    <div><label for="cond">商品の状態<span>必須</span></label>
+      <select id="cond" name="itemCondition"><option value="">選択してください</option><option value="1">新品、未使用</option><option value="2">未使用に近い</option><option value="3">目立った傷や汚れなし</option></select></div>
+  </section>
+  <section><h2>商品名と説明</h2>
+    <div><label>商品名<span>必須</span></label><div><input type="text" id="name"></div></div>
+    <div><label>商品の説明<span>任意</span></label><div><textarea id="desc"></textarea></div></div>
+  </section>
+  <section><h2>配送について</h2>
+    <div><p>配送料の負担</p><div id="payerHost"></div></div>
+    <div><span>配送の方法</span><a href="/sell/shipping_methods">選択する</a></div>
+    <div><p>発送元の地域</p><select id="area"><option value="">選択してください</option><option value="13">東京都</option><option value="27">大阪府</option></select></div>
+    <div><p>発送までの日数</p><select id="days"><option value="">選択してください</option><option value="1">1～2日で発送</option><option value="2">2～3日で発送</option><option value="3">4～7日で発送</option></select></div>
+  </section>
+  <section><h2>販売価格</h2>
+    <div><label>販売価格(300〜9,999,999)</label><input type="text" id="price" value=""></div>
+    <div><span>販売手数料(10%)</span><input type="text" id="fee" readonly></div>
+  </section>
+  <button type="submit" onclick="window.__clicked='submit'">出品する</button>
+  <button type="button" onclick="window.__clicked='draft'">下書きに保存する</button>
+</main>
+<script>
+  // 配送料の負担は shadow DOM の中（メルカリの部品の作りを再現）
+  const host = document.getElementById('payerHost');
+  const sr = host.attachShadow({ mode: 'open' });
+  sr.innerHTML = '<label for="payer">配送料の負担</label><select id="payer" name="shippingPayer"><option value="">選択してください</option><option value="2">送料込み(出品者負担)</option><option value="1">着払い(購入者負担)</option></select>';
+  window.__events = [];
+  document.addEventListener('change', (e) => window.__events.push(e.composedPath()[0].id), true);
+</script>
+</body></html>
