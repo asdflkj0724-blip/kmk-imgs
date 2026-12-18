@@ -229,6 +229,8 @@
       pickCategory: (input) => request('/api/category-pick', { method: 'POST', body: input }),
       imageText: (title, lines) => request('/api/image-text', { method: 'POST', body: { title, lines } }),
       vision: (imageBase64, mediaType, url) => request('/api/vision', { method: 'POST', body: { imageBase64, mediaType, url } }),
+      // 在庫チェック：開いているページから読んだ在庫を送り、BUYMA に送る予定の在庫と前回との違いを受け取る（まだ BUYMA には送らない）
+      stockCheck: (stock, register) => request('/api/stock/check', { method: 'POST', body: { stock, register: !!register } }),
       updateListing: (id, patch) => request('/api/listings/' + encodeURIComponent(id), { method: 'PATCH', body: patch }),
     };
   }

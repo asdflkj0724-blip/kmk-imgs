@@ -18,3 +18,4 @@
 .hint { font-size: 0.8rem; color: var(--muted); margin: 2px 0 0; }
 .thumb { width: 48px; height: 48px; object-fit: cover; border-radius: 6px; border: 1px solid var(--line); }
 .plan-card.current { border-color: var(--accent); }
+.notice-warn { background: color-mix(in srgb, var(--warn) 15%, var(--bg)); }
