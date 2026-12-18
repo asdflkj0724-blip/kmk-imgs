@@ -6,15 +6,16 @@ import { supabaseAdmin } from '@/lib/supabase/admin';
 import { checkConnection, isBuymaEnv } from '@/lib/buyma';
 
 const clean = (v: FormDataEntryValue | null) => (typeof v === 'string' ? v.trim() : '');
-const looksLikeKey = (v: string) => v.length > 0 && v.length <= 300 && !/\s/.test(v);
+// メールアドレス（@ を含むもの）は、ブラウザが勝手に入れた値の可能性が高いので受け付けない
+const looksLikeKey = (v: string) => v.length > 0 && v.length <= 300 && !/[\s@]/.test(v);
 
 /** Client ID と Client Secret を保存する。保存し直したら、前の鍵は使わない（もう一度連携してもらう） */
 export async function saveClient(form: FormData) {
   const { user } = await requireSession();
   const env = clean(form.get('env'));
   if (!isBuymaEnv(env)) redirect('/dashboard/buyma?error=bad_env');
-  const clientId = clean(form.get('client_id'));
-  const clientSecret = clean(form.get('client_secret'));
+  const clientId = clean(form.get('buyma_client_id'));
+  const clientSecret = clean(form.get('buyma_client_secret'));
   if (!looksLikeKey(clientId) || !looksLikeKey(clientSecret)) redirect(`/dashboard/buyma?error=bad_client&env=${env}`);
 
   const { error } = await supabaseAdmin()
