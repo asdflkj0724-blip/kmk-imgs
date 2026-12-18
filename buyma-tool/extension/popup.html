@@ -28,6 +28,31 @@
     <button id="inspectVariation" class="ghost">色・サイズ欄を調べて保存（自動入力の準備用）</button>
   </section>
 
+  <!-- メルカリの出品画面を開いているときだけ出す（仕入れて手元にある商品を出品する前提） -->
+  <section id="mercariBox" hidden>
+    <h2>メルカリの出品画面です</h2>
+    <p id="mercariTarget" class="small"></p>
+    <p class="small note">メルカリでは、手元にない商品の出品（無在庫出品）は禁止されています。仕入れて届いた商品を出品してください。</p>
+    <label class="small">出品するサイズ・カラー（メルカリは1つの出品に1サイズなので、1件ずつ出品します）</label>
+    <div id="mercariVariants" class="shiplist"></div>
+    <label class="small"><input type="checkbox" id="mercariImages" checked> 画像も入れる（20枚まで）</label>
+    <label class="small"><input type="checkbox" id="mercariLabel" checked> 1枚目の画像の左上にサイズ（例：S）を入れる</label>
+    <div class="row3">
+      <select id="mercariFrom" aria-label="発送元の地域"></select>
+      <select id="mercariDays" aria-label="発送までの日数">
+        <option value="1~2日で発送">1~2日で発送</option>
+        <option value="2~3日で発送">2~3日で発送</option>
+        <option value="4~7日で発送">4~7日で発送</option>
+      </select>
+    </div>
+    <label for="mercariFooter" class="small">説明文の最後に付ける文（なくてもよい。次の商品でも使います）</label>
+    <textarea id="mercariFooter" rows="2" placeholder="例：新品・未使用です。即購入OKです。"></textarea>
+    <button id="fillMercari">メルカリに反映</button>
+    <p id="mercariGuide" class="small" style="white-space:pre-line"></p>
+    <p class="small muted">商品名・商品の説明・販売価格・商品の状態（新品、未使用）・配送料の負担（送料込み）・発送元の地域・発送までの日数・画像を入れます。カテゴリと配送の方法はご自身で選んでください。すでに入っている欄は変えません。最後の「出品する」はご自身で押してください。</p>
+    <button id="inspectMercari" class="ghost">この画面の作りを調べて保存（うまく入らないとき用）</button>
+  </section>
+
   <button id="extract">この商品の情報を取る</button>
 
   <!-- 1. 読み取った内容の確認・修正（AI の抜き出しはたまに間違えるため） -->

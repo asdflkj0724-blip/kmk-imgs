@@ -39,7 +39,7 @@ export default async function DashboardHome() {
         <div className="card">
           <div className="muted small">{profile.plan === 'trial' ? 'お試しで使った件数' : '今月使った件数'}</div>
           <div className="stat">
-            {allowance.used} <span className="small muted">/ {allowance.limit} 件</span>
+            {allowance.used} <span className="small muted">{allowance.unlimited ? '件（無制限）' : `/ ${allowance.limit} 件`}</span>
           </div>
           <div className="meter" aria-hidden>
             <span style={{ width: `${pct}%` }} />

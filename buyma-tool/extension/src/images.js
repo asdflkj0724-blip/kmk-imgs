@@ -332,6 +332,44 @@
     }
   }
 
+  /**
+   * 左上に入れるサイズなどの文字（例：S、XL、ブラック / M）の位置と大きさ。
+   * 文字の大きさは画像の幅の約9%（短い文字ほど大きめ）。白い文字に、黒の半透明の四角を敷く。
+   */
+  function cornerLabelLayout(side, text) {
+    const n = Array.from(String(text || '')).length;
+    const fontSize = Math.max(14, Math.round(side * (n <= 3 ? 0.09 : 0.06)));
+    const pad = Math.round(fontSize * 0.45);
+    const margin = Math.round(side * 0.03);
+    return { fontSize, pad, x: margin, y: margin };
+  }
+
+  /** できあがった JPEG の左上に文字を入れて、JPEG に戻す（メルカリのサイズごとの1枚目に使う） */
+  async function addCornerLabel(bytes, text, quality) {
+    const label = String(text || '').trim();
+    if (!label) return bytes;
+    const bmp = await createImageBitmap(new Blob([bytes], { type: 'image/jpeg' }));
+    try {
+      const canvas = new OffscreenCanvas(bmp.width, bmp.height);
+      const ctx = canvas.getContext('2d');
+      ctx.drawImage(bmp, 0, 0);
+      const L = cornerLabelLayout(Math.min(bmp.width, bmp.height), label);
+      ctx.font = `700 ${L.fontSize}px sans-serif`;
+      ctx.textAlign = 'left';
+      ctx.textBaseline = 'top';
+      const w = ctx.measureText(label).width + L.pad * 2;
+      const h = L.fontSize + L.pad * 2;
+      ctx.fillStyle = 'rgba(0,0,0,0.72)';
+      ctx.fillRect(L.x, L.y, w, h);
+      ctx.fillStyle = '#ffffff';
+      ctx.fillText(label, L.x + L.pad, L.y + L.pad + Math.round(L.fontSize * 0.05));
+      const out = await canvas.convertToBlob({ type: 'image/jpeg', quality: quality || 0.9 });
+      return new Uint8Array(await out.arrayBuffer());
+    } finally {
+      if (bmp.close) bmp.close();
+    }
+  }
+
   async function loadUrl(url) {
     const res = await fetch(url, { credentials: 'omit' });
     if (!res.ok) throw new Error(String(res.status));
@@ -581,7 +619,7 @@
     return btoa(bin);
   }
 
-  const api = { buildImagesZip, buildImageFiles, planImages, renderPlan, ocrPlan, rethumb, paintTexts, bytesToBase64, imageFileName, squareLayout, watermarkLayout, tilePlan, segmentByGaps, isBlankPixels, toJpeg };
+  const api = { addCornerLabel, cornerLabelLayout, buildImagesZip, buildImageFiles, planImages, renderPlan, ocrPlan, rethumb, paintTexts, bytesToBase64, imageFileName, squareLayout, watermarkLayout, tilePlan, segmentByGaps, isBlankPixels, toJpeg };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   root.BuymaImages = api;
 })(typeof globalThis !== 'undefined' ? globalThis : this);

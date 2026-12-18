@@ -1,8 +1,8 @@
 {
   "manifest_version": 3,
   "name": "ラク出品（開発版）",
-  "version": "0.7.3",
-  "description": "通販サイトの商品ページから、BUYMAの出品画面にそのまま貼れる日本語の出品データと画像ZIPを作ります。BUYMAへの登録はご自身で行います。",
+  "version": "0.8.0",
+  "description": "通販サイトの商品ページから、BUYMA・メルカリの出品画面にそのまま入れられる日本語の出品データと画像を作ります。最後の出品はご自身で行います。",
   "permissions": [
     "storage",
     "activeTab",
@@ -17,7 +17,8 @@
     "https://*.vercel.app/*",
     "https://*.alicdn.com/*",
     "https://*.taobaocdn.com/*",
-    "https://*.tbcdn.cn/*"
+    "https://*.tbcdn.cn/*",
+    "https://jp.mercari.com/*"
   ],
   "optional_host_permissions": [
     "https://*/*",

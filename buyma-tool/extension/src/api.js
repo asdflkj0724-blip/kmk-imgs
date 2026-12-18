@@ -87,6 +87,17 @@
     // 販売価格の計算式（x＝表示価格の円。例：×1.3+2000）。前の版の「＋○円」は「+○」として引き継ぐ
     const expr = typeof src.priceExpr === 'string' ? src.priceExpr.replace(/[\r\n]+/g, ' ').trim().slice(0, 60) : '';
     out.priceExpr = expr || (out.addJpy != null ? `+${out.addJpy}` : '');
+    // メルカリ：発送元の地域・発送までの日数・説明文の最後に付ける文・1枚目の左上のサイズ表示
+    out.mercariFrom = typeof src.mercariFrom === 'string' ? src.mercariFrom.slice(0, 10) : '';
+    out.mercariDays = ['1~2日で発送', '2~3日で発送', '4~7日で発送'].includes(src.mercariDays) ? src.mercariDays : '2~3日で発送';
+    out.mercariFooter = typeof src.mercariFooter === 'string' ? src.mercariFooter.slice(0, 300) : '';
+    out.mercariLabel = src.mercariLabel !== false;
+    // メルカリに反映し終えたサイズ・カラー（商品ごと。新しい商品から50件まで残す）
+    const done = src.mercariDone && typeof src.mercariDone === 'object' ? src.mercariDone : {};
+    out.mercariDone = {};
+    for (const k of Object.keys(done).slice(-50)) {
+      if (Array.isArray(done[k])) out.mercariDone[String(k).slice(0, 200)] = done[k].map((x) => String(x).slice(0, 100)).slice(0, 100);
+    }
     const q = Number(out.jpegQuality);
     out.jpegQuality = q > 0 && q <= 1 ? q : DEFAULT_SETTINGS.jpegQuality;
     return out;
