@@ -77,5 +77,11 @@
       "permalink": "https://www.instagram.com/reel/DhFm4SWzhqa/"
     }
   ],
-  "errors": []
+  "errors": [
+    {
+      "date": "2026-12-19T21:31:16+09:00",
+      "stage": "アカウントの確認",
+      "message": "The token has expired on Friday, 18-Dec-26 22:09:55 PST. The current time is Saturday, 19-Dec-26 04:31:16 PST.（code=190）\n→ アクセストークンが無効か期限切れです。BOBOBIRD_IG_ACCESS_TOKEN を作り直してください。"
+    }
+  ]
 }
