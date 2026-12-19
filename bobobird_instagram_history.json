@@ -107,6 +107,11 @@
       "date": "2026-12-20T00:59:16+09:00",
       "stage": "アカウントの確認",
       "message": "The token has expired on Friday, 18-Dec-26 22:09:55 PST. The current time is Saturday, 19-Dec-26 07:59:16 PST.（code=190）\n→ アクセストークンが無効か期限切れです。BOBOBIRD_IG_ACCESS_TOKEN を作り直してください。"
+    },
+    {
+      "date": "2026-12-20T02:12:34+09:00",
+      "stage": "アカウントの確認",
+      "message": "The token has expired on Friday, 18-Dec-26 22:09:55 PST. The current time is Saturday, 19-Dec-26 09:12:34 PST.（code=190）\n→ アクセストークンが無効か期限切れです。BOBOBIRD_IG_ACCESS_TOKEN を作り直してください。"
     }
   ]
 }
