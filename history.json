@@ -996,9 +996,18 @@
         "bookmark_count": 0
       },
       "metrics_date": "2026-12-20"
+    },
+    {
+      "date": "2026-12-21",
+      "theme": "予備投稿",
+      "cta": null,
+      "image": "images/school-guide/KMK-GUIDE-156.jpg",
+      "text": "失敗した日の子どもに必要なのは、正解よりも「だいじょうぶ」のひと言だったりします。\n#輝く未来教育 #小学校受験 #年長",
+      "source": "fallback",
+      "tweet_id": "2134819576349163783"
     }
   ],
-  "fallback_index": 6,
+  "fallback_index": 7,
   "followers": [
     {
       "date": "2026-11-15",
