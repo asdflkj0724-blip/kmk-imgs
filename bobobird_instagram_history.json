@@ -79,11 +79,6 @@
   ],
   "errors": [
     {
-      "date": "2026-12-28T03:08:26+09:00",
-      "stage": "アカウントの確認",
-      "message": "The token has expired on Friday, 18-Dec-26 22:09:55 PST. The current time is Sunday, 27-Dec-26 10:08:26 PST.（code=190）\n→ アクセストークンが無効か期限切れです。BOBOBIRD_IG_ACCESS_TOKEN を作り直してください。"
-    },
-    {
       "date": "2026-12-28T03:57:34+09:00",
       "stage": "アカウントの確認",
       "message": "The token has expired on Friday, 18-Dec-26 22:09:55 PST. The current time is Sunday, 27-Dec-26 10:57:34 PST.（code=190）\n→ アクセストークンが無効か期限切れです。BOBOBIRD_IG_ACCESS_TOKEN を作り直してください。"
@@ -327,6 +322,11 @@
       "date": "2027-01-03T01:16:05+09:00",
       "stage": "アカウントの確認",
       "message": "The token has expired on Friday, 18-Dec-26 22:09:55 PST. The current time is Saturday, 02-Jan-27 08:16:05 PST.（code=190）\n→ アクセストークンが無効か期限切れです。BOBOBIRD_IG_ACCESS_TOKEN を作り直してください。"
+    },
+    {
+      "date": "2027-01-03T01:36:49+09:00",
+      "stage": "アカウントの確認",
+      "message": "The token has expired on Friday, 18-Dec-26 22:09:55 PST. The current time is Saturday, 02-Jan-27 08:36:49 PST.（code=190）\n→ アクセストークンが無効か期限切れです。BOBOBIRD_IG_ACCESS_TOKEN を作り直してください。"
     }
   ]
 }
