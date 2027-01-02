@@ -410,11 +410,12 @@ async function burst(c,k){ // ブロックがバーンとはじけて、生き�
   t<1.1?requestAnimationFrame(f):done()};f()});
  for(const b of bits)scene.remove(b.m);scene.remove(mon);c.hide=false;busy=false;rebuild()}
 async function callMon(c,top){if(busy)return;
- if(top&&!S.team.length)return say('さきに、あしあとの もんすたー ぶろっくで なかまを つくろう。');
- if(!S.team.length&&!S.box.length){const m=born(pick(['moko','kama','kasa']),4);S.team.push(m);await burst(c,m.k);syncPals();hud();save();return panel(`<h2>${nm(m)}が でて きた</h2><p>${TYPE[KIND[m.k].t]}たいぷの いきもの。あなたに なついて、なかまに なった。</p><p>もんすたー ぶろっくは なんかいでも さわれる。つぎからは やせいの いきものが でるので、たたかったり、きのみを あげて なかまに したり しよう。ときどき、とても つよい いきものも でる。</p><div class="end"><button id="x" class="hot">いっしょに いく</button></div>`,{x:()=>{close();say('しまは あさに なると 10こ ひろがる。「ねる」で あさまで すすめるよ。')}})}
- if(!S.team.some(m=>m.hp>0))return say('なかまが つかれて いる。きのみを あげるか、あさを まとう。');
- const avg=S.team.reduce((a,m)=>a+m.l,0)/S.team.length,big=Math.random()<.2,l=clamp(Math.round(Math.min(avg-1,2+S.day*.45)+rnd(-1.4,1.4)+(big?2:0)),1,30),w=isleAt(c),I=ISLE[w],hot=I&&I.s&&Math.random()<.4,k=top||Math.random()<.03?pick(MYTH):I?(hot?I.s:pick(I.k)):pick(big?STRONG:wild());
- await burst(c,k);fight(born(k,KIND[k].myth?clamp(Math.round(avg)-3,1,30):l))}
+ if(!top&&!S.team.length&&!S.box.length){const m=born(pick(['moko','kama','kasa']),4);S.team.push(m);await burst(c,m.k);syncPals();hud();save();return panel(`<h2>${nm(m)}が でて きた</h2><p>${TYPE[KIND[m.k].t]}たいぷの いきもの。あなたに なついて、なかまに なった。</p><p>もんすたー ぶろっくは なんかいでも さわれる。つぎからは、でて きた いきものを ばとる しないで なかまに できるよ。ばとるして つよく なる ことも できるよ。ときどき、とても つよい いきものも でる。</p><div class="end"><button id="x" class="hot">いっしょに いく</button></div>`,{x:()=>{close();say('しまは あさに なると 10こ ひろがる。「ねる」で あさまで すすめるよ。')}})}
+ const avg=S.team.length?S.team.reduce((a,m)=>a+m.l,0)/S.team.length:5,big=Math.random()<.2,l=clamp(Math.round(Math.min(avg-1,2+S.day*.45)+rnd(-1.4,1.4)+(big?2:0)),1,30),w=isleAt(c),I=ISLE[w],hot=I&&I.s&&Math.random()<.4,k=top||Math.random()<.03?pick(MYTH):I?(hot?I.s:pick(I.k)):pick(big?STRONG:wild());
+ await burst(c,k);meet(born(k,KIND[k].myth?clamp(Math.round(avg)-3,1,30):l))}
+// 出てきた生きものを、たたかわずになかまにするか、バトルするかえらぶ
+function befriend(f){f.x=0;f.hp=maxHp(f);const{inTeam,bye}=join(f);sfx.up();syncPals();hud();save();say(`${nm(f)}が なかまに なった！${inTeam?'':'「なかま」の がめんで やすんで いる。'}${bye}`)}
+function meet(f){const K=KIND[f.k],can=S.team.some(m=>m.hp>0);panel(`<h2>${nm(f)}が でて きた！</h2><p>${TYPE[K.t]}たいぷ　れべる ${f.l}${K.myth?'　ちょうきょだい！':K.strong?'　とても つよい！':''}</p><p>たたかわなくても、なかまに できるよ。${can?'ばとるに かつと、いまの なかまが つよく なるよ。':''}</p><div class="end"><button id="x">ばいばい</button>${can?'<button id="war">ばとるする</button>':''}<button id="get" class="hot">なかまに する</button></div>`,{x:()=>{close();say(nm(f)+'は かえって いった。')},get:()=>{close();befriend(f)},...(can?{war:()=>{close();fight(f)}}:{})})}
 function askBoss(){if(S.won)return say('すずは しずかに ゆれて いる。');if(S.bellDay===S.day)return say('きょうは もう ならした。あした また いどもう。');if(!S.team.some(m=>m.hp>0))return say('なかまが つかれて いる。あさを まとう。');
  const a=Math.round(S.team.reduce((a,m)=>a+m.l,0)/S.team.length);panel(`<h2>すずを ならす？</h2><p>でんせつの おおとばりが あらわれる。3びきとも れべる 22くらい あると あんしん。いまの つよさは だいたい れべる ${a}、${S.team.length}ひき。</p><p>100にちめより まえなら、まけても つぎの ひに また いどめる。</p><div class="end"><button id="x">やめておく</button><button id="g" class="hot">ならす</button></div>`,{x:close,g:()=>{close();S.bellDay=S.day;bossFight()}})}
 function bossFight(){if(!S.team.some(m=>m.hp>0)){if(!S.team.length){return gameOver()}S.team.forEach(m=>m.hp=maxHp(m))}fight({k:'boss',l:30,x:0,hp:1650})}
@@ -456,7 +457,7 @@ async function finish(r){busy=true;$('cmd').querySelectorAll('button').forEach(b
  if(boss&&r==='win')return victory();if(boss&&S.day>=LAST)return gameOver();
  if(r==='lose'&&!riv){S.hp=Math.max(10,S.hp-5);t+=' きのみで げんきに するか、あさを まとう。'}
  say(t);hud();save();
- if(r==='win'&&!boss&&!riv)panel(`<h2>${nm(f)}に かった！</h2><p>${nm(f)}（れべる ${f.l}）が、なかまに なりたそうに こっちを みて いる。</p>${t.split('！').slice(1).join('！')?`<p>${t.split('！').slice(1).join('！')}</p>`:''}<div class="end"><button id="x">ばいばい</button><button id="get" class="hot">なかまに する</button></div>`,{x:close,get:()=>{close();f.x=0;f.hp=maxHp(f);const{inTeam,bye}=join(f);sfx.up();syncPals();hud();save();say(`${nm(f)}が なかまに なった！${inTeam?'':'「なかま」の がめんで やすんで いる。'}${bye}`)}})}
+ if(r==='win'&&!boss&&!riv)panel(`<h2>${nm(f)}に かった！</h2><p>${nm(f)}（れべる ${f.l}）が、なかまに なりたそうに こっちを みて いる。</p>${t.split('！').slice(1).join('！')?`<p>${t.split('！').slice(1).join('！')}</p>`:''}<div class="end"><button id="x">ばいばい</button><button id="get" class="hot">なかまに する</button></div>`,{x:close,get:()=>{close();befriend(f)}})}
 function victory(){S.won=true;hud();save();panel(`<h2>でんせつを たおした！</h2><p>${S.day}にちめ、${cells.size}ぶろっくに なった しまに、あかるい あさが もどって きた。</p><p>いっしょに たたかった なかま：${S.team.map(m=>`${nm(m)} れべる ${m.l}`).join('、')}</p><div class="end"><button id="n">はじめから あそぶ</button><button id="x" class="hot">しまで まだ あそぶ</button></div>`,{x:close,n:begin})}
 function gameOver(){mode='over';panel('<h2>しまは よるに つつまれた</h2><p>100にちの あいだに、おおとばりを たおせなかった。</p><div class="end"><button id="n">はじめから</button><button id="b" class="hot">80にちめから もういちど</button></div>',{n:begin,b:()=>{S.day=80;S.time=0;S.bellDay=0;for(const c of cells.values())c.c=0;for(const m of[...S.team,...S.box])m.hp=maxHp(m);close();play();say('80にちめの あさに もどった。なかまを もっと つよく しよう。')}})}
 
