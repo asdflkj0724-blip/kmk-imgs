@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ja-Hira"><head><meta charset="utf-8">
 <title>ふたつからのしま</title>
-<meta name="claude:search" content="A Japanese 3D survival game that starts on two floating square blocks ringed by four capsule machines, with a chest full of blocks, and bridges out to four other islands. The player gathers food and materials, calls original creatures from a summoning block, befriends and trains them in turn battles, and must beat the legendary night whale within 50 days, fighting side by side with a friend. The island grows by ten blocks a day. A floating-island, block survival and monster-befriending game for phone or computer.">
+<meta name="claude:search" content="A Japanese 3D survival game that starts on two floating square blocks ringed by four capsule machines, with a chest full of blocks, and bridges out to four other islands. The player gathers food and materials, calls original creatures from a summoning block, befriends and trains them in turn battles, and must beat the legendary castle-carrying crab king within 50 days, fighting side by side with a friend. The island grows by ten blocks a day. A floating-island, block survival and monster-befriending game for phone or computer.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Potta+One&family=Zen+Maru+Gothic:wght@500;700;900&display=swap">
 <style>
@@ -79,7 +79,7 @@ h1{font:400 clamp(40px,10vw,76px)/1.05 "Potta One","Zen Maru Gothic",sans-serif;
  <div id="acts"><button id="bEat">たべる</button><button id="bMake">つくる</button><button id="bTeam">なかま</button><button id="bSleep">ねる</button></div>
 </div>
 
-<div id="title"><div><h1>ふたつからのしま</h1><p>そらに うかぶ、たった 2つの ぶろっく。ともだちの なぎと しまを そだて、ふしぎな いきものと くらし、50にち までに なぎと ふたりで、よるの おおくじら「おおとばり」を たおそう。</p></div>
+<div id="title"><div><h1>ふたつからのしま</h1><p>そらに うかぶ、たった 2つの ぶろっく。ともだちの なぎと しまを そだて、ふしぎな いきものと くらし、50にち までに なぎと ふたりで、うみの そこの おうさま「おおしろがに」を たおそう。</p></div>
 <div class="go"><button id="bCont" hidden class="hot">つづきから</button><button id="bNew" class="hot">はじめる</button></div></div>
 
 <div id="fight" hidden><div id="foe" class="card"></div><div id="ally" class="card" hidden></div><div id="mine" class="card"></div><div id="log" role="status"></div><div id="cmd"></div></div>
@@ -115,7 +115,7 @@ const KIND={
 };
 // 「きわみ」：すべての生きもののパワーアップ形態
 const KIWAMI=1.3,nm=m=>m.k==='boss'?BOSS.n:KIND[m.k].n+' きわみ';
-const BOSS={n:'おおとばり',t:'night',c:'#3d2a66',m:['おびれうち','よるの とばり']};
+const BOSS={n:'おおしろがに',t:'water',c:'#e2604f',m:['おおばさみ','だいうずしお']};
 const maxHp=m=>m.k==='boss'?3000:Math.round((20+6*m.l)*KIND[m.k].h*KIWAMI);
 const atk=m=>m.k==='boss'?55:(6+2*m.l)*KIND[m.k].a*KIWAMI;
 const info=m=>m.k==='boss'?BOSS:KIND[m.k];
@@ -209,7 +209,17 @@ function makeMon(k){
  if(k==='homu'){part(g,b,'#e9a04b',0,.5,-.25,.36,.34,.6);for(let i=0;i<11;i++){const a=i/11*6.28,q=part(g,G.cone,i%2?'#ffb52e':'#d9441f',Math.sin(a)*.5,.82+Math.cos(a)*.5,.28,.17,.5,.17);q.rotation.z=-a}part(g,b,'#d9441f',0,.82,.26,.47,.47,.22);part(g,b,'#f6c77d',0,.8,.44,.33,.32,.25);part(g,b,'#fff1d6',0,.68,.64,.16,.11,.1);part(g,b,'#2a1530',0,.76,.72,.06,.04,.04);eyes(g,.88,.64,.14,.055);for(const i of[-1,1])for(const z of[-.6,.1])part(g,G.cyl,'#c97a35',i*.22,.16,z,.1,.34,.1);part(g,G.cyl,'#e9a04b',0,.72,-.9,.05,.5,.05).rotation.x=-.7;part(g,G.cone,'#ffb52e',0,1,-1.1,.15,.35,.15,1)}
  if(k==='mori'){part(g,b,'#8a5a3c',0,.75,-.15,.34,.33,.6);part(g,b,'#4fa57a',0,.98,-.2,.3,.16,.5);part(g,G.cyl,'#8a5a3c',0,1.05,.38,.14,.55,.14).rotation.x=.4;part(g,b,'#a8714b',0,1.32,.58,.2,.2,.3);part(g,b,'#f7e3c0',0,1.26,.8,.13,.11,.12);eyes(g,1.38,.78,.13,.045);for(const i of[-1,1]){for(const z of[-.5,.2])part(g,G.cyl,'#6a4029',i*.18,.25,z,.07,.52,.07);const h=part(g,G.cyl,'#6a4029',i*.3,1.72,.42,.05,.65,.05);h.rotation.z=-i*.6;part(g,G.cyl,'#6a4029',i*.3,1.78,.55,.035,.4,.035).rotation.x=.7;part(g,b,'#2f7f5f',i*.52,2.05,.4,.26,.22,.24);part(g,b,'#7cc79a',i*.28,1.98,.66,.17,.14,.16);part(g,b,'#ef6a5f',i*.56,2.02,.62,.05)}}
  if(k==='niji'){for(const[x,y,z,s]of[[0,.5,0,.4],[-.32,.42,-.05,.28],[.32,.42,-.05,.28],[0,.42,-.38,.32]])part(g,b,'#fff8f0',x,y,z,s);part(g,b,'#f7cfe0',0,.5,.3,.25,.22,.18);eyes(g,.54,.47,.11);RAIN.forEach((c,i)=>part(g,G.torus,c,0,.62,-.14-i*.035,.72-i*.055,.72-i*.055,.5,1));for(const i of[-1,1])part(g,b,'#c77fd0',i*.2,.1,.12,.1,.11,.14)}
- if(k==='boss'){part(g,b,'#3d2a66',0,1.9,0,1.5,1.15,2.3);part(g,b,'#cdb7e0',0,1.45,.25,1.3,.8,2);for(const i of[-1,1]){const f=part(g,b,'#54388a',i*1.65,1.4,.3,.95,.12,.5);f.rotation.z=-i*.45;const t=part(g,b,'#54388a',i*.62,2.35,-3.15,.75,.12,.4);t.rotation.y=i*.5;part(g,b,'#ffcf52',i*1.05,2,1.55,.15,.17,.12,1);part(g,b,'#2a1530',i*1.07,2,1.66,.07,.1,.05)}const tail=part(g,b,'#3d2a66',0,2.1,-2.3,.55,.45,1.1);tail.rotation.x=.25;for(let i=0;i<7;i++)part(g,b,'#ffe9a8',Math.sin(i*2.4)*.9,2.75+Math.cos(i*1.7)*.1,1.1-i*.42,.07,.07,.07,1);part(g,G.cyl,'#e4572e',0,3.2,.2,.42,.3,.42);part(g,G.cone,'#f0a91b',0,3.55,.2,.62,.4,.62)}
+ if(k==='boss'){ // 海の底の王：背中に沈んだ城をのせた大ガニ
+  for(const[d,y,c]of[[2.1,.12,'#8fe3ea'],[1.65,.3,'#dff8f6'],[2.45,-.05,'#3aa3bd']])part(g,G.torus,c,0,y,0,d,d,1.2,1).rotation.x=1.57;
+  part(g,b,'#e2604f',0,1.1,0,1.55,.72,1.2);part(g,b,'#f7c9a4',0,.85,.25,1.3,.5,1.05);for(const[x,z]of[[-.8,.75],[.8,.75],[-.4,.98],[.4,.98]])part(g,b,'#ffd9b0',x,1.35,z,.1,.07,.08);
+  for(const i of[-1,1]){part(g,G.cyl,'#e2604f',i*.38,1.75,.95,.07,.6,.07);part(g,b,'#fff6e6',i*.38,2.1,1,.21,.23,.2);part(g,b,'#2a1530',i*.36,2.1,1.17,.1,.13,.06);const br=part(g,G.box,'#8f2f3a',i*.38,2.33,1.08,.36,.07,.14);br.rotation.z=i*.35;
+   part(g,b,'#c94a42',i*1.6,1.15,.75,.5,.24,.26).rotation.z=i*.5;part(g,b,'#e2604f',i*2.1,1.75,1,.5,.62,.36);const up=part(g,G.cone,'#e2604f',i*1.88,2.5,1.05,.25,.85,.24),lo=part(g,G.cone,'#c94a42',i*2.38,2.4,1.05,.19,.7,.2);up.rotation.z=i*.12;lo.rotation.z=-i*.3;part(g,b,'#ffd9b0',i*2.05,1.7,1.32,.2,.26,.08);
+   for(let n=0;n<3;n++){const l=part(g,G.cyl,'#c94a42',i*1.55,.72,.35-n*.5,.1,1.05,.1);l.rotation.z=i*.85;part(g,G.cone,'#8f2f3a',i*1.95,.28,.35-n*.5,.1,.5,.1).rotation.x=Math.PI}}
+  part(g,G.cyl,'#54798c',0,1.9,-.25,1,.5,.85);part(g,G.cyl,'#6f97a6',0,2.5,-.3,.46,1.3,.46);part(g,G.cone,'#f0b64a',0,3.5,-.3,.62,.8,.62);
+  for(const[x,z,h]of[[-.75,-.1,.75],[.75,-.1,.75],[-.5,-.8,1],[.5,-.8,1]]){part(g,G.cyl,'#6f97a6',x,2.05+h/2,z,.24,h,.24);part(g,G.cone,'#2f8f86',x,2.3+h,z,.34,.5,.34)}
+  for(const[x,y,z]of[[-.16,2.75,.14],[.16,2.75,.14],[-.75,2.45,.13],[.75,2.45,.13]])part(g,G.box,'#ffe48a',x,y,z,.11,.2,.05,1);part(g,G.box,'#3b2940',0,1.98,.58,.34,.42,.1);
+  for(let n=0;n<7;n++)part(g,b,n%2?'#ff9fb5':'#fff6e6',Math.sin(n*.9-2.7)*1.05,2.12,-.25+Math.cos(n*.9-2.7)*.88,.1);part(g,b,'#fff6e6',0,3.98,-.3,.14,.14,.14,1);
+  for(const i of[-1,1])for(const[a,h]of[[.5,.6],[-.1,.75],[-.6,.5]])part(g,G.cyl,'#ff7f9e',i*(1.15+Math.abs(a)*.15),1.75,-.35,.055,h,.055).rotation.z=-i*.3-a*.5}
  return g}
 function makeHero(coat='#e4572e',hat='#17807e',hair='#3b1f3f'){const g=new T.Group(),q=G.box,skin='#f6c9a0',cream='#f6d492';
  g.legs=[-1,1].map(i=>part(g,q,hair,i*.13,.11,0,.18,.22,.22));
@@ -336,7 +346,7 @@ function nagiTick(dt){if(!S.pal||!nagi)return;nT-=dt;const p=pos(nCell),w=wantsF
   if(w&&hexd(nCell,S)<=1&&asked!==S.day&&!path.length&&!from&&!placing){asked=S.day;return talk()}
   const all=nb(nCell).filter(c=>c!==here()),soft=all.filter(c=>!hard(c.t)),o=w||!soft.length?all:soft;if(o.length){const far=w||hexd(nCell,S)>5,go=far?(hexd(nCell,S)>1?route(here(),nCell)?.[0]:null):pick(o);if(go&&go!==here()){nCell=go;S.pal.q=go.q;S.pal.r=go.r}}}
  const dx=p.x-nagi.position.x,dz=p.z-nagi.position.z,d=Math.hypot(dx,dz);if(d>.05){nagi.rotation.y=Math.atan2(dx,dz);nagi.position.lerp(V(p.x,p.y+(calm?0:Math.abs(Math.sin(performance.now()/110))*.12),p.z),Math.min(1,dt*4))}else nagi.position.y=p.y}
-function talk(){const P=S.pal,w=wantsFight();let t=w?'「ねえ、ひさしぶりに ばとる しようよ！」':pick(['「あさに なると しまが ひろがるの、なんかい みても ふしぎだね。」','「よるは たきびの そばが あんしんだよ。」','「おおとばりが いきを すったら、つぎは『まもる』だよ。」','「あんどむの ひかりは、よるの おおくじらに よく きくらしいよ。」']);
+function talk(){const P=S.pal,w=wantsFight();let t=w?'「ねえ、ひさしぶりに ばとる しようよ！」':pick(['「あさに なると しまが ひろがるの、なんかい みても ふしぎだね。」','「よるは たきびの そばが あんしんだよ。」','「おおしろがにが はさみを あげたら、つぎは『まもる』だよ。」','「こけもこの はっぱは、おおしろがにに よく きくらしいよ。」']);
  if(P.gift!==S.day){P.gift=S.day;const k=pick(['berry','wood','stone','fish']),n=k==='fish'?1:3;give(k,n);t+=` ${ITEMS[k]}を${n}こくれた。`}
  const ok=w;panel(`<h2>なぎ</h2><p>${t}</p><p>これまでの ばとる：${P.win}かち ${P.lose}まけ${ok?'':'　つぎの しょうぶは '+Math.max(P.next,S.day+1)+'にちめ ごろ'}</p><div class="end"><button id="x">またね</button>${ok?'<button id="g" class="hot">ばとるする</button>':''}</div>`,{x:close,...(ok?{g:()=>{close();rival()}}:{})});hud();save()}
 function rival(){S.pal.fought=S.day;S.pal.next=S.day+RIVAL+(Math.random()*2|0);const avg=S.team.reduce((a,m)=>a+m.l,0)/S.team.length,n=S.team.length,ks=Object.keys(KIND).sort(()=>Math.random()-.5).slice(0,n),l=()=>clamp(Math.round(avg-1+rnd(-1,1)),1,30);for(const m of S.team)m.hp=maxHp(m);const fs=ks.map(k=>born(k,l()));fight(fs[0],fs.slice(1))}
@@ -358,7 +368,7 @@ const MAKE=[
  ['pick','つるはし','いしが 2ばい、かけらが 3ばい とれる',{wood:4,stone:5},'tool'],
  ['rod','つりざお','さかなが 2ばい とれる',{wood:6,shard:1},'tool'],
  ['sword','ほしの つるぎ','かげへの こうげきが 3ばい',{wood:3,shard:4},'tool'],
- ['bell','つきよびの すず','でんせつの おおとばりを よびだす',{wood:15,stone:15,shard:12},'put']];
+ ['bell','うみよびの すず','でんせつの おおしろがにを よびだす',{wood:15,stone:15,shard:12},'put']];
 const can=c=>Object.keys(c).every(k=>S.bag[k]>=c[k]);
 const pay=c=>{for(const k in c)S.bag[k]-=c[k]};
 function makePanel(){panel('<h2>つくる</h2>'+MAKE.map(([k,n,d,c,w])=>{const own=w==='tool'&&S.tools[k];return`<div class="row"><div>${n}<small>${d}</small><small>${Object.keys(c).map(i=>ic(i)+' '+S.bag[i]+'/'+c[i]).join('　')}</small></div><button id="mk-${k}" ${own||!can(c)?'disabled':''}>${own?'もっている':'つくる'}</button></div>`}).join('')+'<div class="end"><button id="x">とじる</button></div>',
@@ -385,7 +395,7 @@ function dawn(lead=''){
  grow(10);if(!S.pal)arriveNagi();rebuild();syncPals();sfx.up();hud();save();
  say(lead+`${S.day}にちめの あさ。ぶろっくが 10こ ふえた。`+(S.day===2?'ともだちの なぎが しまに やって きた！ たっぷで はなせるよ。':S.day===3?'こんやから かげが でる。たきびを つくろう。':S.day%5===0?'あたらしい もんすたー ぶろっくも ある。':''));
  if(S.day>=LAST&&!S.won){save();lastDay()}}
-function lastDay(){panel('<h2>50にちめ</h2><p>そらが くらく なり、おおとばりが しまの うえに あらわれた。なぎ「ふたりなら かてるよ。いこう！」</p><div class="end"><button id="g" class="hot">たたかう</button></div>',{g:()=>{close();bossFight()}})}
+function lastDay(){panel('<h2>50にちめ</h2><p>そらが くらく なり、おおしろがにが しまの うえに あらわれた。なぎ「ふたりなら かてるよ。いこう！」</p><div class="end"><button id="g" class="hot">たたかう</button></div>',{g:()=>{close();bossFight()}})}
 function faint(){S.hp=100;S.food=100;for(const k in S.bag)S.bag[k]=Math.floor(S.bag[k]*.7);path=[];goal=null;dawn('ちからつきて、にもつを すこし なくした。')}
 function spawnShades(){const edge=[...cells.values()].filter(c=>nb(c).length<8&&c!==here()&&hexd(c,S)<=10),n=Math.min(5,1+Math.floor(S.day/8));for(let i=0;i<n&&edge.length;i++){const c=pick(edge),g=makeShade();const p=pos(c);g.position.set(p.x,p.y,p.z);scene.add(g);shades.push({g,c,hp:2+Math.floor(S.day/10),cd:rnd(1,2)})}say('よるだ。かげが でた。たっぷで おいはらおう。')}
 function hitShade(s,n){s.hp-=n;sfx.hit();s.g.scale.setScalar(1.3);if(s.hp<=0){scene.remove(s.g);shades.splice(shades.indexOf(s),1);if(Math.random()<.5)say('かげを おいはらった。'+give('shard',1));else say('かげを おいはらった。')}}
@@ -418,12 +428,12 @@ async function callMon(c,top){if(busy)return;
 function befriend(f){f.x=0;f.hp=maxHp(f);const{inTeam,bye}=join(f);sfx.up();syncPals();hud();save();say(`${nm(f)}が なかまに なった！${inTeam?'':'「なかま」の がめんで やすんで いる。'}${bye}`)}
 function meet(f){const K=KIND[f.k],can=S.team.some(m=>m.hp>0);panel(`<h2>${nm(f)}が でて きた！</h2><p>${TYPE[K.t]}たいぷ　れべる ${f.l}${K.myth?'　ちょうきょだい！':K.strong?'　とても つよい！':''}</p><p>たたかわなくても、なかまに できるよ。${can?'ばとるに かつと、いまの なかまが つよく なるよ。':''}</p><div class="end"><button id="x">ばいばい</button>${can?'<button id="war">ばとるする</button>':''}<button id="get" class="hot">なかまに する</button></div>`,{x:()=>{close();say(nm(f)+'は かえって いった。')},get:()=>{close();befriend(f)},...(can?{war:()=>{close();fight(f)}}:{})})}
 function askBoss(){if(S.won)return say('すずは しずかに ゆれて いる。');if(S.bellDay===S.day)return say('きょうは もう ならした。あした また いどもう。');if(!S.team.some(m=>m.hp>0))return say('なかまが つかれて いる。あさを まとう。');
- const a=Math.round(S.team.reduce((a,m)=>a+m.l,0)/S.team.length);panel(`<h2>すずを ならす？</h2><p>でんせつの おおとばりが あらわれる。なぎと ふたりで たたかうよ。3びきとも れべる 20くらい あると あんしん。いまの つよさは だいたい れべる ${a}、${S.team.length}ひき。</p><p>50にちめより まえなら、まけても つぎの ひに また いどめる。</p><div class="end"><button id="x">やめておく</button><button id="g" class="hot">ならす</button></div>`,{x:close,g:()=>{close();S.bellDay=S.day;bossFight()}})}
+ const a=Math.round(S.team.reduce((a,m)=>a+m.l,0)/S.team.length);panel(`<h2>すずを ならす？</h2><p>でんせつの おおしろがにが あらわれる。なぎと ふたりで たたかうよ。3びきとも れべる 20くらい あると あんしん。いまの つよさは だいたい れべる ${a}、${S.team.length}ひき。</p><p>50にちめより まえなら、まけても つぎの ひに また いどめる。</p><div class="end"><button id="x">やめておく</button><button id="g" class="hot">ならす</button></div>`,{x:close,g:()=>{close();S.bellDay=S.day;bossFight()}})}
 function bossFight(){if(!S.pal)arriveNagi();if(!S.team.some(m=>m.hp>0)){if(!S.team.length){return gameOver()}S.team.forEach(m=>m.hp=maxHp(m))}fight({k:'boss',l:30,x:0,hp:3000})}
 function fight(f,rest){path=[];goal=null;from=null;const boss=f.k==='boss';B={f,boss,rival:!!rest,rest:rest||[],a:S.team.find(m=>m.hp>0),en:1,turn:0,charge:false,tries:0,guard:false,shake:{}};mode='fight';$('hud').hidden=true;$('fight').hidden=false;busy=true;
  B.fg=makeMon(f.k);B.fg.position.set(boss?2.1:1.7,boss?.2:0,boss?-3.2:-1.6);B.fg.scale.setScalar(boss?.85:1.25+f.l*.008);B.fg.rotation.y=-.75;bs.add(B.fg);setMine();
  if(boss){const l=Math.round(S.team.reduce((a,m)=>a+m.l,0)/S.team.length);B.allies=wild().sort(()=>Math.random()-.5).slice(0,3).map(k=>born(k,l));B.pad=new T.Group();for(const[g,c,y]of[[G.cap,'#8fb8e0',-.14],[G.root,'#8e5a78',-.93]]){const m=new T.Mesh(g,mat(c));m.position.y=y;m.receiveShadow=true;B.pad.add(m)}const n=makeHero('#3a8fc2','#f6d492','#7a3f2c');n.scale.setScalar(.95);n.position.set(-.95,0,-.1);n.rotation.y=.9;B.pad.add(n);B.pad.scale.set(1.15,1,1);B.pad.position.set(-.5,0,-1.9);bs.add(B.pad);setAlly()}
- log(boss?'でんせつの おおとばりが あらわれた！ なぎ「いっしょに たたかおう！」':rest?`なぎは ${nm(f)}を だした！`:info(f).myth?`ちょうきょだいな ${nm(f)}が あらわれた！`:info(f).strong?`とても つよい ${nm(f)}が あらわれた！`:`やせいの ${nm(f)}が あらわれた！`);sfx.call();setTimeout(()=>{busy=false;cmds()},800);cmds()}
+ log(boss?'でんせつの おおしろがにが あらわれた！ なぎ「いっしょに たたかおう！」':rest?`なぎは ${nm(f)}を だした！`:info(f).myth?`ちょうきょだいな ${nm(f)}が あらわれた！`:info(f).strong?`とても つよい ${nm(f)}が あらわれた！`:`やせいの ${nm(f)}が あらわれた！`);sfx.call();setTimeout(()=>{busy=false;cmds()},800);cmds()}
 // ナギの生きもの：伝説とのバトルで、いっしょにたたかう
 function setAlly(){if(B.lg)bs.remove(B.lg);B.lg=null;B.ally=B.allies.shift()||null;if(!B.ally)return;B.lg=makeMon(B.ally.k);B.lg.scale.setScalar(.85);B.lg.position.set(-.25,0,-1.9);B.lg.rotation.y=1.2;bs.add(B.lg)}
 function setMine(){if(B.ag)bs.remove(B.ag);B.ag=makeMon(B.a.k);B.ag.scale.setScalar(1.3+B.a.l*.008);B.ag.position.set(-1.7,0,1.5);B.ag.rotation.y=2.1;bs.add(B.ag)}
@@ -447,8 +457,8 @@ async function turn(w){if(busy)return;busy=true;const f=B.f,a=B.a,A=info(a),F=in
  if(B.ally&&f.hp>0){const L=B.ally;if(B.charge){log(`なぎの ${KIND[L.k].n}も みを まもって いる。`);await wait(500)}else{const g=B.turn%2===0;log(`なぎの ${KIND[L.k].n}の「${KIND[L.k].m[g?1:0]}」！`);await strike(L,f,B.lg,B.fg,g?2.1:1,false)}}
  if(f.hp<=0){if(!B.rest.length)return finish('win');log(F.n+'は たおれた！');await wait(700);bs.remove(B.fg);B.f=B.rest.shift();B.tries=0;B.fg=makeMon(B.f.k);B.fg.position.set(1.7,0,-1.6);B.fg.scale.setScalar(1.25+B.f.l*.008);B.fg.rotation.y=-.75;bs.add(B.fg);B.en=Math.min(5,B.en+1);log(`なぎは ${nm(B.f)}を だした！`);await wait(600);busy=false;return cmds()}
  const t=B.a;
- if(B.boss&&B.charge){B.charge=false;log('おおとばりの「よるの とばり」！');await strike(f,t,B.fg,B.ag,2.2,guard);if(B.ally)await strike(f,B.ally,B.fg,B.lg,2.2,true)}
- else if(B.boss&&B.turn%4===3){B.charge=true;log('おおとばりが おおきく いきを すった。つぎは「まもる」だ！');beep(90,.9,'sine',50,.2);await wait(1300)}
+ if(B.boss&&B.charge){B.charge=false;log('おおしろがにの「だいうずしお」！');await strike(f,t,B.fg,B.ag,2.2,guard);if(B.ally)await strike(f,B.ally,B.fg,B.lg,2.2,true)}
+ else if(B.boss&&B.turn%4===3){B.charge=true;log('おおしろがにが はさみを たかく あげた。つぎは「まもる」だ！');beep(90,.9,'sine',50,.2);await wait(1300)}
  else{const big=!B.boss&&Math.random()<.25;log(`${F.n}の「${F.m[big?1:0]}」！`);if(B.ally&&Math.random()<.5)await strike(f,B.ally,B.fg,B.lg,1,false);else await strike(f,t,B.fg,B.ag,B.boss?1:big?1.1:.7,guard)}
  if(B.ally&&B.ally.hp<=0){log(`なぎの ${KIND[B.ally.k].n}は たおれた…`);await wait(700);setAlly();if(B.ally){log(`なぎは ${KIND[B.ally.k].n}を だした！`);await wait(500)}bars()}
  B.en=Math.min(5,B.en+1);
@@ -458,7 +468,7 @@ async function turn(w){if(busy)return;busy=true;const f=B.f,a=B.a,A=info(a),F=in
 async function finish(r){busy=true;$('cmd').querySelectorAll('button').forEach(b=>b.disabled=true);const f=B.f;let t='';
  if(r==='win'||r==='friend'){sfx.up();if(!B.boss){const x=14+f.l*5,ups=[];for(const m of S.team)if(m.hp>0){const u=gain(m,Math.round(m===B.a?x:x*.7));if(u)ups.push(`${nm(m)} れべる ${m.l}`)}
    if(r==='friend'){f.x=0;t=`${nm(f)}が なかまに なった！`;join(f)}else{t=B.rival?'なぎに かった！「つぎは まけないよ！」':`${nm(f)}に かった！`;if(B.rival){S.bag.shard+=3;t+=' ほしの かけらを 3こ もらった。'}else if(Math.random()<.5){S.bag.shard++;t+='ほしの かけらを ひろった。'}}
-   if(ups.length)t+=' れべるあっぷ：'+ups.join('、')}else t='おおとばりが しずかに そらへ かえって いく…'}
+   if(ups.length)t+=' れべるあっぷ：'+ups.join('、')}else t='おおしろがにが しずかに うみの そこへ かえって いく…'}
  if(r==='run')t='うまく にげきった。';if(r==='lose')t='なかまが みんな たおれた…';
  log(t);if(r==='win')B.sink=performance.now();await wait(r==='run'?500:1700);
  const boss=B.boss,riv=B.rival;if(riv){if(r==='win')S.pal.win++;else S.pal.lose++;if(r==='lose')t='なぎの かち。「いい しょうぶだった！ みんな げんきに して おいたよ。」';for(const m of S.team)m.hp=maxHp(m)}bs.remove(B.fg,B.ag);if(B.lg)bs.remove(B.lg);if(B.pad)bs.remove(B.pad);B=null;busy=false;mode='play';$('fight').hidden=true;$('hud').hidden=false;syncPals();rebuild();
@@ -467,7 +477,7 @@ async function finish(r){busy=true;$('cmd').querySelectorAll('button').forEach(b
  say(t);hud();save();
  if(r==='win'&&!boss&&!riv)panel(`<h2>${nm(f)}に かった！</h2><p>${nm(f)}（れべる ${f.l}）が、なかまに なりたそうに こっちを みて いる。</p>${t.split('！').slice(1).join('！')?`<p>${t.split('！').slice(1).join('！')}</p>`:''}<div class="end"><button id="x">ばいばい</button><button id="get" class="hot">なかまに する</button></div>`,{x:close,get:()=>{close();befriend(f)}})}
 function victory(){S.won=true;hud();save();panel(`<h2>でんせつを たおした！</h2><p>${S.day}にちめ、${cells.size}ぶろっくに なった しまに、あかるい あさが もどって きた。</p><p>なぎ「やったね！ ふたりで かったよ！」</p><p>いっしょに たたかった なかま：${S.team.map(m=>`${nm(m)} れべる ${m.l}`).join('、')}</p><div class="end"><button id="n">はじめから あそぶ</button><button id="x" class="hot">しまで まだ あそぶ</button></div>`,{x:close,n:begin})}
-function gameOver(){mode='over';panel('<h2>しまは よるに つつまれた</h2><p>50にちの あいだに、おおとばりを たおせなかった。</p><div class="end"><button id="n">はじめから</button><button id="b" class="hot">30にちめから もういちど</button></div>',{n:begin,b:()=>{S.day=30;S.time=0;S.bellDay=0;for(const c of cells.values())c.c=0;for(const m of[...S.team,...S.box])m.hp=maxHp(m);close();play();say('30にちめの あさに もどった。なかまを もっと つよく しよう。')}})}
+function gameOver(){mode='over';panel('<h2>しまは うずしおに のみこまれた</h2><p>50にちの あいだに、おおしろがにを たおせなかった。</p><div class="end"><button id="n">はじめから</button><button id="b" class="hot">30にちめから もういちど</button></div>',{n:begin,b:()=>{S.day=30;S.time=0;S.bellDay=0;for(const c of cells.values())c.c=0;for(const m of[...S.team,...S.box])m.hp=maxHp(m);close();play();say('30にちめの あさに もどった。なかまを もっと つよく しよう。')}})}
 
 /* ---------- 操作 ---------- */
 function play(){mode='play';busy=false;placing=null;path=[];goal=null;from=null;for(const s of shades)scene.remove(s.g);shades=[];$('title').hidden=true;$('fight').hidden=true;$('hud').hidden=false;const p=pos(here());hero.position.set(p.x,p.y,p.z);syncPals();if(S.pal)arriveNagi();else if(nagi)nagi.visible=false;asked=0;rebuild();hud();save();
